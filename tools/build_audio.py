@@ -31,6 +31,11 @@ SFX = {
     'sfx_clear.mp3': '효과음_6_해결.wav',
     'sfx_clock.mp3': '효과음_7_시계.wav',
     'sfx_home.mp3': '효과음_8_퇴근.wav',
+    'sfx_fire.mp3': '효과음_9_발사.wav',
+    'sfx_hit.mp3': '효과음_10_명중.wav',
+    'sfx_alert.mp3': '효과음_11_경고.wav',
+    'sfx_choice.mp3': '효과음_12_선택지.wav',
+    'sfx_click.mp3': '효과음_13_버튼.wav',
 }
 
 

@@ -206,6 +206,62 @@ def sfx_home():
     return finish(y, -2, fade_out=.6)
 
 
+# ── 추가 효과음 (2026-12-03): 대응할 때 소리가 없어 실감이 안 난다는 의견 ──
+# 발사·명중은 동료가 많으면 1초에 10번 넘게 울리므로 짧고 작게 만든다.
+def sfx_fire():
+    """발사: 짧게 '슝' 날아가는 소리."""
+    d = .2
+    y = canvas(d)
+    x = tt(d)
+    w = sweep_band(noise(d), 900, 2600, width=1.7) * np.exp(-x / .06)
+    place(y, w, 0)
+    place(y, glide(620, 980, .09, 3) * np.exp(-tt(.09) / .04) * .5, 0)   # 620 → 960Hz 로 올라감
+    return finish(y, -6, fade_out=.02)
+
+
+def sfx_hit():
+    """명중: 짧고 단단한 '탁'."""
+    y = canvas(.18)
+    place(y, glide(190, 90, .1, 4) * np.exp(-tt(.1) / .035), 0)
+    place(y, band(noise(.03), lo=1800, hi=6000) * np.exp(-tt(.03) / .006) * .7, 0)
+    place(y, bell(1250, .16, tau=.05, amp=.35), .004)
+    return finish(y, -6, fade_out=.02)
+
+
+def sfx_alert():
+    """위험 등장: '띠링 띠링' 두 번. 날카롭지 않게 위를 깎는다."""
+    y = canvas(.72)
+
+    def beep(f, d):
+        x = tt(d)
+        t = np.sign(np.sin(2 * np.pi * f * x)) * .5 + np.sin(2 * np.pi * f * x) * .5
+        return band(t, hi=3200) * np.minimum(1, x / .006) * np.exp(-x / .09)
+
+    for k in range(2):
+        place(y, beep(880, .13), k * .3)
+        place(y, beep(1174.7, .15), k * .3 + .12)
+    return finish(y, -7, fade_out=.05)
+
+
+def sfx_choice():
+    """새 갈림길: 부드러운 '띵' (마림바 느낌)."""
+    y = canvas(.5)
+    x = tt(.45)
+    tone = (np.sin(2 * np.pi * 659.3 * x) + .45 * np.sin(2 * np.pi * 987.8 * x)
+            + .12 * np.sin(2 * np.pi * 659.3 * 4 * x) * np.exp(-x / .02))
+    place(y, tone * np.exp(-x / .13), 0)
+    return finish(y, -9, fade_out=.05)
+
+
+def sfx_click():
+    """버튼: 아주 짧은 '딸깍'."""
+    y = canvas(.06)
+    x = tt(.05)
+    place(y, np.sin(2 * np.pi * 2100 * x) * np.exp(-x / .008), 0)
+    place(y, band(noise(.01), lo=2500) * np.exp(-tt(.01) / .002) * .4, 0)
+    return finish(y, -12, fade_out=.01)
+
+
 SFX = [
     ('효과음_1_안전', sfx_safe),
     ('효과음_2_위험', sfx_danger),
@@ -215,6 +271,12 @@ SFX = [
     ('효과음_6_해결', sfx_clear),
     ('효과음_7_시계', sfx_clock),
     ('효과음_8_퇴근', sfx_home),
+    # 새 효과음은 뒤에 붙인다 — 앞에 넣으면 난수 순서가 바뀌어 기존 8개 소리까지 달라진다
+    ('효과음_9_발사', sfx_fire),
+    ('효과음_10_명중', sfx_hit),
+    ('효과음_11_경고', sfx_alert),
+    ('효과음_12_선택지', sfx_choice),
+    ('효과음_13_버튼', sfx_click),
 ]
 
 

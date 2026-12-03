@@ -39,14 +39,21 @@
   .st b{width:23px;height:19px;flex:0 0 auto;background-position:center;background-size:contain;background-repeat:no-repeat;font-size:0}
   .i0{background-image:url(ui/ic_h.webp)} .i1{background-image:url(ui/ic_p.webp)}
   .i2{background-image:url(ui/ic_s.webp)} .i3{background-image:url(ui/ic_t.webp)}
-  .bar{position:relative;box-sizing:border-box;flex:1;height:13px;border:2px solid #050e1a;background:var(--e,#0a1a2c);
+  .bar{position:relative;box-sizing:border-box;flex:1;height:16px;border:2px solid #050e1a;background:#0a0f19;
+    box-shadow:inset 0 1px 3px #000c;                       /* 빈 칸은 같은 색 어둡게가 아니라 무채색 → 찬 곳이 또렷 */
     clip-path:polygon(0 50%,7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%)}
   .bar i{position:relative;overflow:hidden;display:block;height:100%;transition:width .3s,background-size .3s;background-repeat:no-repeat;background-position:left center;
     clip-path:polygon(0 50%,5px 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,5px 100%)}
   #b0{background-image:url(ui/fill_h.webp)} #b1{background-image:url(ui/fill_p.webp)}
   #b2{background-image:url(ui/fill_s.webp)} #b3{background-image:url(ui/fill_t.webp)}
-  .bar::after{content:'';position:absolute;inset:0;pointer-events:none;
+  .bar::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
     background:linear-gradient(180deg,#ffffff24,#ffffff00 45%)}
+  /* 바 안 글자: 이름(왼쪽)·숫자(오른쪽). 바 색 위에서도 읽히게 검은 외곽 */
+  .bv{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+    padding:0 9px;pointer-events:none;font-size:10.5px;line-height:1;font-weight:900;color:#fff;letter-spacing:-.2px;
+    text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000}
+  .bv em{font-style:normal}
+  .bv strong{font-weight:900;font-variant-numeric:tabular-nums}   /* <b> 로 쓰면 아이콘용 .st b{font-size:0} 에 먹혀 숫자가 사라졌다 */
   #crew{margin:5px auto 0;width:fit-content;padding:3px 14px;text-align:center;font-size:clamp(11.5px,3.4vw,13.5px);font-weight:800;color:#e6fbff;
     background:linear-gradient(180deg,#0b3247d9,#062031e6);border:1px solid #47d8ff6b;border-radius:10px;
     box-shadow:0 0 16px #47d8ff3d,inset 0 0 14px #47d8ff1f;
@@ -115,18 +122,17 @@
   #banner.ic #bicon{display:flex}
   #banner.on{opacity:1;transform:none;animation:bannerIn .34s cubic-bezier(.2,1.3,.4,1)}
   @keyframes bannerIn{0%{transform:translateY(-10px) scale(.97)}60%{transform:translateY(0) scale(1.015)}100%{transform:none}}
-  #bq{font-size:clamp(13.5px,4vw,16px);font-weight:800;line-height:1.3;margin-bottom:5px;color:#f2fdff;text-shadow:0 0 12px #47d8ff77;
+  #bq{font-size:clamp(14.5px,4.2vw,17px);font-weight:800;line-height:1.3;margin-bottom:5px;color:#fff;text-shadow:0 1px 2px #000c,0 0 1px #000;
     padding-bottom:4px;border-bottom:1px solid #47d8ff33}
-  .bopt{display:flex;gap:7px;align-items:center;font-size:clamp(11.5px,3.4vw,13.5px);line-height:1.35;margin-top:4px}
+  .bopt{display:flex;gap:7px;align-items:center;font-size:clamp(13px,3.7vw,14.5px);line-height:1.4;margin-top:5px}
   .bopt span:first-child{flex:0 0 auto;min-width:64px;text-align:center;white-space:nowrap;
-    padding:3px 8px;border-radius:8px;font-weight:900;font-size:clamp(11px,3.2vw,12.5px);letter-spacing:-.3px;
+    padding:3px 8px;border-radius:8px;font-weight:900;font-size:clamp(12px,3.4vw,13.5px);letter-spacing:-.3px;
     color:#0c1119;text-shadow:none;box-shadow:0 2px 0 #00000073,inset 0 1px 0 #ffffff8c;
     background:linear-gradient(180deg,#e3ecf5,#a6b8ca);border:1.5px solid #f0f6fb}   /* 기본 배지 */
-  .bopt span:last-child{color:#eef8ff}
-  .bopt.sub span{flex:1 1 auto;min-width:0;text-align:left;white-space:normal;font-weight:800;font-size:clamp(11.5px,3.4vw,13.5px);
-    padding:4px 10px;border-radius:9px;color:#eaf8ff;text-shadow:0 1px 3px #000a;
-    background:linear-gradient(180deg,#0e3a52e8,#072330ee);border:1.5px solid #47d8ff8c;
-    box-shadow:0 2px 0 #0006,inset 0 1px 0 #7af0ff3d}
+  .bopt span:last-child{color:#fff;font-weight:600;text-shadow:0 1px 2px #000a}
+  .bopt.sub span{flex:1 1 auto;min-width:0;text-align:left;white-space:normal;font-weight:700;font-size:clamp(13px,3.7vw,14.5px);
+    padding:3px 4px;border-radius:0;color:#f4fbff;text-shadow:0 1px 2px #000a;
+    background:none;border:0;box-shadow:none}            /* 안쪽 테두리 상자를 없앤다 (이중 테두리라 답답했다) */
   .bimg{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.42em;margin-right:.18em;
     filter:drop-shadow(0 1px 2px #0009)}
   #bicon img{width:74%;height:74%;object-fit:contain;filter:drop-shadow(0 2px 4px #000a)}
@@ -418,10 +424,10 @@
     <div id="hudTop"><span id="stageName">출근</span>
       <div id="clockBox"><span id="clock">09:00</span><div id="dayBar"><i id="dayFill"></i></div></div></div>
     <div id="stats">
-      <div class="st"><b class="i0"></b><div class="bar" style="--e:#44182a"><i id="b0"></i></div></div>
-      <div class="st"><b class="i1"></b><div class="bar" style="--e:#534825"><i id="b1"></i></div></div>
-      <div class="st"><b class="i2"></b><div class="bar" style="--e:#18362c"><i id="b2"></i></div></div>
-      <div class="st"><b class="i3"></b><div class="bar" style="--e:#293b5f"><i id="b3"></i></div></div>
+      <div class="st"><b class="i0"></b><div class="bar" style="--e:#44182a"><i id="b0"></i><span class="bv"><em>마음건강</em><strong id="v0">70</strong></span></div></div>
+      <div class="st"><b class="i1"></b><div class="bar" style="--e:#534825"><i id="b1"></i><span class="bv"><em>체력</em><strong id="v1">70</strong></span></div></div>
+      <div class="st"><b class="i2"></b><div class="bar" style="--e:#18362c"><i id="b2"></i><span class="bv"><em>안전</em><strong id="v2">70</strong></span></div></div>
+      <div class="st"><b class="i3"></b><div class="bar" style="--e:#293b5f"><i id="b3"></i><span class="bv"><em>동료신뢰</em><strong id="v3">70</strong></span></div></div>
     </div>
     <div id="crew">동료 <span id="crewN">3</span>명과 함께</div>
   </div>
@@ -556,7 +562,7 @@ const AMMO=[
 const STAGES = [
  {name:"1. 출근 · 업무 시작", clock:"09:00",
   objs:[
-   {t:'door', kind:'in', label:'청사 정문', sub:'08:50 출근길 · 정문을 지나면 하루가 시작됩니다'},
+   {t:'door', kind:'in', label:'청사 정문', sub:'정문을 지나면 하루가 시작됩니다'},
    {t:'gate', q:"출근하자마자 긴급 지시 3건이 동시에 떨어졌다.",
     L:{short:"혼자 다 처리", text:"전부 혼자 동시에 끌어안는다", kind:'soso', crew:-2, d:S(-10,-15,0,-5)},
     R:{short:"우선순위 보고", text:"우선순위를 정리해 팀장에게 보고하고 조정한다", kind:'safe', crew:+3, d:S(5,0,0,5)}},
@@ -846,6 +852,7 @@ function drawHUD(){
   for(let i=0;i<4;i++){
     const el=document.getElementById('b'+i), v=G.stats[i];
     el.style.width=v+'%';
+    document.getElementById('v'+i).textContent=Math.round(v);
     el.style.backgroundSize=(10000/Math.max(6,v))+'% 100%';   // 칸 무늬 크기는 그대로, 왼쪽부터 드러난다
     el.style.opacity=v<40?0.75:1;
     el.classList.toggle('low',v>0&&v<40);          // 위험 구간이면 깜빡인다
@@ -859,6 +866,7 @@ const ammoImg=()=>`<img class="bimg" src="ui/am${Math.min(G.stage,4)}.webp${AV}"
 function showBanner(ob){
   if(banner.dataset.ref==ob.ref+'-'+G.stage)return;
   banner.dataset.ref=ob.ref+'-'+G.stage;
+  if(ob.t==='gate') sfx('choice');
   const ic={pit:'🕳', crate:ob.icon, door:ob.kind==='out'?'🌇':'🏢', boss:ammoImg()}[ob.t]||'';
   document.getElementById('bicon').innerHTML=ic;
   banner.classList.toggle('ic',!!ic);
@@ -1325,7 +1333,7 @@ function render(t){
       G.x+=(G.tx-G.x)*Math.min(1,dt*9);
       /* 대응 발사: 동료가 많을수록 빠르게 */
       if(near&&near.t==='boss'&&near.z<2800&&!near.briefed){      // 발사 전 대응 수단 안내
-        near.briefed=1; G.brief={t:2.0, name:near.name};
+        near.briefed=1; G.brief={t:2.0, name:near.name}; sfx('alert');
       }
       if(G.brief){ G.brief.t-=dt; if(G.brief.t<=0) G.brief=null; }
       if(near&&near.t==='boss'&&near.z<2800&&!G.brief){
@@ -1333,11 +1341,12 @@ function render(t){
         if(G.fireT<=0){
           G.fireT=1/(0.3+G.crew*0.2);
           for(let k=0;k<G.wlv;k++) G.bullets.push({x:G.x+(k-(G.wlv-1)/2)*58,z:CAM+40});
+          sfx('fire');
         }
       }
       for(const b of G.bullets){
         b.z+=(1250-sp)*dt;
-        if(near&&near.t==='boss'&&!b.hit&&b.z>=near.z){ b.hit=1; near.hp--; shake=4; G.fx.push({x:b.x,z:near.z,t:0.3}); }
+        if(near&&near.t==='boss'&&!b.hit&&b.z>=near.z){ b.hit=1; near.hp--; shake=4; sfx('hit'); G.fx.push({x:b.x,z:near.z,t:0.3}); }
       }
       G.bullets=G.bullets.filter(b=>!b.hit&&b.z<4600);
       for(const f of G.fx){ f.t-=dt; f.z-=sp*dt; }
@@ -1672,16 +1681,21 @@ document.getElementById('snd').onclick=()=>{ muted=!muted; applyMute(); };
 /* ============================= 효과음 ============================= */
 // 소리마다 복제해서 틀어 겹쳐도 끊기지 않게 한다. 같은 소리는 80ms 안에 한 번만(한꺼번에 몰릴 때).
 // 음소거면 아무것도 틀지 않는다. 파일은 tools/build_audio.py 가 만든다.
-const SFXV={safe:.55,danger:.5,rewind:.6,crew:.45,gear:.5,clear:.55,clock:.3,home:.7,alarm:.75};
+const SFXV={safe:.55,danger:.5,rewind:.6,crew:.45,gear:.5,clear:.55,clock:.3,home:.7,alarm:.75,
+  fire:.32,hit:.35,alert:.6,choice:.45,click:.4};
 const SFX={}; for(const n in SFXV){ const a=new Audio('audio/sfx_'+n+'.mp3'+AV); a.preload='auto'; SFX[n]=a; }
 const sfxLast={};
 function sfx(n){
   try{                    // 준비 전에 불려도(선언 전 접근) 게임이 멈추지 않게 통째로 감싼다
     if(muted||!SFX[n]) return;
     const now=performance.now(); if(now-(sfxLast[n]||0)<80) return; sfxLast[n]=now;
-    const a=SFX[n].cloneNode(); a.volume=SFXV[n]; a.play().catch(()=>{});
+    const a=SFX[n].cloneNode(); a.volume=SFXV[n];
+    if(n==='fire'||n==='hit'){ a.preservesPitch=false; a.playbackRate=.9+Math.random()*.2; }   // 매번 살짝 다른 높이 → 기계음 반복 느낌 줄임
+    a.play().catch(()=>{});
   }catch(e){}
 }
+// 버튼 누를 때 「딸깍」. 되돌리기·그냥 간다는 자기 소리가 있어 뺀다.
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&b.id!=='btnRewind'&&b.id!=='btnTake') sfx('click'); },true);
 /* 화면을 벗어나면(탭 전환·잠금) 음악을 멈춘다 */
 const stopBgm=()=>bgm.forEach(a=>a.pause());
 const resumeBgm=()=>{ if(!muted&&cur>=0) bgm[cur].play().catch(()=>{}); };
