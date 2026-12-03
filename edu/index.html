@@ -193,6 +193,8 @@
   .cardtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;font-weight:800;color:#ffe2d0;background:repeating-linear-gradient(45deg,#8a3014 0 14px,#6c2310 14px 28px)}
   .chip{flex:0 0 auto;background:#e24b4a;color:#fff;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:900}
   .card .why{margin:0;padding:12px;background:#ffffff0f;border-radius:0;font-size:12.5px;line-height:1.6;max-width:none}
+  .card .help{padding:10px 12px;font-size:12.5px;line-height:1.55;background:#2b2140;color:#ffe3a3;border-top:1px solid #ffffff1f;text-align:left}
+  .card .help b{color:#fff;font-weight:900}
   .goodbar{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:13px;font-weight:900;color:#0d2a15;background:repeating-linear-gradient(45deg,#8fe09b 0 14px,#6cc87b 14px 28px)}
   .card .good{padding:11px 12px;font-size:12.5px;line-height:1.6;color:#dff5e2}
   #accident h1{color:#ff5f5f;animation:pulse .9s infinite}
@@ -203,6 +205,7 @@
   /* ---------- 우리 기관 연락처 ---------- */
   #endContacts{width:min(100%,420px);margin:16px auto 0;text-align:left;
     background:#0d1726cc;border:1px solid #ffffff1f;border-radius:12px;padding:12px 14px}
+  #endContacts:empty{display:none}
   #endContacts .cth{font-size:13px;font-weight:900;color:#ffd79b;margin-bottom:8px;text-align:center}
   .ctrow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.7;
     padding:3px 0;border-bottom:1px dashed #ffffff14}
@@ -212,19 +215,27 @@
   .ctrow .ctv.empty{color:#7d8ea0;font-weight:400;letter-spacing:1px}
   .cthint{font-size:11px;color:#8aa0b4;line-height:1.5;margin-top:9px;text-align:center}
   .cthint code{background:#ffffff14;padding:1px 5px;border-radius:4px;font-size:10.5px}
-  #certContacts{margin-top:16px}
-  #certContacts .cth{font-size:12px;font-weight:800;color:#555;margin-bottom:6px}
-  #certContacts .ctrow{border-bottom:1px dotted #ddd;font-size:12px;padding:4px 0}
-  #certContacts .ctrow .ctl{color:#444}
-  #certContacts .ctrow .ctv{color:#1a1a1a}
-  #certContacts .ctrow .ctv.empty{color:#999}
-  #certContacts .cthint{color:#888;font-size:10px}
+  /* ---------- 이해도 확인 ---------- */
+  #quiz{background:linear-gradient(#060a12d9,#060a12e6),url(bg/edu_quiz.webp) center/cover no-repeat #0b1424}
+  #quizBox{width:min(100%,420px);background:#0f1a2cf2;border:1px solid #ffffff26;border-radius:16px;padding:20px 18px;text-align:left}
+  .qhead{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#ffd79b;margin-bottom:12px}
+  #qText{font-size:clamp(16px,4.6vw,19px);font-weight:800;line-height:1.55;max-width:none;opacity:1;margin:0 0 6px}
+  .qbtns{display:flex;gap:12px;margin-top:8px}
+  #quiz [hidden]{display:none !important}         /* display:flex 가 hidden 을 이기지 않게 */
+  .qbtns .btn{flex:1;margin-top:8px;font-size:30px;font-weight:900;padding:12px 0;border-radius:14px}
+  .btn.qo{background:linear-gradient(180deg,#3fa9ff,#1f6fd1)}
+  .btn.qx{background:linear-gradient(180deg,#ff7a6b,#d6433a);box-shadow:0 6px 18px #d6433a55}
+  #qRes{margin-top:14px;font-size:16px;font-weight:900}
+  #qRes.ok{color:#8fe3a4} #qRes.no{color:#ffb19a}
+  #qWhy{font-size:13.5px;line-height:1.65;max-width:none;opacity:.92;margin:6px 0 0}
+  #qFeed .btn{width:100%;margin-top:14px}
   /* ---------- 이수 확인서 ---------- */
+  #cert{background:linear-gradient(#060a12cc,#060a12e0),url(bg/edu_cert.webp) center/cover no-repeat #0b1424}
   #certPaper{background:#fff;color:#1a1a1a;width:min(100%,460px);border-radius:10px;
     padding:22px 20px;text-align:left;box-shadow:0 14px 40px #0009}
   #certPaper .ch{text-align:center;border-bottom:2px solid #1a1a1a;padding-bottom:12px;margin-bottom:16px}
   #certPaper h2{font-size:20px;margin:0 0 4px;color:#1a1a1a;letter-spacing:-.5px}
-  #certPaper .csub{font-size:12px;margin:0;color:#555;opacity:1}
+  #certPaper .csub{font-size:12px;margin:0;color:#555;opacity:1;line-height:1.55}
   #certPaper .cf{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}
   #certPaper .cf th{width:72px;text-align:left;padding:7px 0;color:#555;font-weight:700;vertical-align:top}
   #certPaper .cf td{padding:7px 0;border-bottom:1px solid #e3e3e3}
@@ -235,6 +246,12 @@
   #certPaper .cl{font-size:12.5px;line-height:1.55;padding:7px 0;border-bottom:1px dashed #ddd}
   #certPaper .cl b{color:#1a1a1a}
   #certPaper .cl i{font-style:normal;color:#1f7a3d}
+  #certContacts{margin-top:16px}
+  #certContacts .cth{font-size:12px;font-weight:800;color:#555;margin-bottom:6px}
+  #certContacts .ctrow{border-bottom:1px dotted #ddd;font-size:12px;padding:4px 0}
+  #certContacts .ctrow .ctl{color:#444}
+  #certContacts .ctrow .ctv{color:#1a1a1a}
+  #certContacts .ctrow .ctv.empty{color:#999}
   #certPaper .cnote{font-size:12.5px;margin:16px 0 0;color:#1a1a1a;text-align:center;opacity:1}
   #certPaper .cdate{font-size:12.5px;margin:14px 0 0;color:#1a1a1a;text-align:center;opacity:1}
   #certPaper .csign{display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;
@@ -244,14 +261,14 @@
   @media print{
     @page{margin:16mm}
     html,body{height:auto;overflow:visible;background:#fff}
+    body::before{display:none !important}
     #wrap{max-width:none;height:auto;overflow:visible;background:#fff;box-shadow:none}
     #wrap > *{display:none !important}
     #cert{display:block !important;position:static;padding:0;background:#fff;backdrop-filter:none;overflow:visible}
     #certPaper{width:100%;max-width:168mm;margin:0 auto;box-shadow:none;border:0;padding:0}
     #certPaper input{display:none}
     #certPaper .pv{display:inline;font-size:13px}
-    #certPaper .cl{break-inside:avoid;page-break-inside:avoid}
-    #certPaper .cnote,#certPaper .cdate,#certPaper .csign{break-inside:avoid;page-break-inside:avoid}
+    #certPaper .cl,#certPaper .cnote,#certPaper .cdate,#certPaper .csign{break-inside:avoid;page-break-inside:avoid}
     .noprint{display:none !important}
   }
   /* PC 가로 화면: 양옆 검은 여백 대신 게임 아트를 흐리게 깔아 준다 */
@@ -322,7 +339,14 @@
     background:linear-gradient(#050810ec,#050810ec),url(bg/title_full.webp) center/cover no-repeat #0b1424}
   #startArt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     background:url(bg/title_full.webp) center/100% 100% no-repeat}
-  #start > :not(#startArt){display:none}        /* 안내 글은 그림에 그려져 있다 */
+  #start > :not(#startArt):not(#awardTag){display:none}        /* 안내 글은 그림에 그려져 있다 */
+  /* 수상·제작자 표기 — 그림 안에는 빈 곳이 없어(제목을 덮었다) 그림 위쪽 빈 띠에 놓는다. 위치는 resize() 가 계산 */
+  #awardTag{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:2;
+    display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap;
+    padding:4px 12px 5px;border-radius:9px;background:#0b1424e6;border:1px solid #ffd27a8c;
+    font-size:clamp(10.5px,3.1vw,13px);line-height:1.3;color:#ffe7ad;text-shadow:0 1px 2px #000;box-shadow:0 3px 10px #0008}
+  #awardTag b{font-weight:900;letter-spacing:-.01em}
+  #awardTag span{font-size:.8em;font-weight:700;color:#cfe0ee}
   /* 그림 속 납작한 버튼을 지우고 진짜 입체 버튼을 그 자리에 크게 올린다 */
   #btnStart{position:absolute;left:31.5%;top:72.0%;width:37%;height:8.2%;white-space:nowrap;
     margin:0;padding:0 0 .05em;display:flex;align-items:center;justify-content:center;gap:.17em;
@@ -402,14 +426,15 @@
     <div id="crew">동료 <span id="crewN">3</span>명과 함께</div>
   </div>
 
-  <audio id="bgmA" loop preload="auto" src="audio/tense.mp3"></audio>
-  <audio id="bgmB" loop preload="auto" src="audio/home.mp3"></audio>
+  <audio id="bgmA" loop preload="auto" src="audio/bgm_play.mp3"></audio>
+  <audio id="bgmB" loop preload="auto" src="audio/bgm_home.mp3"></audio>
   <button id="snd" aria-label="소리 켜기 끄기">🔊</button>
 
   <div id="banner"><div id="btext"><div id="bq"></div><div id="bopts"></div></div><div id="bicon"></div></div>
 
   <!-- 시작 -->
   <div class="ov on" id="start">
+    <div id="awardTag"><b>🏆 2026 공무원연금공단 공모전 최우수상</b><span>AI 활용 재해예방 콘텐츠 · 제작 맹기영(용인시)</span></div>
     <div id="startArt">
       <button id="btnStart">출근하기 <span>›</span></button>
       <div id="startNote">개인정보를 수집하지 않으며, <b>인터넷 연결 없이</b> 동작합니다 · 한 판 약 3분 · 끝까지 하면 <b>이수 확인서</b>를 인쇄할 수 있습니다</div>
@@ -448,6 +473,7 @@
         <div class="why" id="acWhy"></div>
         <div class="goodbar">✔ 올바른 행동</div>
         <div class="good" id="acGood"></div>
+        <div class="help" id="acHelp" hidden></div>
       </div>
       <button class="btn warn" id="btnRewind">⏪ 시간 되돌리기 ⏳</button>
       <button class="btn ghost" id="btnTake">그대로 겪는다</button>
@@ -456,18 +482,36 @@
   </div>
 
 
+  <!-- 이해도 확인 (3문항) -->
+  <div class="ov" id="quiz">
+    <div id="quizBox">
+      <div class="qhead"><span>이해도 확인</span><span id="qNum">1 / 3</span></div>
+      <p id="qText"></p>
+      <div class="qbtns" id="qBtns">
+        <button class="btn qo" id="qO" aria-label="맞다">O</button>
+        <button class="btn qx" id="qX" aria-label="틀리다">X</button>
+      </div>
+      <div id="qFeed" hidden>
+        <div id="qRes"></div>
+        <p id="qWhy"></p>
+        <button class="btn" id="qNext">다음</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 이수 확인서 (인쇄·PDF 저장용. 입력값은 저장도 전송도 하지 않는다) -->
   <div class="ov" id="cert">
     <div id="certPaper">
       <div class="ch">
         <h2>안전교육 이수 확인서</h2>
-        <p class="csub">「퇴근까지 살아남기」 · 공무원 재해예방 체험교육</p>
+        <p class="csub">「퇴근까지 살아남기」 · 공무원 재해예방 체험교육<br>2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상 수상작</p>
       </div>
       <table class="cf">
         <tr><th>성명</th><td><input id="cName" type="text" maxlength="20" placeholder="직접 입력" autocomplete="off"><span class="pv" id="cNameP"></span></td></tr>
         <tr><th>소속</th><td><input id="cDept" type="text" maxlength="30" placeholder="직접 입력" autocomplete="off"><span class="pv" id="cDeptP"></span></td></tr>
         <tr><th>이수일시</th><td><span id="cWhen"></span></td></tr>
         <tr><th>결과</th><td><span id="cResult"></span></td></tr>
+        <tr><th>이해도</th><td><span id="cQuiz"></span></td></tr>
       </table>
       <div class="clab">되짚은 위험 상황</div>
       <div id="cLog"></div>
@@ -570,7 +614,8 @@ const STAGES = [
    {t:'gate', q:"동료가 \"다 그만두고 싶다\"고 말한다.",
     L:{short:"힘내 한마디", text:"\"힘내\" 한마디 하고 자리로 돌아간다", kind:'danger',
        why:"위기 신호를 흘려보내면 동료를 혼자 두게 됩니다. 격려만으로는 위험이 사라지지 않습니다.",
-       good:"판단·조언 대신 끝까지 듣고, 혼자 두지 말고 EAP·마음건강 상담 등 지원제도로 연결하세요."},
+       good:"판단·조언 대신 끝까지 듣고, 혼자 두지 말고 EAP·마음건강 상담 등 지원제도로 연결하세요.",
+       help:"위기라고 느껴지면 혼자 판단하지 마세요 · <b>자살예방 상담전화 ☎ 109</b> (24시간)"},
     R:{short:"듣고 연결", text:"끝까지 듣고 곁에 있으며 지원제도를 안내한다", kind:'safe', crew:+5, d:S(15,0,5,15)}},
    {t:'pit', name:'야근의 늪', side:+1, crew:-3, d:S(-10,-15,0,-5)},
    {t:'crate', icon:'🏥', name:'EAP 상담 연계', side:+1},
@@ -604,7 +649,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=8';     // 이미지 캐시 무력화
+const AV='?v=9';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -649,7 +694,8 @@ const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00; return (c>=0&&c<1117
 
 function applyOpt(o,side){
   if(o.kind==='danger'){ accident(o,side); return; }
-  if(o.kind==='safe') jump();
+  if(o.kind==='safe'){ jump(); sfx('safe'); if((o.crew||0)>0) setTimeout(()=>sfx('crew'),170); }
+  if(o.kind==='soso') sfx('danger');
   G.crew=Math.max(0,G.crew+(o.crew||0));
   const d=o.d||{}; const k=['h','p','s','t'];
   G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
@@ -667,7 +713,9 @@ function accident(o,other){
   document.getElementById('acPick').textContent='선택: '+o.text;
   document.getElementById('acWhy').textContent=o.why;
   document.getElementById('acGood').textContent=o.good;
-  show('accident'); stopBgm();
+  const hp=document.getElementById('acHelp');             // 위기 상황에는 바로 연락할 곳을 붙인다
+  hp.innerHTML=o.help||''; hp.hidden=!o.help;
+  show('accident'); stopBgm(); sfx('alarm');
 }
 function bossFail(b){
   G.mode='accident'; G.rewinds++; G.cp=G.stageCp;
@@ -677,7 +725,8 @@ function bossFail(b){
   document.getElementById('acWhy').textContent=`동료가 적으면 ${AMMO[G.stage].i} ${AMMO[G.stage].t}가 상황을 따라가지 못합니다.`;
   document.getElementById('acGood').innerHTML=
     `앞선 선택에서 도움 요청·2인 1조·휴식·보고를 택할수록 함께 대응할 사람이 늘어납니다.<br><span style="opacity:.7">이 상황의 처음으로 돌아가 선택을 다시 합니다.</span>`;
-  show('accident'); stopBgm();
+  document.getElementById('acHelp').hidden=true;
+  show('accident'); stopBgm(); sfx('alarm');
 }
 
 function resolve(ob){
@@ -695,18 +744,18 @@ function resolve(ob){
       G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
       G.log.push({q:ob.name+'에 빠졌다', bad:'구덩이 쪽으로 달렸다', good:'구덩이를 피해 반대쪽으로 지나간다'});
       G.toast={t:1.8, txt:`🕳 ${ob.name}에 빠졌다 · 동료 ${ob.crew}`};
-      shake=10; drawHUD();
+      shake=10; drawHUD(); sfx('danger');
       if(G.stats.some(v=>v<=0)) return ending('fail','번아웃');
     }else{
-      G.toast={t:1.4, txt:`✔ ${ob.name}${jo(ob.name,'을','를')} 피했다`}; jump();
+      G.toast={t:1.4, txt:`✔ ${ob.name}${jo(ob.name,'을','를')} 피했다`}; jump(); sfx('safe');
     }
   }else if(ob.t==='door'){
-    jump();
+    jump(); if(ob.kind==='out') sfx('home');
     G.toast={t:2.2, txt: ob.kind==='out'?'🌇 18:00 무사히 청사를 나섰다':'🏢 09:00 출근 완료 · 오늘도 무사히 퇴근하자'};
   }else if(ob.t==='crate'){
     G.cp=snapshot();
     if(Math.abs(G.x-ob.side*105)<95){
-      G.wlv=Math.min(3,G.wlv+1); G.gear=ob; jump();
+      G.wlv=Math.min(3,G.wlv+1); G.gear=ob; jump(); sfx('gear');
       G.toast={t:1.6, txt:`${ob.icon} ${ob.name} 확보 · 대응 ${G.wlv}단계`};
     }else{
       G.toast={t:1.4, txt:`${ob.icon} ${ob.name}${jo(ob.name,'을','를')} 지나쳤다`};
@@ -716,7 +765,7 @@ function resolve(ob){
     G.cp=snapshot();
     if(ob.hp<=0){
       G.crew=Math.max(1,G.crew-Math.ceil(ob.need/5));
-      G.bullets=[]; G.fx=[]; jump(); drawHUD();
+      G.bullets=[]; G.fx=[]; jump(); drawHUD(); sfx('clear');
     }else{ bossFail(ob); return; }
   }
   if(G.mode!=='run')return;
@@ -783,6 +832,7 @@ function ending(kind,why){
       <div class="rg">✔ ${l.good}</div></div></div>`;}).join(''):
     '<div class="rcard"><div class="ric">👏</div><div><div class="rh">위험한 선택 없이 하루를 마쳤습니다</div><div class="rp">매 순간 안전한 쪽을 골랐습니다.</div></div></div>';
   document.getElementById('endContacts').innerHTML=contactsHTML(false);
+  quizDone=false;                                     // 새 판이면 이해도 확인도 새로
   show('ending'); resumeBgm();
 }
 
@@ -822,7 +872,7 @@ function showBanner(ob){
   }else if(ob.t==='crate'){
     document.getElementById('bq').textContent=`${ob.icon} ${ob.name} 상자`;
     document.getElementById('bopts').innerHTML=
-      `<div class="bopt"><span>${ob.side<0?'◀ 왼쪽으로':'오른쪽으로 ▶'}</span><span>상자를 지나가면 대응 화력이 한 단계 올라갑니다</span></div>`;
+      `<div class="bopt"><span>${ob.side<0?'◀ 왼쪽으로':'오른쪽으로 ▶'}</span><span>상자를 지나가면 대응이 한 단계 강해집니다</span></div>`;
   }else if(ob.t==='gate'){
     document.getElementById('bq').textContent=ob.q;
     document.getElementById('bopts').innerHTML=
@@ -831,7 +881,7 @@ function showBanner(ob){
   }else{
     document.getElementById('bq').textContent=`⚑ ${ob.name} — 처리할 위험 ${ob.need}건`;
     document.getElementById('bopts').innerHTML=
-      `<div class="bopt"><span>${ammoImg()} 자동 발사</span><span>${AMMO[G.stage].t}</span></div>
+      `<div class="bopt"><span>${ammoImg()} 자동 대응</span><span>${AMMO[G.stage].t}</span></div>
        <div class="bopt"><span><img class="bimg" src="ui/ic_t.webp${AV}" alt=""> 동료 ${G.crew}명</span><span>많을수록 빠르게 대응합니다</span></div>`;
   }
   banner.classList.add('on');
@@ -848,7 +898,9 @@ function resize(){
   const art=document.getElementById('startArt');                           // 시작화면 그림은 화면을 꽉 채우게 (cover)
   if(art){ const k=Math.min(W/800,H/1330);                                  // 그림 전체가 항상 보이게
     art.style.width=(800*k)+'px'; art.style.height=(1330*k)+'px';
-    art.style.fontSize=(100*k)+'px'; }                                     // 1em = 그림 기준 100px
+    art.style.fontSize=(100*k)+'px';                                       // 1em = 그림 기준 100px
+    const tag=document.getElementById('awardTag');                          // 수상 표기는 그림 위 빈 띠 가운데로
+    if(tag){ const top=(H-1330*k)/2; tag.style.top=Math.max(4,(top-tag.offsetHeight)/2)+'px'; } }
 }
 addEventListener('resize',resize);
 
@@ -880,8 +932,6 @@ const SLOTS=(()=>{const a=[];for(let r=0;r<5;r++) for(const c of [0,-1,1,-2,2]) 
 const CHARF=['r01','r02','r03','r04','r05','r06','r07','r08','r09','r10','r11','r12','r13','r14'];
 const CHARS=CHARF.map(n=>{const im=new Image(); im.src='chars/'+n+'.webp'+AV; return im;});
 const charOk=im=>im&&im.complete&&im.naturalWidth>0;
-const JUMPF=['j01','j02','j03','j04','j05','j06','j07','j08'];
-const JUMPS=JUMPF.map(n=>{const im=new Image(); im.src='chars/'+n+'.webp'+AV; return im;});
 const jump=()=>{ if(G) G.jumpT=0.8; };                       // 좋은 일이 생기면 한 번 뛴다
 const RISK=[{b:'#e8505b',d:'#a82a36',sk:'#f3c9a5',h:'#2b2b30'},
             {b:'#c9414f',d:'#8e2530',sk:'#e0ab7e',h:'#1f1f24'},
@@ -946,11 +996,11 @@ TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55'}, {...TH[5],name:'�
  .forEach(([img,hzf,ew],i)=>{ TH[i].hzf=hzf; TH[i].ew=ew; TH[i].im=new Image(); TH[i].im.src=img+AV; });
 
 /* 길 색: 빌드 때 배경 그림에서 미리 뽑아 둔다 — 파일을 그냥 열어도 같은 색이 나오게 */
-[['rgb(90,100,106)','rgb(65,71,76)','rgb(70,79,83)'],
+[['rgb(90,100,108)','rgb(65,71,76)','rgb(70,79,83)'],
  ['rgb(158,128,101)','rgb(176,175,180)','rgb(123,122,126)'],
  ['rgb(200,181,155)','rgb(222,199,162)','rgb(162,145,118)'],
  ['rgb(131,138,120)','rgb(147,110,77)','rgb(94,67,44)'],
- ['rgb(119,74,44)','rgb(180,153,125)','rgb(151,128,105)'],
+ ['rgb(119,73,43)','rgb(180,153,125)','rgb(151,128,104)'],
  ['rgb(51,74,65)','rgb(114,118,122)','rgb(88,92,95)'],
  ['rgb(103,91,100)','rgb(101,88,97)','rgb(79,68,75)'],
  ['rgb(91,120,170)','rgb(79,87,109)','rgb(77,85,106)'],
@@ -970,6 +1020,7 @@ function setThemeHud(th){
   c.textContent=T.clock;
   if(changed){                                                     // 시각이 바뀌면 크게 알린다
     box.classList.remove('tick'); void box.offsetWidth; box.classList.add('tick');
+    if(typeof sfx==='function') sfx('clock');
     clearTimeout(box._t); box._t=setTimeout(()=>box.classList.remove('tick'),1250);
   }
   document.getElementById('stageName').textContent=T.name||STAGES[th-1].name;
@@ -1531,7 +1582,7 @@ function render(t){
       ctx.fillStyle='#ffffff'; ctx.font='900 21px sans-serif';
       ctx.fillText(A.t,bx2+96,by3+50,bw2-120);
       ctx.fillStyle='#ffd166'; ctx.font='800 14px sans-serif';
-      ctx.fillText(G.brief.name+'에 발사합니다',bx2+96,by3+74,bw2-120);
+      ctx.fillText(G.brief.name+'에 대응합니다',bx2+96,by3+74,bw2-120);
       ctx.restore();
     }
 
@@ -1558,16 +1609,26 @@ function render(t){
       const sl=SLOTS[i%SLOTS.length], col=sl[0], row=sl[1];          // 주인공이 한가운데
       const wx=G.x+col*44+(row%2?10:-10), wz=CAM+row*58;
       const [X,Y]=px(wx,wz);
-      const bob=Math.abs(Math.sin(t/110+i))*3*sc(wz)*1.5;
+      const ph=t/110+i, step=Math.abs(Math.sin(ph));                 // 발걸음 박자: 0=착지, 1=공중
+      const bob=step*3*sc(wz)*1.5;
       const jt=G.jumpT||0, jp=jt>0?Math.sin((1-jt/0.8)*Math.PI):0;   // 0→1→0 포물선
-      const sp=(jp>0.02?JUMPS[(i+((G.jumpN||0)))%JUMPS.length]:CHARS[i%CHARS.length]);
+      // 점프 때도 같은 사람 그림을 띄운다. 전엔 점프 그림(j01~j08)이 달리는 사람과 다른 인물이라
+      // 경찰관이 뛰는 순간 회사원으로 바뀌어 보였고, j08 은 사람 둘레가 반투명 회색 상자였다.
+      const sp=CHARS[i%CHARS.length];
       if(charOk(sp)){
         const hgt=46*sc(wz)*1.7, wid=hgt*sp.naturalWidth/sp.naturalHeight;
         const hop=jp*hgt*0.42;
+        // 달리는 느낌: 걸음마다 몸을 좌우로 번갈아 기울이고(약 ±4°), 착지 때 살짝 눌렸다가 공중에서 늘어난다.
+        // 그림이 한 장이라 다리는 안 움직이지만, 이것만으로 미끄러지듯 보이던 게 뛰는 것처럼 보인다.
+        const lean=Math.sin(ph)*0.07*(1-jp);
+        const sy=jp>0.02 ? 1+0.07*jp : 0.955+0.075*step, sx=1/Math.sqrt(sy);
         ctx.save();
         ctx.globalAlpha=0.25*(1-jp*0.6); ctx.fillStyle='#000';
-        ctx.beginPath(); ctx.ellipse(X,Y,wid*0.34*(1-jp*0.25),hgt*0.07,0,0,7); ctx.fill();
-        ctx.globalAlpha=1; ctx.drawImage(sp,X-wid/2,Y-hgt-bob-hop,wid,hgt);
+        ctx.beginPath(); ctx.ellipse(X,Y,wid*0.34*(1-jp*0.25)*(1-0.12*step),hgt*0.07,0,0,7); ctx.fill();
+        ctx.globalAlpha=1;
+        ctx.save(); ctx.translate(X,Y-bob-hop); ctx.rotate(lean); ctx.scale(sx,sy);
+        ctx.drawImage(sp,-wid/2,-hgt,wid,hgt);
+        ctx.restore();
         if(i===0){ ctx.strokeStyle='#ffd166'; ctx.lineWidth=Math.max(1,1.6*sc(wz)); ctx.globalAlpha=0.95;
           ctx.beginPath(); ctx.ellipse(X,Y+1,wid*0.42,hgt*0.09,0,0,7); ctx.stroke(); }
         ctx.restore();
@@ -1607,6 +1668,20 @@ function applyMute(){
   bgm.forEach((a,i)=>{ if(muted){ a.pause(); } else if(i===cur){ a.volume=VOL; a.play().catch(()=>{}); } });
 }
 document.getElementById('snd').onclick=()=>{ muted=!muted; applyMute(); };
+
+/* ============================= 효과음 ============================= */
+// 소리마다 복제해서 틀어 겹쳐도 끊기지 않게 한다. 같은 소리는 80ms 안에 한 번만(한꺼번에 몰릴 때).
+// 음소거면 아무것도 틀지 않는다. 파일은 tools/build_audio.py 가 만든다.
+const SFXV={safe:.55,danger:.5,rewind:.6,crew:.45,gear:.5,clear:.55,clock:.3,home:.7,alarm:.75};
+const SFX={}; for(const n in SFXV){ const a=new Audio('audio/sfx_'+n+'.mp3'+AV); a.preload='auto'; SFX[n]=a; }
+const sfxLast={};
+function sfx(n){
+  try{                    // 준비 전에 불려도(선언 전 접근) 게임이 멈추지 않게 통째로 감싼다
+    if(muted||!SFX[n]) return;
+    const now=performance.now(); if(now-(sfxLast[n]||0)<80) return; sfxLast[n]=now;
+    const a=SFX[n].cloneNode(); a.volume=SFXV[n]; a.play().catch(()=>{});
+  }catch(e){}
+}
 /* 화면을 벗어나면(탭 전환·잠금) 음악을 멈춘다 */
 const stopBgm=()=>bgm.forEach(a=>a.pause());
 const resumeBgm=()=>{ if(!muted&&cur>=0) bgm[cur].play().catch(()=>{}); };
@@ -1620,63 +1695,87 @@ document.getElementById('btnStart').onclick=()=>{
   newGame(); G.mode='run'; playBgm(0);
 };
 document.getElementById('btnRewind').onclick=()=>{
-  hideOv();
+  hideOv(); sfx('rewind');
   banner.dataset.ref=''; restore(G.cp); G.mode='run'; resumeBgm();
 };
-document.getElementById('btnTake').onclick=()=>{ hideOv(); takeHit(); };
+document.getElementById('btnTake').onclick=()=>{ hideOv(); sfx('danger'); takeHit(); };
 
 /* ---------- 우리 기관 연락처 (별도 파일에서 읽는다) ----------
-   이 파일은 개발자가 아닌 담당자가 메모장으로 고친다. 따옴표를 빠뜨리거나
-   숫자를 그냥 적는 실수가 나와도 게임은 멈추면 안 되므로, 전부 감싸고 문자열로 바꾼다. */
+   담당자가 메모장으로 고치는 파일이라, 따옴표를 빠뜨리는 실수가 나와도 게임은 멈추면 안 된다. */
 function contactsHTML(forPrint){
   try{
-    const C = (window.OUR_CONTACTS && typeof window.OUR_CONTACTS === 'object') ? window.OUR_CONTACTS : {};
-    const S = v => (v==null ? '' : String(v)).trim()
-      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const list = Array.isArray(C.목록) ? C.목록 : [];
-    const org  = S(C.기관명);
-    let empty = 0;
-    const rows = list.map(r=>{
-      r = (r && typeof r === 'object') ? r : {};
-      const v = [S(r.곳), S(r.번호)].filter(Boolean).join(' · ');
-      if(!v) empty++;
-      return `<div class="ctrow"><span class="ctl">${S(r.상황)}</span>`+
-             `<span class="ctv${v?'':' empty'}">${v||'☐☐☐-☐☐☐☐'}</span></div>`;
+    const C=(window.OUR_CONTACTS&&typeof window.OUR_CONTACTS==='object')?window.OUR_CONTACTS:{};
+    const S=v=>(v==null?'':String(v)).trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const list=Array.isArray(C.목록)?C.목록:[];
+    const org=S(C.기관명); let empty=0;
+    const rows=list.map(r=>{ r=(r&&typeof r==='object')?r:{};
+      const v=[S(r.곳),S(r.번호)].filter(Boolean).join(' · '); if(!v) empty++;
+      return `<div class="ctrow"><span class="ctl">${S(r.상황)}</span><span class="ctv${v?'':' empty'}">${v||'☐☐☐-☐☐☐☐'}</span></div>`;
     }).join('');
     if(!rows) return '';
-    const head = (org? org+' ' : '') + '도움을 받을 곳';
-    const hint = empty
-      ? `<div class="cthint">※ <code>우리기관-연락처.js</code> 파일을 열어 채우면 이 자리에 실제 연락처가 표시됩니다.</div>`
-      : '';
-    return `<div class="cth">${head}</div>${rows}${forPrint?'':hint}`;
-  }catch(e){ return ''; }          // 연락처가 깨져도 게임은 그대로 돌아간다
+    const hint=empty?`<div class="cthint">※ <code>우리기관-연락처.js</code> 파일을 열어 채우면 이 자리에 실제 연락처가 표시됩니다.</div>`:'';
+    return `<div class="cth">${org?org+' ':''}도움을 받을 곳</div>${rows}${forPrint?'':hint}`;
+  }catch(e){ return ''; }
 }
 
-/* ---------- 이수 확인서 ---------- */
+/* ---------- 이해도 확인 3문항 → 이수 확인서 ---------- */
+const QUIZ=[
+  {q:'민원인이 폭언하며 위협하면, 내 민원이니 끝까지 혼자 응대해야 한다.', a:false,
+   why:'안전거리를 두고 동료·관리자에게 도움을 요청합니다. 폭언·위협은 혼자 감당할 일이 아니며, 기록을 남기고 기관 보호조치를 요청할 수 있습니다.'},
+  {q:'화재경보가 울리면 소지품은 두고 즉시 대피하며, 엘리베이터 대신 계단을 이용한다.', a:true,
+   why:'화재 초기 1~2분이 생사를 가릅니다. 엘리베이터는 정전·연기 유입으로 갇힐 수 있습니다.'},
+  {q:'동료가 "다 그만두고 싶다"고 말하면, "힘내" 한마디로 격려해 주면 충분하다.', a:false,
+   why:'판단·조언 대신 끝까지 듣고, 혼자 두지 말고 EAP·마음건강 상담 등 지원제도로 연결합니다. 위기라고 느껴지면 자살예방 상담전화 109(24시간).'}
+];
+let quizDone=false, quizScore=0;
 (function(){
-  const box=document.getElementById('cert');
+  let qi=0;
+  const $=id=>document.getElementById(id);
+  function showQ(){
+    const q=QUIZ[qi];
+    $('qNum').textContent=`${qi+1} / ${QUIZ.length}`;
+    $('qText').textContent=q.q;
+    $('qBtns').hidden=false; $('qFeed').hidden=true;
+  }
+  function answer(v){
+    const q=QUIZ[qi], ok=(v===q.a);
+    if(ok) quizScore++;
+    sfx(ok?'safe':'danger');
+    const r=$('qRes'); r.className=ok?'ok':'no';
+    r.textContent=(ok?'✔ 정답입니다':'✖ 다시 생각해 볼까요')+` — 정답은 ${q.a?'O':'X'}`;
+    $('qWhy').textContent=q.why;
+    $('qBtns').hidden=true; $('qFeed').hidden=false;
+    $('qNext').textContent=qi<QUIZ.length-1?'다음 문항':'이수 확인서 보기';
+  }
+  $('qO').onclick=()=>answer(true);
+  $('qX').onclick=()=>answer(false);
+  $('qNext').onclick=()=>{
+    if(qi<QUIZ.length-1){ qi++; showQ(); }
+    else{ quizDone=true; openCert(); }
+  };
+  window.startQuiz=function(){ qi=0; quizScore=0; showQ(); stopBgm(); show('quiz'); };
+})();
+
+function openCert(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  document.getElementById('cWhen').textContent=`${d.getFullYear()}. ${p(d.getMonth()+1)}. ${p(d.getDate())}. ${p(d.getHours())}:${p(d.getMinutes())}`;
+  document.getElementById('cDate').textContent=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+  // 공문서로 출력되므로 결과에서 이모지는 뺀다 (흑백 인쇄에서 깨진다)
+  const t=document.getElementById('endTitle').textContent.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').trim();
+  document.getElementById('cResult').textContent=`${t} · 되돌린 횟수 ${G.rewinds}회 · 함께한 동료 ${G.crew}명`;
+  document.getElementById('cQuiz').textContent=`${QUIZ.length}문항 중 ${quizScore}문항 정답`;
+  document.getElementById('cLog').innerHTML=G.log.length
+    ? G.log.map(l=>`<div class="cl"><b>${l.q}</b><br>선택: ${l.bad}<br><i>✔ ${l.good}</i></div>`).join('')
+    : '<div class="cl">위험한 선택 없이 하루를 마쳤습니다.</div>';
+  document.getElementById('certContacts').innerHTML=contactsHTML(true);
+  stopBgm(); show('cert');
+}
+(function(){
   const nm=document.getElementById('cName'), dp=document.getElementById('cDept');
   const sync=()=>{ document.getElementById('cNameP').textContent=nm.value||'　　　　　';
                    document.getElementById('cDeptP').textContent=dp.value||'　　　　　'; };
   nm.addEventListener('input',sync); dp.addEventListener('input',sync); sync();
-
-  document.getElementById('btnCert').onclick=()=>{
-    const d=new Date(), p=n=>String(n).padStart(2,'0');
-    document.getElementById('cWhen').textContent =
-      `${d.getFullYear()}. ${p(d.getMonth()+1)}. ${p(d.getDate())}. ${p(d.getHours())}:${p(d.getMinutes())}`;
-    document.getElementById('cDate').textContent =
-      `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
-    // 공문서로 출력되므로 결과에서 이모지는 뺀다 (흑백 인쇄에서 깨진다)
-    const t=document.getElementById('endTitle').textContent
-      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').trim();
-    document.getElementById('cResult').textContent =
-      `${t} · 되돌린 횟수 ${G.rewinds}회 · 함께한 동료 ${G.crew}명`;
-    document.getElementById('cLog').innerHTML = G.log.length
-      ? G.log.map(l=>`<div class="cl"><b>${l.q}</b><br>선택: ${l.bad}<br><i>✔ ${l.good}</i></div>`).join('')
-      : '<div class="cl">위험한 선택 없이 하루를 마쳤습니다.</div>';
-    document.getElementById('certContacts').innerHTML=contactsHTML(true);
-    stopBgm(); show('cert'); nm.focus();
-  };
+  document.getElementById('btnCert').onclick=()=>{ quizDone?openCert():startQuiz(); };
   document.getElementById('cPrint').onclick=()=>window.print();
   document.getElementById('cClose').onclick=()=>{ hideOv(); show('ending'); resumeBgm(); };
 })();

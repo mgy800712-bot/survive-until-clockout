@@ -193,6 +193,8 @@
   .cardtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;font-weight:800;color:#ffe2d0;background:repeating-linear-gradient(45deg,#8a3014 0 14px,#6c2310 14px 28px)}
   .chip{flex:0 0 auto;background:#e24b4a;color:#fff;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:900}
   .card .why{margin:0;padding:12px;background:#ffffff0f;border-radius:0;font-size:12.5px;line-height:1.6;max-width:none}
+  .card .help{padding:10px 12px;font-size:12.5px;line-height:1.55;background:#2b2140;color:#ffe3a3;border-top:1px solid #ffffff1f;text-align:left}
+  .card .help b{color:#fff;font-weight:900}
   .goodbar{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:13px;font-weight:900;color:#0d2a15;background:repeating-linear-gradient(45deg,#8fe09b 0 14px,#6cc87b 14px 28px)}
   .card .good{padding:11px 12px;font-size:12.5px;line-height:1.6;color:#dff5e2}
   #accident h1{color:#ff5f5f;animation:pulse .9s infinite}
@@ -260,7 +262,14 @@
     background:linear-gradient(#050810ec,#050810ec),url(bg/title_full.webp) center/cover no-repeat #0b1424}
   #startArt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     background:url(bg/title_full.webp) center/100% 100% no-repeat}
-  #start > :not(#startArt){display:none}        /* 안내 글은 그림에 그려져 있다 */
+  #start > :not(#startArt):not(#awardTag){display:none}        /* 안내 글은 그림에 그려져 있다 */
+  /* 수상·제작자 표기 — 그림 안에는 빈 곳이 없어(제목을 덮었다) 그림 위쪽 빈 띠에 놓는다. 위치는 resize() 가 계산 */
+  #awardTag{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:2;
+    display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap;
+    padding:4px 12px 5px;border-radius:9px;background:#0b1424e6;border:1px solid #ffd27a8c;
+    font-size:clamp(10.5px,3.1vw,13px);line-height:1.3;color:#ffe7ad;text-shadow:0 1px 2px #000;box-shadow:0 3px 10px #0008}
+  #awardTag b{font-weight:900;letter-spacing:-.01em}
+  #awardTag span{font-size:.8em;font-weight:700;color:#cfe0ee}
   /* 그림 속 납작한 버튼을 지우고 진짜 입체 버튼을 그 자리에 크게 올린다 */
   #btnStart{position:absolute;left:31.5%;top:72.0%;width:37%;height:8.2%;white-space:nowrap;
     margin:0;padding:0 0 .05em;display:flex;align-items:center;justify-content:center;gap:.17em;
@@ -350,8 +359,8 @@
     <div id="crew">동료 <span id="crewN">3</span>명과 함께</div>
   </div>
 
-  <audio id="bgmA" loop preload="auto" src="audio/tense.mp3"></audio>
-  <audio id="bgmB" loop preload="auto" src="audio/home.mp3"></audio>
+  <audio id="bgmA" loop preload="auto" src="audio/bgm_play.mp3"></audio>
+  <audio id="bgmB" loop preload="auto" src="audio/bgm_home.mp3"></audio>
   <button id="snd" aria-label="소리 켜기 끄기">🔊</button>
   <button id="qr" aria-label="QR 코드 보기">▣ QR</button>
 
@@ -359,6 +368,7 @@
 
   <!-- 시작 -->
   <div class="ov on" id="start">
+    <div id="awardTag"><b>🏆 2026 공무원연금공단 공모전 최우수상</b><span>AI 활용 재해예방 콘텐츠 · 제작 맹기영(용인시)</span></div>
     <div id="startArt">
       <button id="btnStart">출근하기 <span>›</span></button>
       <img id="startQr" src="ui/qr.webp" alt="게임 링크 QR 코드">
@@ -397,6 +407,7 @@
         <div class="why" id="acWhy"></div>
         <div class="goodbar">✔ 올바른 행동</div>
         <div class="good" id="acGood"></div>
+        <div class="help" id="acHelp" hidden></div>
       </div>
       <button class="btn warn" id="btnRewind">⏪ 시간 되돌리기 ⏳</button>
       <button class="btn ghost" id="btnTake">그대로 겪는다</button>
@@ -424,7 +435,7 @@
     <h2>휴대폰으로 함께 하기</h2>
     <img src="ui/qr.webp" alt="게임 링크 QR 코드">
     <p id="qrUrl"></p>
-    <small>QR을 찍으면 이 게임이 열립니다. (본인 Claude 계정 로그인 필요)</small>
+    <small>QR을 찍으면 휴대폰에서 이 게임이 바로 열립니다.</small>
     <button class="btn" id="qrClose">닫기</button>
   </div>
 
@@ -512,7 +523,8 @@ const STAGES = [
    {t:'gate', q:"동료가 \"다 그만두고 싶다\"고 말한다.",
     L:{short:"힘내 한마디", text:"\"힘내\" 한마디 하고 자리로 돌아간다", kind:'danger',
        why:"위기 신호를 흘려보내면 동료를 혼자 두게 됩니다. 격려만으로는 위험이 사라지지 않습니다.",
-       good:"판단·조언 대신 끝까지 듣고, 혼자 두지 말고 EAP·마음건강 상담 등 지원제도로 연결하세요."},
+       good:"판단·조언 대신 끝까지 듣고, 혼자 두지 말고 EAP·마음건강 상담 등 지원제도로 연결하세요.",
+       help:"위기라고 느껴지면 혼자 판단하지 마세요 · <b>자살예방 상담전화 ☎ 109</b> (24시간)"},
     R:{short:"듣고 연결", text:"끝까지 듣고 곁에 있으며 지원제도를 안내한다", kind:'safe', crew:+5, d:S(15,0,5,15)}},
    {t:'pit', name:'야근의 늪', side:+1, crew:-3, d:S(-10,-15,0,-5)},
    {t:'crate', icon:'🏥', name:'EAP 상담 연계', side:+1},
@@ -546,7 +558,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=8';     // 이미지 캐시 무력화
+const AV='?v=9';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -591,7 +603,8 @@ const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00; return (c>=0&&c<1117
 
 function applyOpt(o,side){
   if(o.kind==='danger'){ accident(o,side); return; }
-  if(o.kind==='safe') jump();
+  if(o.kind==='safe'){ jump(); sfx('safe'); if((o.crew||0)>0) setTimeout(()=>sfx('crew'),170); }
+  if(o.kind==='soso') sfx('danger');
   G.crew=Math.max(0,G.crew+(o.crew||0));
   const d=o.d||{}; const k=['h','p','s','t'];
   G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
@@ -609,7 +622,9 @@ function accident(o,other){
   document.getElementById('acPick').textContent='선택: '+o.text;
   document.getElementById('acWhy').textContent=o.why;
   document.getElementById('acGood').textContent=o.good;
-  show('accident'); stopBgm();
+  const hp=document.getElementById('acHelp');             // 위기 상황에는 바로 연락할 곳을 붙인다
+  hp.innerHTML=o.help||''; hp.hidden=!o.help;
+  show('accident'); stopBgm(); sfx('alarm');
 }
 function bossFail(b){
   G.mode='accident'; G.rewinds++; G.cp=G.stageCp;
@@ -619,7 +634,8 @@ function bossFail(b){
   document.getElementById('acWhy').textContent=`동료가 적으면 ${AMMO[G.stage].i} ${AMMO[G.stage].t}가 상황을 따라가지 못합니다.`;
   document.getElementById('acGood').innerHTML=
     `앞선 선택에서 도움 요청·2인 1조·휴식·보고를 택할수록 함께 대응할 사람이 늘어납니다.<br><span style="opacity:.7">이 상황의 처음으로 돌아가 선택을 다시 합니다.</span>`;
-  show('accident'); stopBgm();
+  document.getElementById('acHelp').hidden=true;
+  show('accident'); stopBgm(); sfx('alarm');
 }
 
 function resolve(ob){
@@ -637,18 +653,18 @@ function resolve(ob){
       G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
       G.log.push({q:ob.name+'에 빠졌다', bad:'구덩이 쪽으로 달렸다', good:'구덩이를 피해 반대쪽으로 지나간다'});
       G.toast={t:1.8, txt:`🕳 ${ob.name}에 빠졌다 · 동료 ${ob.crew}`};
-      shake=10; drawHUD();
+      shake=10; drawHUD(); sfx('danger');
       if(G.stats.some(v=>v<=0)) return ending('fail','번아웃');
     }else{
-      G.toast={t:1.4, txt:`✔ ${ob.name}${jo(ob.name,'을','를')} 피했다`}; jump();
+      G.toast={t:1.4, txt:`✔ ${ob.name}${jo(ob.name,'을','를')} 피했다`}; jump(); sfx('safe');
     }
   }else if(ob.t==='door'){
-    jump();
+    jump(); if(ob.kind==='out') sfx('home');
     G.toast={t:2.2, txt: ob.kind==='out'?'🌇 18:00 무사히 청사를 나섰다':'🏢 09:00 출근 완료 · 오늘도 무사히 퇴근하자'};
   }else if(ob.t==='crate'){
     G.cp=snapshot();
     if(Math.abs(G.x-ob.side*105)<95){
-      G.wlv=Math.min(3,G.wlv+1); G.gear=ob; jump();
+      G.wlv=Math.min(3,G.wlv+1); G.gear=ob; jump(); sfx('gear');
       G.toast={t:1.6, txt:`${ob.icon} ${ob.name} 확보 · 대응 ${G.wlv}단계`};
     }else{
       G.toast={t:1.4, txt:`${ob.icon} ${ob.name}${jo(ob.name,'을','를')} 지나쳤다`};
@@ -658,7 +674,7 @@ function resolve(ob){
     G.cp=snapshot();
     if(ob.hp<=0){
       G.crew=Math.max(1,G.crew-Math.ceil(ob.need/5));
-      G.bullets=[]; G.fx=[]; jump(); drawHUD();
+      G.bullets=[]; G.fx=[]; jump(); drawHUD(); sfx('clear');
     }else{ bossFail(ob); return; }
   }
   if(G.mode!=='run')return;
@@ -763,7 +779,7 @@ function showBanner(ob){
   }else if(ob.t==='crate'){
     document.getElementById('bq').textContent=`${ob.icon} ${ob.name} 상자`;
     document.getElementById('bopts').innerHTML=
-      `<div class="bopt"><span>${ob.side<0?'◀ 왼쪽으로':'오른쪽으로 ▶'}</span><span>상자를 지나가면 대응 화력이 한 단계 올라갑니다</span></div>`;
+      `<div class="bopt"><span>${ob.side<0?'◀ 왼쪽으로':'오른쪽으로 ▶'}</span><span>상자를 지나가면 대응이 한 단계 강해집니다</span></div>`;
   }else if(ob.t==='gate'){
     document.getElementById('bq').textContent=ob.q;
     document.getElementById('bopts').innerHTML=
@@ -772,7 +788,7 @@ function showBanner(ob){
   }else{
     document.getElementById('bq').textContent=`⚑ ${ob.name} — 처리할 위험 ${ob.need}건`;
     document.getElementById('bopts').innerHTML=
-      `<div class="bopt"><span>${ammoImg()} 자동 발사</span><span>${AMMO[G.stage].t}</span></div>
+      `<div class="bopt"><span>${ammoImg()} 자동 대응</span><span>${AMMO[G.stage].t}</span></div>
        <div class="bopt"><span><img class="bimg" src="ui/ic_t.webp${AV}" alt=""> 동료 ${G.crew}명</span><span>많을수록 빠르게 대응합니다</span></div>`;
   }
   banner.classList.add('on');
@@ -789,7 +805,9 @@ function resize(){
   const art=document.getElementById('startArt');                           // 시작화면 그림은 화면을 꽉 채우게 (cover)
   if(art){ const k=Math.min(W/800,H/1330);                                  // 그림 전체가 항상 보이게
     art.style.width=(800*k)+'px'; art.style.height=(1330*k)+'px';
-    art.style.fontSize=(100*k)+'px'; }                                     // 1em = 그림 기준 100px
+    art.style.fontSize=(100*k)+'px';                                       // 1em = 그림 기준 100px
+    const tag=document.getElementById('awardTag');                          // 수상 표기는 그림 위 빈 띠 가운데로
+    if(tag){ const top=(H-1330*k)/2; tag.style.top=Math.max(4,(top-tag.offsetHeight)/2)+'px'; } }
 }
 addEventListener('resize',resize);
 
@@ -821,8 +839,6 @@ const SLOTS=(()=>{const a=[];for(let r=0;r<5;r++) for(const c of [0,-1,1,-2,2]) 
 const CHARF=['r01','r02','r03','r04','r05','r06','r07','r08','r09','r10','r11','r12','r13','r14'];
 const CHARS=CHARF.map(n=>{const im=new Image(); im.src='chars/'+n+'.webp'+AV; return im;});
 const charOk=im=>im&&im.complete&&im.naturalWidth>0;
-const JUMPF=['j01','j02','j03','j04','j05','j06','j07','j08'];
-const JUMPS=JUMPF.map(n=>{const im=new Image(); im.src='chars/'+n+'.webp'+AV; return im;});
 const jump=()=>{ if(G) G.jumpT=0.8; };                       // 좋은 일이 생기면 한 번 뛴다
 const RISK=[{b:'#e8505b',d:'#a82a36',sk:'#f3c9a5',h:'#2b2b30'},
             {b:'#c9414f',d:'#8e2530',sk:'#e0ab7e',h:'#1f1f24'},
@@ -900,6 +916,7 @@ function setThemeHud(th){
   c.textContent=T.clock;
   if(changed){                                                     // 시각이 바뀌면 크게 알린다
     box.classList.remove('tick'); void box.offsetWidth; box.classList.add('tick');
+    if(typeof sfx==='function') sfx('clock');
     clearTimeout(box._t); box._t=setTimeout(()=>box.classList.remove('tick'),1250);
   }
   document.getElementById('stageName').textContent=T.name||STAGES[th-1].name;
@@ -1461,7 +1478,7 @@ function render(t){
       ctx.fillStyle='#ffffff'; ctx.font='900 21px sans-serif';
       ctx.fillText(A.t,bx2+96,by3+50,bw2-120);
       ctx.fillStyle='#ffd166'; ctx.font='800 14px sans-serif';
-      ctx.fillText(G.brief.name+'에 발사합니다',bx2+96,by3+74,bw2-120);
+      ctx.fillText(G.brief.name+'에 대응합니다',bx2+96,by3+74,bw2-120);
       ctx.restore();
     }
 
@@ -1488,16 +1505,26 @@ function render(t){
       const sl=SLOTS[i%SLOTS.length], col=sl[0], row=sl[1];          // 주인공이 한가운데
       const wx=G.x+col*44+(row%2?10:-10), wz=CAM+row*58;
       const [X,Y]=px(wx,wz);
-      const bob=Math.abs(Math.sin(t/110+i))*3*sc(wz)*1.5;
+      const ph=t/110+i, step=Math.abs(Math.sin(ph));                 // 발걸음 박자: 0=착지, 1=공중
+      const bob=step*3*sc(wz)*1.5;
       const jt=G.jumpT||0, jp=jt>0?Math.sin((1-jt/0.8)*Math.PI):0;   // 0→1→0 포물선
-      const sp=(jp>0.02?JUMPS[(i+((G.jumpN||0)))%JUMPS.length]:CHARS[i%CHARS.length]);
+      // 점프 때도 같은 사람 그림을 띄운다. 전엔 점프 그림(j01~j08)이 달리는 사람과 다른 인물이라
+      // 경찰관이 뛰는 순간 회사원으로 바뀌어 보였고, j08 은 사람 둘레가 반투명 회색 상자였다.
+      const sp=CHARS[i%CHARS.length];
       if(charOk(sp)){
         const hgt=46*sc(wz)*1.7, wid=hgt*sp.naturalWidth/sp.naturalHeight;
         const hop=jp*hgt*0.42;
+        // 달리는 느낌: 걸음마다 몸을 좌우로 번갈아 기울이고(약 ±4°), 착지 때 살짝 눌렸다가 공중에서 늘어난다.
+        // 그림이 한 장이라 다리는 안 움직이지만, 이것만으로 미끄러지듯 보이던 게 뛰는 것처럼 보인다.
+        const lean=Math.sin(ph)*0.07*(1-jp);
+        const sy=jp>0.02 ? 1+0.07*jp : 0.955+0.075*step, sx=1/Math.sqrt(sy);
         ctx.save();
         ctx.globalAlpha=0.25*(1-jp*0.6); ctx.fillStyle='#000';
-        ctx.beginPath(); ctx.ellipse(X,Y,wid*0.34*(1-jp*0.25),hgt*0.07,0,0,7); ctx.fill();
-        ctx.globalAlpha=1; ctx.drawImage(sp,X-wid/2,Y-hgt-bob-hop,wid,hgt);
+        ctx.beginPath(); ctx.ellipse(X,Y,wid*0.34*(1-jp*0.25)*(1-0.12*step),hgt*0.07,0,0,7); ctx.fill();
+        ctx.globalAlpha=1;
+        ctx.save(); ctx.translate(X,Y-bob-hop); ctx.rotate(lean); ctx.scale(sx,sy);
+        ctx.drawImage(sp,-wid/2,-hgt,wid,hgt);
+        ctx.restore();
         if(i===0){ ctx.strokeStyle='#ffd166'; ctx.lineWidth=Math.max(1,1.6*sc(wz)); ctx.globalAlpha=0.95;
           ctx.beginPath(); ctx.ellipse(X,Y+1,wid*0.42,hgt*0.09,0,0,7); ctx.stroke(); }
         ctx.restore();
@@ -1537,6 +1564,20 @@ function applyMute(){
   bgm.forEach((a,i)=>{ if(muted){ a.pause(); } else if(i===cur){ a.volume=VOL; a.play().catch(()=>{}); } });
 }
 document.getElementById('snd').onclick=()=>{ muted=!muted; applyMute(); };
+
+/* ============================= 효과음 ============================= */
+// 소리마다 복제해서 틀어 겹쳐도 끊기지 않게 한다. 같은 소리는 80ms 안에 한 번만(한꺼번에 몰릴 때).
+// 음소거면 아무것도 틀지 않는다. 파일은 tools/build_audio.py 가 만든다.
+const SFXV={safe:.55,danger:.5,rewind:.6,crew:.45,gear:.5,clear:.55,clock:.3,home:.7,alarm:.75};
+const SFX={}; for(const n in SFXV){ const a=new Audio('audio/sfx_'+n+'.mp3'+AV); a.preload='auto'; SFX[n]=a; }
+const sfxLast={};
+function sfx(n){
+  try{                    // 준비 전에 불려도(선언 전 접근) 게임이 멈추지 않게 통째로 감싼다
+    if(muted||!SFX[n]) return;
+    const now=performance.now(); if(now-(sfxLast[n]||0)<80) return; sfxLast[n]=now;
+    const a=SFX[n].cloneNode(); a.volume=SFXV[n]; a.play().catch(()=>{});
+  }catch(e){}
+}
 /* QR: 링크를 띄워 다른 사람도 바로 들어올 수 있게 */
 const QR_URL='https://mgy800712-bot.github.io/survive-until-clockout/';
 document.getElementById('qrUrl').textContent=QR_URL;
@@ -1596,10 +1637,10 @@ document.getElementById('btnStart').onclick=()=>{
   newGame(); G.mode='run'; playBgm(0);
 };
 document.getElementById('btnRewind').onclick=()=>{
-  hideOv();
+  hideOv(); sfx('rewind');
   banner.dataset.ref=''; restore(G.cp); G.mode='run'; resumeBgm();
 };
-document.getElementById('btnTake').onclick=()=>{ hideOv(); takeHit(); };
+document.getElementById('btnTake').onclick=()=>{ hideOv(); sfx('danger'); takeHit(); };
 document.getElementById('btnShare').onclick=async()=>{
   const t=document.getElementById('endTitle').textContent.trim();
   const txt='퇴근까지 살아남기 — '+t+'\n되돌린 횟수 '+G.rewinds+'회 · 함께한 동료 '+G.crew+'명'+'\n"무사히 퇴근하는 것은 운이 아니라, 매 순간의 안전한 선택이 만든 결과입니다."';
