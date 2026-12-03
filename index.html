@@ -811,11 +811,15 @@ function resize(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   banner.style.top=(document.getElementById('hud').offsetHeight+6)+'px';   // 배너는 HUD 바로 아래
   const art=document.getElementById('startArt');                           // 시작화면 그림은 화면을 꽉 채우게 (cover)
-  if(art){ const k=Math.min(W/800,H/1330);                                  // 그림 전체가 항상 보이게
+  if(art){ const tag=document.getElementById('awardTag');                   // 수상 표기는 그림 위 빈 띠 가운데로
+    const th=tag?tag.offsetHeight+8:0;                                      // 띠가 이보다 좁으면 표기가 제목 「공무원」을 덮는다
+    let k=Math.min(W/800,H/1330);                                           // 그림 전체가 항상 보이게
+    if((H-1330*k)/2<th) k=Math.min(W/800,(H-th)/1330);                      // → 그림을 줄여 위에 자리를 만든다
+    const free=H-1330*k, gap=free/2>=th?free/2:(free+th)/2;                 // 그림 위 빈 띠 높이
     art.style.width=(800*k)+'px'; art.style.height=(1330*k)+'px';
+    art.style.top=(gap+665*k)+'px';
     art.style.fontSize=(100*k)+'px';                                       // 1em = 그림 기준 100px
-    const tag=document.getElementById('awardTag');                          // 수상 표기는 그림 위 빈 띠 가운데로
-    if(tag){ const top=(H-1330*k)/2; tag.style.top=Math.max(4,(top-tag.offsetHeight)/2)+'px'; } }
+    if(tag) tag.style.top=Math.max(4,(gap-tag.offsetHeight)/2)+'px'; }
 }
 addEventListener('resize',resize);
 

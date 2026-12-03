@@ -54,8 +54,23 @@ def clean(name, masks):
     return Image.fromarray(out), int(m.sum())
 
 
+def star(box):
+    """제미나이 ✦ 표시: 마름모 모양으로 메운다."""
+    def f(img):
+        x0, y0, x1, y1 = box
+        m = np.zeros(img.shape[:2], np.uint8)
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        cv2.fillPoly(m, [np.array([(cx, y0), (x1, cy), (cx, y1), (x0, cy)], np.int32)], 1)
+        return cv2.dilate(m, np.ones((5, 5), np.uint8))
+    return f
+
+
 JOBS = [
-    ('Gemini_Generated_Image_h4wki5h4wki5h4wk.png', '그림_이수화면.png', 'edu_cert.webp',
+    # 2026-12-03 깃발·간판 없이 다시 받은 그림. 오른쪽 아래 ✦ 만 지운다.
+    ('Gemini_Generated_Image_aq4bm0aq4bm0aq4b.png', '그림_이수화면.png', 'edu_cert.webp',
+     lambda im: [star((1228, 620, 1284, 676))(im)]),
+    # (예전) 깃발 있는 그림 — 아래 이유로 흐리게만 썼다. 새 그림이 대신한다.
+    ('Gemini_Generated_Image_h4wki5h4wki5h4wk.png', None, None,
      # 깃발·현판은 손으로 고치지 않는다. 세 번 시도해서 세 번 다 실패했다:
      #   천을 통째로 지우기 → 바로 옆 깃대까지 뭉개짐 / 원만 지우기 → 노을빛에 벽·깃대도 붉어서 같이 번짐
      #   현판을 한 색으로 칠하기 → 네모를 오려 붙인 티가 남
@@ -69,12 +84,13 @@ JOBS = [
 
 # 게임에 흐린 배경으로만 쓰는 그림: 절반 크기로 줄이고 흐림을 미리 입힌다.
 # (화면에서 CSS blur 로 흐리게 하면 오래된 사무실 PC 에서 느려질 수 있다)
-BLUR = {'edu_cert.webp': 7}
+BLUR = {'edu_cert.webp': 2}   # 깃발 없는 새 그림이라 살짝만 (글자 뒤 배경이라 약간은 흐리게)
 
 if __name__ == '__main__':
     from PIL import ImageFilter
     for src, out_name, game_name, masks in JOBS:
         im, n = clean(src, masks)
+        if not out_name: continue
         if n:                    # 고친 게 없으면 '정리본'인 척 저장하지 않는다
             im.save(os.path.join(SRC, out_name))
         msg = f'{out_name:16} 지운 픽셀 {n}'
