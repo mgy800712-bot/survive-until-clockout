@@ -1,6 +1,7 @@
 # 용인시 직원 안전교육 배포본을 만든다. (게임 원본은 건드리지 않는다)
 #   1) 기본 음소거   2) 관리자 모드 제거   3) QR·외부 공유 제거
-#   4) 엔딩 → 이해도 확인 3문항 → 이수 확인서(인쇄·PDF, 저장·전송 없음)
+#   4) 엔딩 → 이해도 확인 10문항 → 이수 확인서 + 이수 코드(인쇄·PDF, 저장·전송 없음)
+#      이수 코드: 직원이 성명과 함께 설문·게시판에 적으면 담당자가 '이수코드-확인.html'로 검사
 #   5) 시작 화면에 개인정보·오프라인 안내   6) 우리 기관 연락처를 별도 파일로
 #   7) 길 색 미리 계산(file:// 대비)   8) PC 가로 화면 배경
 # 결과: 용인시게임\퇴근까지살아남기-교육용\ + 바탕화면 zip
@@ -18,7 +19,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.normpath(os.path.join(HERE, '..'))
 DST = r'C:\Users\mgy80\Desktop\용인시게임\퇴근까지살아남기-교육용'
-ZIP = r'C:\Users\mgy80\Desktop\퇴근까지 살아남기 (용인시 교육용).zip'
+ZIP = r'C:\Users\mgy80\Desktop\퇴근까지 살아남기 (용인시 교육용) v1.0.zip'
 
 s = io.open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
 
@@ -68,10 +69,10 @@ rep('      <button class="btn share" id="btnShare">결과 공유하기</button>\
     '      <button class="btn share" id="btnCert">이수 확인서</button>\n', '엔딩 버튼 → 이수 확인서')
 
 QUIZ_CERT_HTML = """
-  <!-- 이해도 확인 (3문항) -->
+  <!-- 이해도 확인 (10문항) -->
   <div class="ov" id="quiz">
     <div id="quizBox">
-      <div class="qhead"><span>이해도 확인</span><span id="qNum">1 / 3</span></div>
+      <div class="qhead"><span>이해도 확인</span><span id="qNum">1 / 10</span></div>
       <p id="qText"></p>
       <div class="qbtns" id="qBtns">
         <button class="btn qo" id="qO" aria-label="맞다">O</button>
@@ -89,8 +90,9 @@ QUIZ_CERT_HTML = """
   <div class="ov" id="cert">
     <div id="certPaper">
       <div class="ch">
+        <p class="corg">용인특례시</p>
         <h2>안전교육 이수 확인서</h2>
-        <p class="csub">「퇴근까지 살아남기」 · 공무원 재해예방 체험교육<br>2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상 수상작</p>
+        <p class="csub">재해예방 교육 「퇴근까지 살아남기」<br>2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상 수상작</p>
       </div>
       <table class="cf">
         <tr><th>성명</th><td><input id="cName" type="text" maxlength="20" placeholder="직접 입력" autocomplete="off"><span class="pv" id="cNameP"></span></td></tr>
@@ -98,7 +100,9 @@ QUIZ_CERT_HTML = """
         <tr><th>이수일시</th><td><span id="cWhen"></span></td></tr>
         <tr><th>결과</th><td><span id="cResult"></span></td></tr>
         <tr><th>이해도</th><td><span id="cQuiz"></span></td></tr>
+        <tr><th>이수 코드</th><td><span id="cCode" class="ccode"></span></td></tr>
       </table>
+      <p class="ccodehint">이수 코드를 <b>성명과 함께</b> 교육 담당자가 안내한 곳(설문·게시판)에 적어 주세요.</p>
       <div class="clab">되짚은 위험 상황</div>
       <div id="cLog"></div>
       <div id="certContacts"></div>
@@ -128,7 +132,7 @@ EDU_CSS = """  /* ---------- 우리 기관 연락처 ---------- */
   .ctrow:last-child{border-bottom:0}
   .ctrow .ctl{color:#cfe0ee}
   .ctrow .ctv{color:#fff;font-weight:700;white-space:nowrap}
-  .ctrow .ctv.empty{color:#7d8ea0;font-weight:400;letter-spacing:1px}
+  .ctrow .ctv.empty{color:#8fa3b8;font-weight:400}
   .cthint{font-size:11px;color:#8aa0b4;line-height:1.5;margin-top:9px;text-align:center}
   .cthint code{background:#ffffff14;padding:1px 5px;border-radius:4px;font-size:10.5px}
   /* ---------- 이해도 확인 ---------- */
@@ -139,6 +143,7 @@ EDU_CSS = """  /* ---------- 우리 기관 연락처 ---------- */
   .qbtns{display:flex;gap:12px;margin-top:8px}
   #quiz [hidden]{display:none !important}         /* display:flex 가 hidden 을 이기지 않게 */
   .qbtns .btn{flex:1;margin-top:8px;font-size:30px;font-weight:900;padding:12px 0;border-radius:14px}
+  #btnCert:disabled{opacity:.55;filter:grayscale(.6);cursor:default}
   .btn.qo{background:linear-gradient(180deg,#3fa9ff,#1f6fd1)}
   .btn.qx{background:linear-gradient(180deg,#ff7a6b,#d6433a);box-shadow:0 6px 18px #d6433a55}
   #qRes{margin-top:14px;font-size:16px;font-weight:900}
@@ -149,7 +154,9 @@ EDU_CSS = """  /* ---------- 우리 기관 연락처 ---------- */
   #cert{background:linear-gradient(#060a12cc,#060a12e0),url(bg/edu_cert.webp) center/cover no-repeat #0b1424}
   #certPaper{background:#fff;color:#1a1a1a;width:min(100%,460px);border-radius:10px;
     padding:22px 20px;text-align:left;box-shadow:0 14px 40px #0009}
+  #certPaper p{max-width:none}                    /* 게임 공통 p 의 폭 제한 때문에 가운데 정렬이 왼쪽으로 쏠렸다 */
   #certPaper .ch{text-align:center;border-bottom:2px solid #1a1a1a;padding-bottom:12px;margin-bottom:16px}
+  #certPaper .corg{font-size:13px;font-weight:800;letter-spacing:4px;margin:0 0 4px;color:#1a1a1a;opacity:1}
   #certPaper h2{font-size:20px;margin:0 0 4px;color:#1a1a1a;letter-spacing:-.5px}
   #certPaper .csub{font-size:12px;margin:0;color:#555;opacity:1;line-height:1.55}
   #certPaper .cf{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}
@@ -158,6 +165,8 @@ EDU_CSS = """  /* ---------- 우리 기관 연락처 ---------- */
   #certPaper input{width:100%;max-width:220px;padding:5px 8px;border:1px solid #bbb;border-radius:6px;
     font-family:inherit;font-size:13px;color:#1a1a1a;background:#fff}
   #certPaper .pv{display:none}
+  #certPaper .ccode{font-size:17px;font-weight:900;letter-spacing:1px;font-variant-numeric:tabular-nums}
+  #certPaper .ccodehint{font-size:12px;margin:-8px 0 14px;color:#1a1a1a;opacity:1;background:#fff6d6;border-radius:6px;padding:7px 9px;line-height:1.5}
   #certPaper .clab{font-size:12px;font-weight:800;color:#555;margin-bottom:6px}
   #certPaper .cl{font-size:12.5px;line-height:1.55;padding:7px 0;border-bottom:1px dashed #ddd}
   #certPaper .cl b{color:#1a1a1a}
@@ -184,6 +193,7 @@ EDU_CSS = """  /* ---------- 우리 기관 연락처 ---------- */
     #certPaper{width:100%;max-width:168mm;margin:0 auto;box-shadow:none;border:0;padding:0}
     #certPaper input{display:none}
     #certPaper .pv{display:inline;font-size:13px}
+    #certPaper .cf th,#certPaper .cf td,#certPaper .cl{padding:5px 0}   /* 기록이 길어도 A4 한 장 */
     #certPaper .cl,#certPaper .cnote,#certPaper .cdate,#certPaper .csign{break-inside:avoid;page-break-inside:avoid}
     .noprint{display:none !important}
   }
@@ -209,24 +219,47 @@ function contactsHTML(forPrint){
     const org=S(C.기관명); let empty=0;
     const rows=list.map(r=>{ r=(r&&typeof r==='object')?r:{};
       const v=[S(r.곳),S(r.번호)].filter(Boolean).join(' · '); if(!v) empty++;
-      return `<div class="ctrow"><span class="ctl">${S(r.상황)}</span><span class="ctv${v?'':' empty'}">${v||'☐☐☐-☐☐☐☐'}</span></div>`;
+      return `<div class="ctrow"><span class="ctl">${S(r.상황)}</span><span class="ctv${v?'':' empty'}">${v||'담당 부서 안내 준비 중'}</span></div>`;
     }).join('');
     if(!rows) return '';
-    const hint=empty?`<div class="cthint">※ <code>우리기관-연락처.js</code> 파일을 열어 채우면 이 자리에 실제 연락처가 표시됩니다.</div>`:'';
-    return `<div class="cth">${org?org+' ':''}도움을 받을 곳</div>${rows}${forPrint?'':hint}`;
+    return `<div class="cth">${org?org+' ':''}도움을 받을 곳</div>${rows}`;   // 빈칸 안내는 직원 화면에 띄우지 않는다(사용 안내.txt 에 적음)
   }catch(e){ return ''; }
 }
 
 /* ---------- 이해도 확인 3문항 → 이수 확인서 ---------- */
-const QUIZ=[
+const QUIZ=[   // 게임 속 상황과 1:1. O 4개 · X 6개
   {q:'민원인이 폭언하며 위협하면, 내 민원이니 끝까지 혼자 응대해야 한다.', a:false,
    why:'안전거리를 두고 동료·관리자에게 도움을 요청합니다. 폭언·위협은 혼자 감당할 일이 아니며, 기록을 남기고 기관 보호조치를 요청할 수 있습니다.'},
-  {q:'화재경보가 울리면 소지품은 두고 즉시 대피하며, 엘리베이터 대신 계단을 이용한다.', a:true,
-   why:'화재 초기 1~2분이 생사를 가릅니다. 엘리베이터는 정전·연기 유입으로 갇힐 수 있습니다.'},
+  {q:'욕설·폭언이 계속되는 전화는, 경고 안내 후에도 멈추지 않으면 통화를 끝내고 보고할 수 있다.', a:true,
+   why:'녹음·종료 가능성을 먼저 안내하고, 계속되면 통화를 끝낸 뒤 관리자에게 보고합니다. 끝까지 참고 듣는 것이 의무는 아닙니다.'},
+  {q:'계단을 내려가면서 짧은 메시지를 확인하는 정도는 괜찮다.', a:false,
+   why:'넘어짐은 청사 안에서도 가장 흔한 사고 중 하나입니다. 계단에서는 휴대폰을 넣고 난간을 잡고, 확인은 멈춰 서서 합니다.'},
+  {q:'현장에 잠깐 들어가는 것이라면 안전모·안전화는 생략해도 된다.', a:false,
+   why:'낙하물·전도 사고는 "잠깐" 사이에 일어납니다. 보호구 착용은 선택이 아니라 출입 조건입니다.'},
+  {q:'폭염 특보 때는 물·그늘·휴식을 지키고, 가장 더운 시간대의 야외 작업은 조정한다.', a:true,
+   why:'온열질환은 증상이 나타나면 순식간에 악화됩니다. 물을 자주 마시고 그늘에서 쉬며, 14~17시 야외 작업은 피합니다.'},
+  {q:'맨홀 같은 밀폐공간에서 사람이 쓰러지면, 즉시 들어가 구조하는 것이 원칙이다.', a:false,
+   why:'산소 결핍·유해가스로 구하러 들어간 사람까지 쓰러지는 사고가 반복됩니다. 들어가지 말고 119에 신고합니다.'},
+  {q:'직장 내 괴롭힘을 당하면 날짜별로 기록을 남기고 고충상담 창구에 상담할 수 있다.', a:true,
+   why:'혼자 참으면 마음건강이 무너집니다. 기록은 이후 보호조치의 근거가 되고, 상담 창구는 비밀이 보장됩니다.'},
   {q:'동료가 "다 그만두고 싶다"고 말하면, "힘내" 한마디로 격려해 주면 충분하다.', a:false,
-   why:'판단·조언 대신 끝까지 듣고, 혼자 두지 말고 EAP·마음건강 상담 등 지원제도로 연결합니다. 위기라고 느껴지면 자살예방 상담전화 109(24시간).'}
+   why:'판단·조언 대신 끝까지 듣고, 혼자 두지 말고 EAP·마음건강 상담 등 지원제도로 연결합니다. 위기라고 느껴지면 자살예방 상담전화 109(24시간).'},
+  {q:'지진으로 건물이 흔들리는 동안에는 바로 밖으로 뛰어나가야 한다.', a:false,
+   why:'흔들리는 동안 움직이면 떨어지는 물건·유리에 다칩니다. 책상 아래에서 머리를 보호하고, 멈추면 계단으로 대피합니다.'},
+  {q:'화재경보가 울리면 소지품은 두고 즉시 대피하며, 엘리베이터 대신 계단을 이용한다.', a:true,
+   why:'화재 초기 1~2분이 생사를 가릅니다. 엘리베이터는 정전·연기 유입으로 갇힐 수 있습니다.'}
 ];
-let quizDone=false, quizScore=0;
+let quizDone=false, quizScore=0, eduCode='';
+/* 이수 코드: 날짜(YYMMDD)-점수(2자리)-무작위 4자-검사 1자. 검사 글자가 맞아야 유효 → 손으로 지어낸 코드는 대부분 걸러진다.
+   ponytail: 서버 없이 만드는 코드라 마음먹고 위조하면 막을 수 없다. 출결이 법적 효력을 가져야 하면 내부 교육 시스템 연동으로. */
+const CODE_AB='ACDEFGHJKLMNPQRTUVWXY34679';
+function codeCheck(body){ let h=0; for(const c of body) h=(h*31+c.charCodeAt(0))%9973; return CODE_AB[h%CODE_AB.length]; }
+function makeCode(score){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  let r=''; for(let i=0;i<4;i++) r+=CODE_AB[Math.floor(Math.random()*CODE_AB.length)];
+  const body=`${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${p(score)}-${r}`;
+  return body+'-'+codeCheck(body);
+}
 (function(){
   let qi=0;
   const $=id=>document.getElementById(id);
@@ -250,7 +283,7 @@ let quizDone=false, quizScore=0;
   $('qX').onclick=()=>answer(false);
   $('qNext').onclick=()=>{
     if(qi<QUIZ.length-1){ qi++; showQ(); }
-    else{ quizDone=true; openCert(); }
+    else{ quizDone=true; eduCode=makeCode(quizScore); openCert(); }
   };
   window.startQuiz=function(){ qi=0; quizScore=0; showQ(); stopBgm(); show('quiz'); };
 })();
@@ -263,8 +296,10 @@ function openCert(){
   const t=document.getElementById('endTitle').textContent.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').trim();
   document.getElementById('cResult').textContent=`${t} · 되돌린 횟수 ${G.rewinds}회 · 함께한 동료 ${G.crew}명`;
   document.getElementById('cQuiz').textContent=`${QUIZ.length}문항 중 ${quizScore}문항 정답`;
+  document.getElementById('cCode').textContent=eduCode;
   document.getElementById('cLog').innerHTML=G.log.length
-    ? G.log.map(l=>`<div class="cl"><b>${l.q}</b><br>선택: ${l.bad}<br><i>✔ ${l.good}</i></div>`).join('')
+    ? G.log.slice(-3).map(l=>`<div class="cl"><b>${l.q}</b><br>선택: ${l.bad}<br><i>✔ ${l.good}</i></div>`).join('')   // A4 한 장에 들어가게 최근 3건만
+      + (G.log.length>3?`<div class="cl">외 ${G.log.length-3}건은 게임 끝 화면의 되짚기에서 확인할 수 있습니다.</div>`:'')
     : '<div class="cl">위험한 선택 없이 하루를 마쳤습니다.</div>';
   document.getElementById('certContacts').innerHTML=contactsHTML(true);
   stopBgm(); show('cert');
@@ -286,6 +321,8 @@ rep("document.getElementById('btnAgain').onclick=()=>{",
 rep("  show('ending'); resumeBgm();",
     "  document.getElementById('endContacts').innerHTML=contactsHTML(false);\n"
     "  quizDone=false;                                     // 새 판이면 이해도 확인도 새로\n"
+    "  { const fin=G.stage>=STAGES.length, bc=document.getElementById('btnCert');   // 이수는 18:00 퇴근까지 해낸 판만\n"
+    "    bc.disabled=!fin; bc.textContent=fin?'이해도 확인 · 이수':'끝까지 퇴근해야 이수됩니다'; }\n"
     "  show('ending'); resumeBgm();",
     '엔딩에 연락처 + 퀴즈 초기화')
 
@@ -293,31 +330,39 @@ rep("  show('ending'); resumeBgm();",
 a = s.index('  /* QR: 그림 속 가짜 QR을 지운 자리에 진짜 QR을 얹는다 */')
 b = s.index('  #start .tile.gd b', a)
 s = s[:a] + """  /* 그림 속 QR 자리에 안내 문구를 얹는다 */
-  #startNote{position:absolute;left:7%;top:88.2%;width:86%;text-align:center;
-    font-size:min(2.5vh,12.5px);line-height:1.5;color:#dfe9f5;
-    background:#0a1322d9;border:1px solid #ffffff26;border-radius:.16em;padding:.7em .6em;
+  #startNote{position:absolute;left:5%;bottom:.6%;width:90%;box-sizing:border-box;text-align:center;
+    font-size:min(2.4vh,12px);line-height:1.45;color:#dfe9f5;
+    background:#0a1322e6;border:1px solid #ffffff26;border-radius:.16em;padding:.55em .6em .5em;
     text-shadow:0 1px 3px #000}
   #startNote b{color:#8fe3a4}
+  /* 용인시 교육용 표시 — 안내 상자 맨 아래 작은 줄(따로 띄우면 상자와 겹쳤다) · 버전(오른쪽 위 구석) */
+  #yiFoot{display:block;margin-top:.35em;padding-top:.35em;border-top:1px solid #ffffff1f;font-size:.78em;line-height:1.35;color:#b9c9da}
+  #yiVer{position:absolute;right:1.5%;top:.15%;font-size:min(1.3vh,8px);color:#ffffffa8;text-shadow:0 1px 2px #000}
 """ + s[b:]
 print('  수정: 시작 화면 안내 CSS')
 rep('      <button id="btnStart">출근하기 <span>›</span></button>\n',
     '      <button id="btnStart">출근하기 <span>›</span></button>\n'
     '      <div id="startNote">개인정보를 수집하지 않으며, <b>인터넷 연결 없이</b> 동작합니다 ·'
-    ' 한 판 약 3분 · 끝까지 하면 <b>이수 확인서</b>를 인쇄할 수 있습니다</div>\n',
+    ' 약 10분 · 끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다'
+    '<small id="yiFoot">용인특례시 직원 안전·마음건강 교육 | 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>\n'
+    '      <div id="yiVer">용인시 교육용 v1.0 (2026.12.)</div>\n',
     '시작 화면 안내 문구')
 
 # ── 6) 우리 기관 연락처 파일 ─────────────────────────────────────
 CONTACTS_FILE = '''/* ─────────────────────────────────────────────────────────────
-   우리 기관 연락처 — 이 파일만 고치면 게임 안 표시가 바뀝니다.
+   메모장으로 열어 따옴표 안만 고치세요.
 
-   · 메모장으로 열어서 따옴표("") 안의 내용만 채우세요.
+   예시)  { 상황: "마음건강 상담",  곳: "인사관리과 복지팀",  번호: "031-000-0000" },
+
+   우리 기관 연락처 — 이 파일만 고치면 게임 안 표시가 바뀝니다.
+   · 따옴표("") 안의 내용만 채우세요.
    · 따옴표와 쉼표(,)는 지우지 마세요.
-   · 비워 두면 게임 화면에 빈 칸(☐)으로 표시됩니다.
+   · 비워 두면 게임 화면에 "담당 부서 안내 준비 중"으로 표시됩니다.
    · 고친 뒤 저장하고 게임을 새로고침하면 바로 반영됩니다.
    ───────────────────────────────────────────────────────────── */
 window.OUR_CONTACTS = {
 
-  기관명: "",          // 예: "용인시청"
+  기관명: "용인특례시",
 
   목록: [
     { 상황: "민원인 폭언·위협",   곳: "", 번호: "" },
@@ -357,12 +402,83 @@ rep("const bgOk=T=>T.im&&T.im.complete&&T.im.naturalWidth>0;",
 
 assert not re.search(r'https?://', s), '외부 주소가 남아 있다'
 
+# ── 담당자용 이수 코드 확인 도구 (게임과 같은 검사식) ─────────────────
+_ab = re.search(r"const CODE_AB='([^']+)'", s).group(1)
+_chk = re.search(r"function codeCheck\(body\)\{.*?\}\n", s, re.S).group(0)
+CHECKER = '''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이수 코드 확인 — 퇴근까지 살아남기</title>
+<style>body{font-family:system-ui,"Malgun Gothic",sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#1a1a1a}
+h1{font-size:20px}textarea{width:100%;height:180px;font:14px/1.5 monospace;box-sizing:border-box}
+button{margin:10px 0;padding:8px 18px;font-size:15px}table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}.ok{color:#1f7a3d;font-weight:700}.no{color:#c0392b;font-weight:700}
+p.s{color:#555;font-size:13px;line-height:1.6}</style></head><body>
+<h1>이수 코드 확인</h1>
+<p class="s">설문·게시판에서 모은 내용을 그대로 붙여 넣으세요(한 줄에 한 명, 예: <code>홍길동 261204-09-K7QF-M</code>).
+코드가 게임에서 만들어진 형식인지, 날짜와 이해도 점수가 무엇인지 보여 줍니다. 인터넷 없이 동작하며 아무것도 저장·전송하지 않습니다.</p>
+<textarea id="in" placeholder="홍길동 261204-09-K7QF-M"></textarea>
+<button id="go">확인하기</button> <span id="sum"></span>
+<table id="out"></table>
+<script>
+const CODE_AB='@AB@';
+@CHK@
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('go').onclick=()=>{
+  let ok=0,no=0; const rows=[];
+  for(const line of document.getElementById('in').value.split(/\\n/)){
+    if(!line.trim()) continue;
+    const m=line.toUpperCase().match(/(\\d{6})-(\\d{2})-([A-Z0-9]{4})-([A-Z0-9])/);
+    const valid=!!m && codeCheck(m[1]+'-'+m[2]+'-'+m[3])===m[4];
+    valid?ok++:no++;
+    const info=valid?`20${m[1].slice(0,2)}.${m[1].slice(2,4)}.${m[1].slice(4)} · 이해도 ${+m[2]}/10`:'형식이 다르거나 잘못 적힌 코드';
+    rows.push(`<tr><td>${esc(line.trim())}</td><td class="${valid?'ok':'no'}">${valid?'유효':'확인 필요'}</td><td>${info}</td></tr>`);
+  }
+  document.getElementById('out').innerHTML='<tr><th>입력</th><th>결과</th><th>내용</th></tr>'+rows.join('');
+  document.getElementById('sum').textContent=`유효 ${ok}건 · 확인 필요 ${no}건`;
+};
+</script></body></html>
+'''.replace('@AB@', _ab).replace('@CHK@', _chk)
+
+GUIDE = '''퇴근까지 살아남기 — 용인특례시 직원 안전·마음건강 교육  (용인시 교육용 v1.0, 2026.12.)
+2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상 수상작
+
+■ 여는 법
+  1. 압축 파일을 마우스 오른쪽 → [압축 풀기]로 폴더에 풉니다.
+     (압축 파일 안에서 바로 열면 그림이 나오지 않을 수 있습니다)
+  2. 풀린 폴더의 index.html 을 더블클릭합니다.
+  3. 브라우저는 Chrome 또는 Edge 를 권장합니다.
+  - 인터넷 연결이 필요 없습니다. 설치도 필요 없습니다.
+  - 처음에는 소리가 꺼져 있습니다. 오른쪽 아래 스피커 버튼으로 켤 수 있습니다.
+
+■ 교육 진행
+  - 한 판 약 10분 (게임 약 5~7분 + 이해도 확인 O/X 10문항 + 이수 확인서)
+  - 18:00 퇴근까지 해낸 판만 이수됩니다. 중간에 사고로 끝나면 다시 출근해 끝까지 하면 됩니다.
+  - 끝나면 이수 코드(예: 261204-09-K7QF-M)와 이수 확인서가 나옵니다.
+    · 이수 코드: 성명과 함께 담당자가 안내한 설문·게시판에 적게 하세요.
+    · 이수 확인서: [인쇄 · PDF로 저장] 버튼으로 A4 한 장에 인쇄됩니다.
+
+■ 담당자가 할 일
+  1. 우리기관-연락처.js 를 메모장으로 열어 다섯 칸의 곳·번호를 따옴표 안에 채웁니다.
+     (민원인 폭언·위협 / 마음건강 상담 / 현장점검·보호구 / 청사 화재·대피 / 공무상 재해 신청)
+     저장한 뒤 게임을 새로 열면 반영됩니다. 비워 두면 "담당 부서 안내 준비 중"으로 표시됩니다.
+  2. 모은 이수 코드는 이수코드-확인.html 을 열어 붙여 넣으면
+     유효 여부·이수 날짜·이해도 점수를 한 번에 확인할 수 있습니다.
+
+■ 개인정보
+  - 어떤 개인정보도 수집·저장·전송하지 않습니다.
+  - 확인서에 입력한 성명·소속도 화면과 인쇄물에만 쓰이고 저장되지 않습니다.
+
+■ 문의
+  기흥구 상하동 행정복지센터 맹기영 주무관
+'''
+
 # ── 내보내기 ─────────────────────────────────────────────────────
 if os.path.isdir(DST):
     shutil.rmtree(DST)
 os.makedirs(DST)
 io.open(os.path.join(DST, 'index.html'), 'w', encoding='utf-8').write(s)
 io.open(os.path.join(DST, '우리기관-연락처.js'), 'w', encoding='utf-8').write(CONTACTS_FILE)
+io.open(os.path.join(DST, '이수코드-확인.html'), 'w', encoding='utf-8').write(CHECKER)
+io.open(os.path.join(DST, '사용 안내.txt'), 'w', encoding='utf-8-sig', newline='\r\n').write(GUIDE)   # 메모장 호환: BOM + CRLF
 SKIP = {'qr.webp'}                                        # 교육용은 QR 을 쓰지 않는다
 for d in ('bg', 'ui', 'chars', 'audio'):
     os.makedirs(os.path.join(DST, d))

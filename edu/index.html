@@ -219,7 +219,7 @@
   .ctrow:last-child{border-bottom:0}
   .ctrow .ctl{color:#cfe0ee}
   .ctrow .ctv{color:#fff;font-weight:700;white-space:nowrap}
-  .ctrow .ctv.empty{color:#7d8ea0;font-weight:400;letter-spacing:1px}
+  .ctrow .ctv.empty{color:#8fa3b8;font-weight:400}
   .cthint{font-size:11px;color:#8aa0b4;line-height:1.5;margin-top:9px;text-align:center}
   .cthint code{background:#ffffff14;padding:1px 5px;border-radius:4px;font-size:10.5px}
   /* ---------- 이해도 확인 ---------- */
@@ -230,6 +230,7 @@
   .qbtns{display:flex;gap:12px;margin-top:8px}
   #quiz [hidden]{display:none !important}         /* display:flex 가 hidden 을 이기지 않게 */
   .qbtns .btn{flex:1;margin-top:8px;font-size:30px;font-weight:900;padding:12px 0;border-radius:14px}
+  #btnCert:disabled{opacity:.55;filter:grayscale(.6);cursor:default}
   .btn.qo{background:linear-gradient(180deg,#3fa9ff,#1f6fd1)}
   .btn.qx{background:linear-gradient(180deg,#ff7a6b,#d6433a);box-shadow:0 6px 18px #d6433a55}
   #qRes{margin-top:14px;font-size:16px;font-weight:900}
@@ -240,7 +241,9 @@
   #cert{background:linear-gradient(#060a12cc,#060a12e0),url(bg/edu_cert.webp) center/cover no-repeat #0b1424}
   #certPaper{background:#fff;color:#1a1a1a;width:min(100%,460px);border-radius:10px;
     padding:22px 20px;text-align:left;box-shadow:0 14px 40px #0009}
+  #certPaper p{max-width:none}                    /* 게임 공통 p 의 폭 제한 때문에 가운데 정렬이 왼쪽으로 쏠렸다 */
   #certPaper .ch{text-align:center;border-bottom:2px solid #1a1a1a;padding-bottom:12px;margin-bottom:16px}
+  #certPaper .corg{font-size:13px;font-weight:800;letter-spacing:4px;margin:0 0 4px;color:#1a1a1a;opacity:1}
   #certPaper h2{font-size:20px;margin:0 0 4px;color:#1a1a1a;letter-spacing:-.5px}
   #certPaper .csub{font-size:12px;margin:0;color:#555;opacity:1;line-height:1.55}
   #certPaper .cf{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}
@@ -249,6 +252,8 @@
   #certPaper input{width:100%;max-width:220px;padding:5px 8px;border:1px solid #bbb;border-radius:6px;
     font-family:inherit;font-size:13px;color:#1a1a1a;background:#fff}
   #certPaper .pv{display:none}
+  #certPaper .ccode{font-size:17px;font-weight:900;letter-spacing:1px;font-variant-numeric:tabular-nums}
+  #certPaper .ccodehint{font-size:12px;margin:-8px 0 14px;color:#1a1a1a;opacity:1;background:#fff6d6;border-radius:6px;padding:7px 9px;line-height:1.5}
   #certPaper .clab{font-size:12px;font-weight:800;color:#555;margin-bottom:6px}
   #certPaper .cl{font-size:12.5px;line-height:1.55;padding:7px 0;border-bottom:1px dashed #ddd}
   #certPaper .cl b{color:#1a1a1a}
@@ -275,6 +280,7 @@
     #certPaper{width:100%;max-width:168mm;margin:0 auto;box-shadow:none;border:0;padding:0}
     #certPaper input{display:none}
     #certPaper .pv{display:inline;font-size:13px}
+    #certPaper .cf th,#certPaper .cf td,#certPaper .cl{padding:5px 0}   /* 기록이 길어도 A4 한 장 */
     #certPaper .cl,#certPaper .cnote,#certPaper .cdate,#certPaper .csign{break-inside:avoid;page-break-inside:avoid}
     .noprint{display:none !important}
   }
@@ -381,11 +387,14 @@
       inset 0 0 0 .028em #ffd9a38c}
   #btnStart:active::before{animation:none;opacity:0}
   /* 그림 속 QR 자리에 안내 문구를 얹는다 */
-  #startNote{position:absolute;left:7%;top:88.2%;width:86%;text-align:center;
-    font-size:min(2.5vh,12.5px);line-height:1.5;color:#dfe9f5;
-    background:#0a1322d9;border:1px solid #ffffff26;border-radius:.16em;padding:.7em .6em;
+  #startNote{position:absolute;left:5%;bottom:.6%;width:90%;box-sizing:border-box;text-align:center;
+    font-size:min(2.4vh,12px);line-height:1.45;color:#dfe9f5;
+    background:#0a1322e6;border:1px solid #ffffff26;border-radius:.16em;padding:.55em .6em .5em;
     text-shadow:0 1px 3px #000}
   #startNote b{color:#8fe3a4}
+  /* 용인시 교육용 표시 — 안내 상자 맨 아래 작은 줄(따로 띄우면 상자와 겹쳤다) · 버전(오른쪽 위 구석) */
+  #yiFoot{display:block;margin-top:.35em;padding-top:.35em;border-top:1px solid #ffffff1f;font-size:.78em;line-height:1.35;color:#b9c9da}
+  #yiVer{position:absolute;right:1.5%;top:.15%;font-size:min(1.3vh,8px);color:#ffffffa8;text-shadow:0 1px 2px #000}
   #start .tile.gd b{color:#b9f5c8}
   .stats2{display:flex;gap:12px;justify-content:center;margin:14px 0 2px}
   /* 시작 화면은 스크롤 없이 한 화면에 */
@@ -445,7 +454,8 @@
     <div id="startArt">
       <div id="awardTag"><b>🏆 2026 공무원연금공단 공모전 최우수상</b><span>AI 활용 재해예방 콘텐츠 · 제작 맹기영(용인시)</span></div>
       <button id="btnStart">출근하기 <span>›</span></button>
-      <div id="startNote">개인정보를 수집하지 않으며, <b>인터넷 연결 없이</b> 동작합니다 · 한 판 약 3분 · 끝까지 하면 <b>이수 확인서</b>를 인쇄할 수 있습니다</div>
+      <div id="startNote">개인정보를 수집하지 않으며, <b>인터넷 연결 없이</b> 동작합니다 · 약 10분 · 끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다<small id="yiFoot">용인특례시 직원 안전·마음건강 교육 | 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>
+      <div id="yiVer">용인시 교육용 v1.0 (2026.12.)</div>
     </div>
     <h1>퇴근까지 살아남기</h1>
     <p>오전 8시 50분, 청사로 향하는 출근길입니다.<br>악성민원 · 과로 · 현장점검 · 재난을 지나 <b>무사히 퇴근</b>하는 것이 목표입니다.</p>
@@ -490,10 +500,10 @@
   </div>
 
 
-  <!-- 이해도 확인 (3문항) -->
+  <!-- 이해도 확인 (10문항) -->
   <div class="ov" id="quiz">
     <div id="quizBox">
-      <div class="qhead"><span>이해도 확인</span><span id="qNum">1 / 3</span></div>
+      <div class="qhead"><span>이해도 확인</span><span id="qNum">1 / 10</span></div>
       <p id="qText"></p>
       <div class="qbtns" id="qBtns">
         <button class="btn qo" id="qO" aria-label="맞다">O</button>
@@ -511,8 +521,9 @@
   <div class="ov" id="cert">
     <div id="certPaper">
       <div class="ch">
+        <p class="corg">용인특례시</p>
         <h2>안전교육 이수 확인서</h2>
-        <p class="csub">「퇴근까지 살아남기」 · 공무원 재해예방 체험교육<br>2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상 수상작</p>
+        <p class="csub">재해예방 교육 「퇴근까지 살아남기」<br>2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상 수상작</p>
       </div>
       <table class="cf">
         <tr><th>성명</th><td><input id="cName" type="text" maxlength="20" placeholder="직접 입력" autocomplete="off"><span class="pv" id="cNameP"></span></td></tr>
@@ -520,7 +531,9 @@
         <tr><th>이수일시</th><td><span id="cWhen"></span></td></tr>
         <tr><th>결과</th><td><span id="cResult"></span></td></tr>
         <tr><th>이해도</th><td><span id="cQuiz"></span></td></tr>
+        <tr><th>이수 코드</th><td><span id="cCode" class="ccode"></span></td></tr>
       </table>
+      <p class="ccodehint">이수 코드를 <b>성명과 함께</b> 교육 담당자가 안내한 곳(설문·게시판)에 적어 주세요.</p>
       <div class="clab">되짚은 위험 상황</div>
       <div id="cLog"></div>
       <div id="certContacts"></div>
@@ -571,6 +584,14 @@ const STAGES = [
    {t:'gate', q:"점심도 거르고 3시간째 모니터 앞에 앉아 있다.",
     L:{short:"10분 휴식", text:"자리에서 일어나 10분 스트레칭·휴식", kind:'safe', crew:+2, d:S(5,10,0,0)},
     R:{short:"계속 버틴다", text:"끊기면 안 되니 그대로 계속한다", kind:'soso', crew:-1, d:S(-5,-15,0,0)}},
+   {t:'gate', q:"청사 계단을 내려가며 휴대폰 메시지를 확인하고 있다.",
+    L:{short:"걸으며 확인", text:"급한 메시지니 걸으면서 계속 본다", kind:'danger',
+       why:"넘어짐은 사무실·청사에서도 가장 흔한 사고 중 하나입니다. 계단에서 한 번 헛디디면 골절로 이어집니다.",
+       good:"계단에서는 휴대폰을 넣고 난간을 잡으세요. 확인은 멈춰 서서 합니다."},
+    R:{short:"멈춰서 확인", text:"계단을 다 내려와 멈춰 서서 확인한다", kind:'safe', crew:+2, d:S(0,0,10,0)}},
+   {t:'gate', q:"한 상사가 몇 주째 나에게만 부당한 업무를 몰아주고 공개적으로 면박을 준다.",
+    L:{short:"기록 · 상담", text:"날짜별로 기록을 남기고 고충상담 창구에 상담한다", kind:'safe', crew:+3, d:S(10,0,0,5)},
+    R:{short:"그냥 참기", text:"문제 만들기 싫으니 혼자 참는다", kind:'soso', crew:-2, d:S(-15,-5,0,-5)}},
    {t:'pit', name:'업무의 늪', side:+1, crew:-2, d:S(-5,-10,0,0)},
    {t:'crate', icon:'📑', name:'업무 매뉴얼', side:-1},
    {t:'boss', name:"업무 과부하", need:6}
@@ -590,6 +611,14 @@ const STAGES = [
    {t:'gate', q:"응대가 끝났다. 손이 떨리고 심장이 뛴다.",
     L:{short:"참고 계속", text:"티 내면 안 되니 참고 다음 민원을 받는다", kind:'soso', crew:-2, d:S(-15,-5,0,0)},
     R:{short:"심리 지원", text:"관리자에게 알리고 마음건강(심리상담) 지원을 신청한다", kind:'safe', crew:+2, d:S(15,0,5,5)}},
+   {t:'gate', q:"전화 민원인이 30분째 욕설과 인신공격을 반복한다.",
+    L:{short:"끝까지 듣기", text:"끊으면 민원이 커지니 끝까지 듣는다", kind:'soso', crew:-2, d:S(-15,-5,0,0)},
+    R:{short:"경고 후 종료", text:"녹음·종료 가능성을 안내하고, 계속되면 통화를 끝낸 뒤 보고한다", kind:'safe', crew:+3, d:S(10,0,5,5)}},
+   {t:'gate', q:"흥분한 민원인이 가방에서 흉기처럼 보이는 물건을 꺼낸다.",
+    L:{short:"비상벨 · 대피", text:"비상벨을 누르고 출입구 쪽으로 물러나 도움을 부른다", kind:'safe', crew:+4, d:S(0,0,15,5)},
+    R:{short:"말로 설득", text:"가까이 다가가 차분히 설득한다", kind:'danger',
+       why:"흉기 위협은 설득할 상황이 아닙니다. 가까이 다가가는 순간 피할 시간이 사라집니다.",
+       good:"거리를 두고 비상벨을 누른 뒤 대피로 쪽으로 물러나 청원경찰·112에 알리세요."}},
    {t:'pit', name:'폭언의 수렁', side:-1, crew:-2, d:S(-10,-5,0,-5)},
    {t:'crate', icon:'🚨', name:'비상벨·청원경찰', side:+1},
    {t:'boss', name:"악성민원 위험", need:10}
@@ -609,6 +638,21 @@ const STAGES = [
    {t:'gate', q:"인력이 부족하다. 점검을 나눠서 하자는 제안이 나왔다.",
     L:{short:"2인 1조", text:"2인 1조를 지켜 함께 점검한다", kind:'safe', crew:+4, d:S(0,0,10,10)},
     R:{short:"혼자 빠르게", text:"위치만 공유하고 혼자 빠르게 돈다", kind:'soso', crew:-3, d:S(-5,-10,-15,-5)}},
+   {t:'gate', q:"폭염경보가 내린 오후 2시, 야외 점검이 아직 남았다.",
+    L:{short:"빨리 끝내기", text:"쉬지 않고 빨리 끝내 버린다", kind:'danger',
+       why:"온열질환은 어지럼·두통이 오고 나면 순식간에 의식을 잃게 만듭니다.",
+       good:"물·그늘·휴식을 지키고, 가장 더운 시간(14~17시)의 야외 작업은 조정하세요."},
+    R:{short:"물 · 그늘 · 휴식", text:"물을 자주 마시고 그늘에서 쉬며 일정을 조정한다", kind:'safe', crew:+3, d:S(0,10,10,0)}},
+   {t:'gate', q:"점검 중 맨홀 아래에서 작업자가 쓰러져 있다.",
+    L:{short:"119 · 진입 금지", text:"들어가지 않고 119에 신고한 뒤 주변을 통제한다", kind:'safe', crew:+4, d:S(0,0,15,10)},
+    R:{short:"바로 구조", text:"한시가 급하니 바로 내려가 끌어올린다", kind:'danger',
+       why:"밀폐공간은 산소 결핍·유해가스로, 구하러 들어간 사람까지 쓰러지는 사고가 반복됩니다.",
+       good:"절대 맨몸으로 들어가지 말고 119에 신고하세요. 환기·산소농도 측정과 보호구를 갖춘 구조가 원칙입니다."}},
+   {t:'gate', q:"현장에서 돌아오는 운전 중, 졸음이 쏟아진다.",
+    L:{short:"쉬었다 가기", text:"졸음쉼터·휴게소에 들러 잠깐 쉬고 간다", kind:'safe', crew:+2, d:S(5,10,10,0)},
+    R:{short:"창문 열고", text:"복귀가 늦으니 창문 열고 버티며 달린다", kind:'danger',
+       why:"졸음운전은 몇 초 만에 차로를 벗어나게 만들어, 음주운전만큼 위험합니다.",
+       good:"졸리면 바로 졸음쉼터·휴게소에서 쉬세요. 늦는 것은 보고하면 되지만 사고는 되돌릴 수 없습니다."}},
    {t:'pit', name:'무리한 일정의 함정', side:-1, crew:-3, d:S(-5,-10,-10,0)},
    {t:'crate', icon:'🚧', name:'안전표지·통제선', side:+1},
    {t:'crate', icon:'📻', name:'현장 무전기', side:-1},
@@ -619,6 +663,12 @@ const STAGES = [
    {t:'gate', q:"며칠째 말이 없고 지쳐 보이는 동료가 있다.",
     L:{short:"모른 척", text:"나도 바쁘니 모른 척 지나간다", kind:'soso', crew:-3, d:S(-5,0,0,-15)},
     R:{short:"안부 묻기", text:"조심스럽게 다가가 안부를 묻는다", kind:'safe', crew:+4, d:S(10,0,0,15)}},
+   {t:'gate', q:"회의 중 한 직원이 공개적으로 반복해서 모욕을 당한다.",
+    L:{short:"곁에 서기", text:"회의 뒤 그 직원을 따로 챙기고, 본 내용을 기록해 둔다", kind:'safe', crew:+4, d:S(5,0,0,15)},
+    R:{short:"모른 척", text:"괜히 끼면 나도 찍히니 모른 척한다", kind:'soso', crew:-3, d:S(-5,0,0,-15)}},
+   {t:'gate', q:"2주째 야근이 이어진다. 나도 잠이 안 오고 작은 일에 날카로워졌다.",
+    L:{short:"커피로 버티기", text:"바쁜 시기니 커피로 버틴다", kind:'soso', crew:-2, d:S(-10,-15,0,0)},
+    R:{short:"상담 · 휴식", text:"업무 조정을 요청하고 마음건강 상담·연가로 회복한다", kind:'safe', crew:+3, d:S(15,10,0,0)}},
    {t:'gate', q:"동료가 \"다 그만두고 싶다\"고 말한다.",
     L:{short:"힘내 한마디", text:"\"힘내\" 한마디 하고 자리로 돌아간다", kind:'danger',
        why:"위기 신호를 흘려보내면 동료를 혼자 두게 됩니다. 격려만으로는 위험이 사라지지 않습니다.",
@@ -631,7 +681,12 @@ const STAGES = [
   ]},
  {name:"5. 퇴근 직전 재난", clock:"17:50",
   objs:[
-   {t:'gate', q:"퇴근 준비 중 화재경보가 울린다.",
+   {t:'gate', q:"퇴근 준비 중 건물이 크게 흔들린다. 지진이다.",
+    L:{short:"책상 아래로", text:"책상 아래로 들어가 머리를 보호하고, 흔들림이 멈추면 대피한다", kind:'safe', crew:+3, d:S(0,0,15,0)},
+    R:{short:"밖으로 뛰기", text:"흔들리는 중에 바로 밖으로 뛰어나간다", kind:'danger',
+       why:"흔들리는 동안 움직이면 넘어지거나 떨어지는 물건·유리에 다칩니다.",
+       good:"흔들리는 동안은 책상 아래에서 머리를 보호하고, 멈추면 계단으로 넓은 곳으로 대피하세요."}},
+   {t:'gate', q:"흔들림이 멈췄다. 잠시 뒤 이번엔 화재경보가 울린다.",
     L:{short:"짐부터", text:"가방과 노트북을 챙기러 자리로 돌아간다", kind:'danger',
        why:"화재 초기 1~2분이 생사를 가릅니다. 소지품을 챙기다 대피 시간을 놓칩니다.",
        good:"소지품은 포기하고 즉시 비상구로 대피하며, 주변에 큰 소리로 알리세요."},
@@ -841,6 +896,8 @@ function ending(kind,why){
     '<div class="rcard"><div class="ric">👏</div><div><div class="rh">위험한 선택 없이 하루를 마쳤습니다</div><div class="rp">매 순간 안전한 쪽을 골랐습니다.</div></div></div>';
   document.getElementById('endContacts').innerHTML=contactsHTML(false);
   quizDone=false;                                     // 새 판이면 이해도 확인도 새로
+  { const fin=G.stage>=STAGES.length, bc=document.getElementById('btnCert');   // 이수는 18:00 퇴근까지 해낸 판만
+    bc.disabled=!fin; bc.textContent=fin?'이해도 확인 · 이수':'끝까지 퇴근해야 이수됩니다'; }
   show('ending'); resumeBgm();
 }
 
@@ -1724,24 +1781,47 @@ function contactsHTML(forPrint){
     const org=S(C.기관명); let empty=0;
     const rows=list.map(r=>{ r=(r&&typeof r==='object')?r:{};
       const v=[S(r.곳),S(r.번호)].filter(Boolean).join(' · '); if(!v) empty++;
-      return `<div class="ctrow"><span class="ctl">${S(r.상황)}</span><span class="ctv${v?'':' empty'}">${v||'☐☐☐-☐☐☐☐'}</span></div>`;
+      return `<div class="ctrow"><span class="ctl">${S(r.상황)}</span><span class="ctv${v?'':' empty'}">${v||'담당 부서 안내 준비 중'}</span></div>`;
     }).join('');
     if(!rows) return '';
-    const hint=empty?`<div class="cthint">※ <code>우리기관-연락처.js</code> 파일을 열어 채우면 이 자리에 실제 연락처가 표시됩니다.</div>`:'';
-    return `<div class="cth">${org?org+' ':''}도움을 받을 곳</div>${rows}${forPrint?'':hint}`;
+    return `<div class="cth">${org?org+' ':''}도움을 받을 곳</div>${rows}`;   // 빈칸 안내는 직원 화면에 띄우지 않는다(사용 안내.txt 에 적음)
   }catch(e){ return ''; }
 }
 
 /* ---------- 이해도 확인 3문항 → 이수 확인서 ---------- */
-const QUIZ=[
+const QUIZ=[   // 게임 속 상황과 1:1. O 4개 · X 6개
   {q:'민원인이 폭언하며 위협하면, 내 민원이니 끝까지 혼자 응대해야 한다.', a:false,
    why:'안전거리를 두고 동료·관리자에게 도움을 요청합니다. 폭언·위협은 혼자 감당할 일이 아니며, 기록을 남기고 기관 보호조치를 요청할 수 있습니다.'},
-  {q:'화재경보가 울리면 소지품은 두고 즉시 대피하며, 엘리베이터 대신 계단을 이용한다.', a:true,
-   why:'화재 초기 1~2분이 생사를 가릅니다. 엘리베이터는 정전·연기 유입으로 갇힐 수 있습니다.'},
+  {q:'욕설·폭언이 계속되는 전화는, 경고 안내 후에도 멈추지 않으면 통화를 끝내고 보고할 수 있다.', a:true,
+   why:'녹음·종료 가능성을 먼저 안내하고, 계속되면 통화를 끝낸 뒤 관리자에게 보고합니다. 끝까지 참고 듣는 것이 의무는 아닙니다.'},
+  {q:'계단을 내려가면서 짧은 메시지를 확인하는 정도는 괜찮다.', a:false,
+   why:'넘어짐은 청사 안에서도 가장 흔한 사고 중 하나입니다. 계단에서는 휴대폰을 넣고 난간을 잡고, 확인은 멈춰 서서 합니다.'},
+  {q:'현장에 잠깐 들어가는 것이라면 안전모·안전화는 생략해도 된다.', a:false,
+   why:'낙하물·전도 사고는 "잠깐" 사이에 일어납니다. 보호구 착용은 선택이 아니라 출입 조건입니다.'},
+  {q:'폭염 특보 때는 물·그늘·휴식을 지키고, 가장 더운 시간대의 야외 작업은 조정한다.', a:true,
+   why:'온열질환은 증상이 나타나면 순식간에 악화됩니다. 물을 자주 마시고 그늘에서 쉬며, 14~17시 야외 작업은 피합니다.'},
+  {q:'맨홀 같은 밀폐공간에서 사람이 쓰러지면, 즉시 들어가 구조하는 것이 원칙이다.', a:false,
+   why:'산소 결핍·유해가스로 구하러 들어간 사람까지 쓰러지는 사고가 반복됩니다. 들어가지 말고 119에 신고합니다.'},
+  {q:'직장 내 괴롭힘을 당하면 날짜별로 기록을 남기고 고충상담 창구에 상담할 수 있다.', a:true,
+   why:'혼자 참으면 마음건강이 무너집니다. 기록은 이후 보호조치의 근거가 되고, 상담 창구는 비밀이 보장됩니다.'},
   {q:'동료가 "다 그만두고 싶다"고 말하면, "힘내" 한마디로 격려해 주면 충분하다.', a:false,
-   why:'판단·조언 대신 끝까지 듣고, 혼자 두지 말고 EAP·마음건강 상담 등 지원제도로 연결합니다. 위기라고 느껴지면 자살예방 상담전화 109(24시간).'}
+   why:'판단·조언 대신 끝까지 듣고, 혼자 두지 말고 EAP·마음건강 상담 등 지원제도로 연결합니다. 위기라고 느껴지면 자살예방 상담전화 109(24시간).'},
+  {q:'지진으로 건물이 흔들리는 동안에는 바로 밖으로 뛰어나가야 한다.', a:false,
+   why:'흔들리는 동안 움직이면 떨어지는 물건·유리에 다칩니다. 책상 아래에서 머리를 보호하고, 멈추면 계단으로 대피합니다.'},
+  {q:'화재경보가 울리면 소지품은 두고 즉시 대피하며, 엘리베이터 대신 계단을 이용한다.', a:true,
+   why:'화재 초기 1~2분이 생사를 가릅니다. 엘리베이터는 정전·연기 유입으로 갇힐 수 있습니다.'}
 ];
-let quizDone=false, quizScore=0;
+let quizDone=false, quizScore=0, eduCode='';
+/* 이수 코드: 날짜(YYMMDD)-점수(2자리)-무작위 4자-검사 1자. 검사 글자가 맞아야 유효 → 손으로 지어낸 코드는 대부분 걸러진다.
+   ponytail: 서버 없이 만드는 코드라 마음먹고 위조하면 막을 수 없다. 출결이 법적 효력을 가져야 하면 내부 교육 시스템 연동으로. */
+const CODE_AB='ACDEFGHJKLMNPQRTUVWXY34679';
+function codeCheck(body){ let h=0; for(const c of body) h=(h*31+c.charCodeAt(0))%9973; return CODE_AB[h%CODE_AB.length]; }
+function makeCode(score){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  let r=''; for(let i=0;i<4;i++) r+=CODE_AB[Math.floor(Math.random()*CODE_AB.length)];
+  const body=`${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${p(score)}-${r}`;
+  return body+'-'+codeCheck(body);
+}
 (function(){
   let qi=0;
   const $=id=>document.getElementById(id);
@@ -1765,7 +1845,7 @@ let quizDone=false, quizScore=0;
   $('qX').onclick=()=>answer(false);
   $('qNext').onclick=()=>{
     if(qi<QUIZ.length-1){ qi++; showQ(); }
-    else{ quizDone=true; openCert(); }
+    else{ quizDone=true; eduCode=makeCode(quizScore); openCert(); }
   };
   window.startQuiz=function(){ qi=0; quizScore=0; showQ(); stopBgm(); show('quiz'); };
 })();
@@ -1778,8 +1858,10 @@ function openCert(){
   const t=document.getElementById('endTitle').textContent.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').trim();
   document.getElementById('cResult').textContent=`${t} · 되돌린 횟수 ${G.rewinds}회 · 함께한 동료 ${G.crew}명`;
   document.getElementById('cQuiz').textContent=`${QUIZ.length}문항 중 ${quizScore}문항 정답`;
+  document.getElementById('cCode').textContent=eduCode;
   document.getElementById('cLog').innerHTML=G.log.length
-    ? G.log.map(l=>`<div class="cl"><b>${l.q}</b><br>선택: ${l.bad}<br><i>✔ ${l.good}</i></div>`).join('')
+    ? G.log.slice(-3).map(l=>`<div class="cl"><b>${l.q}</b><br>선택: ${l.bad}<br><i>✔ ${l.good}</i></div>`).join('')   // A4 한 장에 들어가게 최근 3건만
+      + (G.log.length>3?`<div class="cl">외 ${G.log.length-3}건은 게임 끝 화면의 되짚기에서 확인할 수 있습니다.</div>`:'')
     : '<div class="cl">위험한 선택 없이 하루를 마쳤습니다.</div>';
   document.getElementById('certContacts').innerHTML=contactsHTML(true);
   stopBgm(); show('cert');
