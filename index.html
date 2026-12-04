@@ -608,7 +608,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=10';     // 이미지 캐시 무력화
+const AV='?v=11';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -659,6 +659,8 @@ function applyOpt(o,side){
   const d=o.d||{}; const k=['h','p','s','t'];
   G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
   if(o.kind==='soso') G.log.push({q:G.curQ, bad:o.text, good:side.text});
+  const c=o.crew||0;
+  G.toast={t:1.8, txt:o.kind==='safe'?`✔ 안전한 선택 · 동료 ${c>0?'+'+c:c}`:`△ 아쉬운 선택 · 동료 ${c}`};
   shake=o.kind==='soso'?8:0;
   drawHUD();
   if(G.stats.some(v=>v<=0)) return ending('fail','번아웃');
@@ -879,11 +881,6 @@ const ROLES=[
  {n:'민원',   b:'#3f8fd0',d:'#2b6ba3',sk:'#e0ab7e',h:'#26262c',vest:'#9fdcff',tag:1},
  {n:'시설',   b:'#4a6b46',d:'#33502f',sk:'#a9744f',h:'#26262c',hat:'cap',hc:'#3c5a38'}
 ];
-const ICON={'혼자 다 처리':'✊','우선순위 보고':'📋','10분 휴식':'☕','계속 버틴다':'✊',
- '혼자 응대':'😤','도움 요청':'🤝','기록 · 신고':'📱','맞대응':'🔥','참고 계속':'😶','심리 지원':'💚',
- '보호구 착용':'🦺','그냥 들어감':'⚠','예정대로':'🌊','연기 · 보고':'📞','2인 1조':'👥','혼자 빠르게':'🏃',
- '모른 척':'🙈','안부 묻기':'💬','힘내 한마디':'🗯','듣고 연결':'👂','짐부터':'🎒','즉시 대피':'🚪',
- '계단 이용':'🚶','엘리베이터':'⬆','바로 귀가':'🏠','인원 확인':'✅'};
 const MIX=[0,3,1,6,5,2,7,4,8,1,0,3,6,2,5,7,1,4,0,8];
 const SLOTS=(()=>{const a=[];for(let r=0;r<5;r++) for(const c of [0,-1,1,-2,2]) a.push([c,r]);return a;})();
 const CHARF=['r01','r02','r03','r04','r05','r06','r07','r08','r09','r10','r11','r12','r13','r14'];
@@ -1035,7 +1032,7 @@ function drawWeather(T,a,t){
   ctx.globalAlpha=1;
 }
 const ART={};
-for(const n of ['btn_blue','btn_gold','plate_wood','plate_brown','sign_top']){
+for(const n of ['plate_neutral','plate_wood','plate_brown','sign_top']){
   const im=new Image(); im.src='ui/'+n+'.webp'+AV; ART[n]=im;
 }
 const artOk=n=>ART[n]&&ART[n].complete&&ART[n].naturalWidth>0;
@@ -1310,32 +1307,23 @@ function render(t){
       if(o.t==='gate'){
         for(const side of ['L','R']){
           const opt=o[side], cxw=side==='L'?-108:108;
-          const mid=px(cxw,o.z)[0], good=opt.kind==='safe';
+          const mid=px(cxw,o.z)[0];
           const w=Math.min(W*0.46,px(cxw+104,o.z)[0]-px(cxw-104,o.z)[0]);   // 코앞에서 화면을 덮지 않게
-          const h=w*0.573; let x0=mid-w/2;
+          const h=w*0.427; let x0=mid-w/2;
           const ph=Math.sin(t/1200+(side==='L'?0:Math.PI));          // 저울질 (2.4초 주기)
           const up=Math.max(0,ph);
           const bob=(ph+up*Math.sin(t/58)*0.3)*h*0.07;                 // 떠오른 쪽만 살짝 떤다
           const dx=up*w*0.045*(side==='L'?-1:1);                       // 고르려는 쪽으로 쏠린다
           const glow=(ph+1)/2;
           x0+=dx;
-          const y0=y-h+bob, r=Math.max(6,15*s), art=good?'btn_blue':'btn_gold';
-          if(artOk(art)){
-            ctx.save(); ctx.shadowColor=good?'#4aa8ff':'#ffbe4d';
-            ctx.shadowBlur=(14+26*glow)*s;
-            ctx.drawImage(ART[art],x0,y0,w,h); ctx.restore();
-          }
-          else if(good) plate(x0,y0,w,h,r,'#16283f',['#dff0ff','#7fb6e8'],['#8fd0ff','#2f6fc4','#143f7c'],'#4aa8ff88');
-          else     plate(x0,y0,w,h,r,'#3a2a10',['#ffeec2','#d8ab55'],['#ffd98a','#c9922a','#7a5410'],'#ffbe4d88');
-          const fs=Math.max(10,Math.min(24,h*0.26));
+          const y0=y-h+bob, r=Math.max(6,15*s);
+          /* 두 판은 똑같은 모양·색 — 색·점수·아이콘으로 정답이 드러나지 않게. 결과는 고른 뒤 알려 준다 */
+          ctx.save(); ctx.shadowColor='#ffd27a'; ctx.shadowBlur=(10+22*glow)*s;
+          if(artOk('plate_neutral')) ctx.drawImage(ART.plate_neutral,x0,y0,w,h);
+          else plate(x0,y0,w,h,r,'#141d36',['#ffe2a6','#c9953f'],['#3a4f8f','#22336a','#141f45'],'#ffd27a88');
+          ctx.restore();
           ctx.textAlign='center'; ctx.textBaseline='middle';
-          ctx.fillStyle='#ffffff';
-          ctx.font=`${Math.max(14,h*0.38)}px sans-serif`;
-          ctx.fillText(ICON[opt.short]||'▸',x0+w*0.21,y0+h*0.47);           // 왼쪽 아이콘
-          label(opt.short,x0+w*0.63,y0+h*0.40,w*0.62,fs,'#ffffff','#0007');
-          const c=opt.crew||0;
-          label(opt.kind==='danger'?'위험':(c>0?'+'+c:String(c)),x0+w*0.63,y0+h*0.71,w*0.5,fs*0.95,
-                opt.kind==='danger'?'#ffc9c0':(c>0?'#d8ffe4':'#ffe6bb'),'#0008');
+          label(opt.short,x0+w/2,y0+h*0.5,w*0.7,Math.max(11,Math.min(26,h*0.3)),'#ffffff','#000a');
         }
       }else if(o.t==='door'){
         if(bgOk(TH[G.th])) continue;
