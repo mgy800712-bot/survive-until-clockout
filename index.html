@@ -608,7 +608,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=12';     // 이미지 캐시 무력화
+const AV='?v=13';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -938,10 +938,10 @@ const TH=[
  {clock:'13:00',rw:1.18,sky:['#4aa8ff','#c9e7ff'],wall:'#ebe4d5',ground:'#c7baa0',floor:'#efe7d5',edge:'#a79777',pat:'safety',prop:'counter'},
  {clock:'15:00',rw:1.26,out:1,rain:1,sky:['#667080','#a9b1bc'],ground:'#577f50',floor:'#c09e67',edge:'#866a43',pat:'dirt',prop:'cone'},
  {clock:'17:00',rw:1.26,sky:['#ff8c5a','#ffd49e'],wall:'#e9d5bd',ground:'#b48f6c',floor:'#d8b68a',edge:'#98724d',pat:'wood',prop:'plant'},
- {clock:'17:50',rw:1.24,smoke:1,sky:['#3a2230','#9c3b33'],wall:'#3a3e46',ground:'#2b2f35',floor:'#50555d',edge:'#202328',pat:'guide',prop:'exit'},
+ {clock:'17:50',rw:1.24,smoke:1,sky:['#3a2230','#9c3b33'],wall:'#e8e4dc',ground:'#b9ae9c',floor:'#c4b9a8',edge:'#8f8576',pat:'guide',prop:'exit'},
  {name:'퇴근길',clock:'18:00',out:1,sun:1,sky:['#35336e','#ff8a5a'],ground:'#3d5543',floor:'#3b3f49',edge:'#a2a7b0',pat:'dash',prop:'lamp'}
 ];
-TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55'}, {...TH[5],name:'청사 정문 · 퇴근',clock:'17:55'});
+TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55'}, {...TH[5],name:'청사 정문 · 퇴근',clock:'17:55',smoke:0,wall:'#f3dcc0',ground:'#d9a47a',floor:'#f6c08c',edge:'#a8826a',pat:'tile'});   // 해 질 녘 로비
 /* [그림, 지평선 높이, 그림 맨 아랫줄에서 길 반폭(그림 가로 대비)] — 길을 이 폭에 맞춰 깐다 */
 /* hzf .352 로 통일 → 모든 스테이지의 길 기울기(좁아지는 비율)가 출근길과 같아진다
    ew=.50 → 그림 맨 아랫줄에서 화면 폭을 가득 채운다 */
@@ -1410,7 +1410,7 @@ function render(t){
           ctx.save(); ctx.shadowColor='#ffcf7a88'; ctx.shadowBlur=16*s;
           ctx.drawImage(ART['plate_wood'],x0,top,w,h); ctx.restore();
         } else plate(x0,top,w,h,Math.max(6,13*s),'#33200f',['#f0d3a6','#b07c3f'],['#c99a5e','#8a5a2c','#5d3a1c'],'#ffcf7a66');
-        label(o.name,mid,top+h*0.56,w*0.82,Math.max(11,h*0.42),'#fff3dc','#4a2c12aa');
+        label(o.name,mid,top+h*0.56,w*0.82,Math.max(11,h*0.42),'#fff3dc','#06261cbb');
       }else{
         /* 위험 상황 무리 — 실제 인물 스프라이트를 붉게 물들여 크게 세운다 */
         const n=Math.min(24,Math.max(0,o.hp));
@@ -1449,7 +1449,8 @@ function render(t){
         const fs=Math.max(11,Math.min(23,27*s));
         const bw=Math.min(W*0.62,Math.max(92,200*s)), bh=bw*0.25, by2=y-120*s-bh;
         const sw=bw*0.42, sh=bh*0.46, sy2=by2-sh*1.15;               // 위쪽 공사 표지판
-        if(artOk('sign_top')) ctx.drawImage(ART['sign_top'],bx-sw/2,sy2,sw,sh*1.25);
+        if(artOk('sign_top')){ const im=ART.sign_top, th=bw*0.26, tw=th*im.width/im.height;   // 공사 표지판: 그림 비율 그대로, 다리는 판 뒤로
+          ctx.drawImage(im,bx-tw/2,by2-th*0.9,tw,th); }
         else{
           ctx.fillStyle='#f2c230'; ctx.beginPath(); ctx.roundRect(bx-sw/2,sy2,sw,sh,3*s); ctx.fill();
         }

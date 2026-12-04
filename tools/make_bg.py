@@ -1,0 +1,31 @@
+# 스테이지 배경 — Gemini 세로 그림 → bg/*.webp (768×1365)
+#   게임은 모든 배경의 길이 '그림 높이 35.2% 지점(소실점)'에서 모이고 맨 아랫줄에서 가로를 꽉 채운다고 보고 길을 깐다(index.html hzf .352, ew .50).
+#   Gemini 그림은 소실점이 더 아래(약 50%)에 있어서, 위를 잘라 내고 세로로 늘려 소실점을 35.2%로 맞춘다.
+#   python tools/make_bg.py
+import os
+import cv2
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = r'C:\Users\mgy80\Desktop\퇴근까지살아남기_새소재'
+HZF, OW, OH = 0.352, 768, 1365
+# (그림, 출력, 그림 속 소실점 y(픽셀), 지울 ✦ 상자)
+JOBS = [('배경_대피.png', '5_evac.webp', 692, (618, 1226, 678, 1286)),
+        ('배경_퇴근정문.png', '5b_gate_out.webp', 674, (618, 1226, 678, 1286))]
+
+for src, out, vp, (x0, y0, x1, y1) in JOBS:
+    p = os.path.join(SRC_DIR, src)
+    if not os.path.exists(p):
+        print('없음(건너뜀):', src); continue
+    img = cv2.cvtColor(np.asarray(Image.open(p).convert('RGB')), cv2.COLOR_RGB2BGR)
+    m = np.zeros(img.shape[:2], np.uint8)                 # ✦ 표시: 마름모로 메운다
+    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    cv2.fillPoly(m, [np.array([(cx, y0), (x1, cy), (cx, y1), (x0, cy)], np.int32)], 1)
+    img = cv2.inpaint(img, cv2.dilate(m, np.ones((5, 5), np.uint8)), 3, cv2.INPAINT_TELEA)
+    h = img.shape[0]
+    top = max(0, round((vp - HZF * h) / (1 - HZF)))       # (vp-top)/(h-top) = HZF
+    im = Image.fromarray(cv2.cvtColor(img[top:], cv2.COLOR_BGR2RGB)).resize((OW, OH), Image.LANCZOS)
+    path = os.path.join(HERE, '..', 'bg', out)
+    im.save(path, 'WEBP', quality=86, method=6)
+    print(out, '위', top, 'px 잘라냄, 세로 x', round(OH / OW / ((h - top) / img.shape[1]), 2), os.path.getsize(path) // 1024, 'KB')
