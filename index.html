@@ -1032,7 +1032,7 @@ function drawWeather(T,a,t){
   ctx.globalAlpha=1;
 }
 const ART={};
-for(const n of ['plate_neutral','plate_wood','plate_brown','sign_top']){
+for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top']){
   const im=new Image(); im.src='ui/'+n+'.webp'+AV; ART[n]=im;
 }
 const artOk=n=>ART[n]&&ART[n].complete&&ART[n].naturalWidth>0;
@@ -1317,9 +1317,11 @@ function render(t){
           const glow=(ph+1)/2;
           x0+=dx;
           const y0=y-h+bob, r=Math.max(6,15*s);
-          /* 두 판은 똑같은 모양·색 — 색·점수·아이콘으로 정답이 드러나지 않게. 결과는 고른 뒤 알려 준다 */
-          ctx.save(); ctx.shadowColor='#ffd27a'; ctx.shadowBlur=(10+22*glow)*s;
-          if(artOk('plate_neutral')) ctx.drawImage(ART.plate_neutral,x0,y0,w,h);
+          /* 판 색은 위치로만 정한다(왼쪽 주황 · 오른쪽 파랑 = 안내창 배지 색) — 색·점수·아이콘으로 정답이 드러나지 않게.
+             결과는 고른 뒤 알려 준다. 왼쪽 판 그림이 없으면 오른쪽과 같은 판을 쓴다 */
+          const pl=side==='L'&&artOk('plate_left')?'plate_left':'plate_neutral';
+          ctx.save(); ctx.shadowColor=side==='L'?'#ffb347':'#5fb2ff'; ctx.shadowBlur=(10+22*glow)*s;
+          if(artOk(pl)) ctx.drawImage(ART[pl],x0,y0,w,h);
           else plate(x0,y0,w,h,r,'#141d36',['#ffe2a6','#c9953f'],['#3a4f8f','#22336a','#141f45'],'#ffd27a88');
           ctx.restore();
           ctx.textAlign='center'; ctx.textBaseline='middle';
