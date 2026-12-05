@@ -337,7 +337,7 @@ s = s[:a] + """  /* QR 대신 맨 아래에 안내 문구 (그림 기준: 1em = 
   #startNote b{color:#8fe3a4}
   body:has(#start.on) #snd{bottom:calc(env(safe-area-inset-bottom) + 92px)}   /* 첫 화면에선 소리 버튼을 안내 상자 위로 */
   /* 용인시 교육용 표시 — 안내 상자 맨 아래 작은 줄(따로 띄우면 상자와 겹쳤다) · 버전(오른쪽 위 구석) */
-  #yiFoot{display:block;margin-top:.35em;padding-top:.35em;border-top:1px solid #ffffff1f;font-size:.78em;line-height:1.35;color:#b9c9da}
+  #yiFoot{display:block;margin-top:.35em;padding-top:.35em;border-top:1px solid #ffffff1f;font-size:.88em;line-height:1.4;color:#d6e2ee;opacity:1}
   #yiVer{position:absolute;right:8.6%;top:.3%;font-size:.13em;color:#ffffffb8;text-shadow:0 1px 2px #000}
 """ + s[b:]
 print('  수정: 시작 화면 안내 CSS')
