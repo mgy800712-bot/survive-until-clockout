@@ -12,7 +12,7 @@
 
   /* ---------- HUD ---------- */
   #hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 4px) 8px 6px;pointer-events:none;text-shadow:0 1px 3px #000c;
-    background-image:url(ui/hud_panel.webp),linear-gradient(180deg,#06182be8 0%,#06182bd9 62%,#06182b00 100%);
+    background-image:url(ui/hud_panel.webp?v=20),linear-gradient(180deg,#06182be8 0%,#06182bd9 62%,#06182b00 100%);
     background-size:100% 100%,100% 100%;background-repeat:no-repeat,no-repeat;
     border-bottom:1px solid #47d8ff4d;box-shadow:0 8px 26px #00121fa6}
   #hud::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;
@@ -605,7 +605,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=19';     // 이미지 캐시 무력화
+const AV='?v=20';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
