@@ -1,4 +1,5 @@
-# 달리는 직원 — Gemini 7명 그림 2장 → chars/r01~r14.webp (투명 배경, 발이 그림 맨 아래)
+# 달리는 직원 — Gemini 7명 그림 2장
+#   직원_정면뒷모습A.png (⑲-A, 바로 뒤에서 본 좌우 대칭 달리기, ✦ 지운 사본) → r01~r07 : 게임이 걸음마다 좌우로 뒤집어 팔·다리를 번갈아 낸다 → chars/r01~r14.webp (투명 배경, 발이 그림 맨 아래)
 #   직원_뒷모습A.png (마젠타 배경, 녹색 제복 때문) → r01~r07 : 경찰·정장 여성·녹색 제복·소방관·의료진·주황 작업복·서류 든 여성
 #   직원_뒷모습B.png (초록 배경, 분홍 재킷 때문)   → r08~r14 : 조끼 작업자·분홍 재킷·하늘색 조끼·정장 여성·정장 남성·베이지 재킷·흰 셔츠 경찰
 #   뒷모습(화면 안쪽으로 달려감) 2줄 시트지만 아래 줄이 위 줄과 거의 같은 동작이라 위 줄만 쓴다.
@@ -13,7 +14,7 @@ from PIL import Image
 from make_plate import keyed, SRC_DIR, HERE
 
 OH = 240
-JOBS = [('직원_뒷모습A.png', 1, 'magenta', True), ('직원_뒷모습B.png', 8, 'green', True)]   # (그림, 첫 번호, 배경, 위 절반만)
+JOBS = [('직원_정면뒷모습A.png', 1, 'magenta', False), ('직원_뒷모습B.png', 8, 'green', True)]   # (그림, 첫 번호, 배경, 위 절반만)
 
 for src, first, key, top in JOBS:
     a, alpha = keyed(os.path.join(SRC_DIR, src), key)
