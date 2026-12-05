@@ -296,6 +296,10 @@
   #ending{padding:20px 16px;
     background:linear-gradient(180deg,#04070fd9 0%,#050b16e6 45%,#04070ff5 100%),
       url(bg/6_home.webp) center/cover no-repeat #060c16}
+  #ending{justify-content:flex-start}                     /* 내용이 화면보다 길면 위가 잘리지 않게(가운데 정렬 대신 위아래 auto 여백) */
+  #ending::before,#ending::after{content:'';margin:auto}
+  #endArt{width:min(100%,400px);max-height:26vh;object-fit:cover;border-radius:14px;margin-bottom:12px;
+    border:2px solid #ffe9a866;box-shadow:0 8px 24px #000a}
   #endTitle{display:flex;align-items:center;justify-content:center;gap:10px;
     font-size:clamp(26px,7.4vw,34px);letter-spacing:-1.5px;color:#ffe9a8;
     text-shadow:0 2px 0 #7a4a10,0 4px 12px #000c,0 0 26px #ffc65a4d}
@@ -544,6 +548,7 @@
 
   <!-- 엔딩 -->
   <div class="ov" id="ending">
+    <img id="endArt" src="ui/end_art.webp" alt="조아용과 동료들이 손을 흔드는 퇴근길">
     <h1 id="endTitle"></h1>
     <p id="endDesc"></p>
     <div id="endStats"></div>
@@ -705,7 +710,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=17';     // 이미지 캐시 무력화
+const AV='?v=18';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -875,6 +880,7 @@ function ending(kind,why){
     desc='사고는 없었지만 위험한 순간이 있었습니다.<br>아래 순간을 다시 보고 가세요.';
   }
   document.getElementById('endTitle').innerHTML=title;
+  document.getElementById('endArt').hidden=kind==='fail';           // 축하 그림은 무사·아슬아슬 퇴근 때만
   document.getElementById('endDesc').innerHTML=desc;
   document.getElementById('endStats').innerHTML=
     `<div class="tile rw"><b>⟲ ${G.rewinds}</b><span>되돌린 횟수</span></div>
@@ -1049,17 +1055,22 @@ TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55'}, {...TH[5],name:'�
 [['bg/0_commute.webp',.352,.50],['bg/1_office.webp',.352,.50],['bg/2_civil.webp',.352,.50],['bg/3_field.webp',.352,.50],
  ['bg/4_lounge.webp',.352,.50],['bg/5_evac.webp',.352,.50],['bg/6_home.webp',.352,.50],['bg/0b_gate_in.webp',.352,.50],['bg/5b_gate_out.webp',.352,.50]]
  .forEach(([img,hzf,ew],i)=>{ TH[i].hzf=hzf; TH[i].ew=ew; TH[i].im=new Image(); TH[i].im.src=img+AV; });
+/* 길 색(먼·중간·가까운) — 위 그림들의 길 한가운데서 roadTone 과 같은 방식으로 미리 뽑아 둔 값.
+   인터넷 없이 파일로 열면(file://) 그림 픽셀을 못 읽어 길이 엉뚱한 단색이 되므로 적어 둔다. 배경을 바꾸면 다시 잴 것 */
+[['#b4a893','#8d8a7f','#797570'],['#fdf3e0','#f9f0df','#e5dccd'],['#fbf1d7','#f9f0df','#e5dece'],['#cbbeb1','#c0ab96','#a78d7a'],
+ ['#c29b80','#e1c5a7','#a88f88'],['#c6bbac','#c2b7a6','#b39384'],['#b49885','#ae9383','#72666f'],['#b0a692','#8c877d','#78726d'],['#fcdaae','#f9b37b','#85675c']]
+ .forEach((c,i)=>{ TH[i].tone=c; });
 
 /* 길 색: 빌드 때 배경 그림에서 미리 뽑아 둔다 — 파일을 그냥 열어도 같은 색이 나오게 */
-[['rgb(90,100,108)','rgb(65,71,76)','rgb(70,79,83)'],
- ['rgb(158,128,101)','rgb(176,175,180)','rgb(123,122,126)'],
- ['rgb(200,181,155)','rgb(222,199,162)','rgb(162,145,118)'],
- ['rgb(131,138,120)','rgb(147,110,77)','rgb(94,67,44)'],
- ['rgb(119,73,43)','rgb(180,153,125)','rgb(151,128,104)'],
- ['rgb(198,188,172)','rgb(194,183,166)','rgb(178,146,131)'],
- ['rgb(103,91,100)','rgb(101,88,97)','rgb(79,68,75)'],
- ['rgb(91,120,170)','rgb(79,87,109)','rgb(77,85,106)'],
- ['rgb(253,218,173)','rgb(249,179,123)','rgb(132,102,92)']].forEach((t,i)=>{ TH[i].tone=t; });
+[['rgb(180,168,147)','rgb(141,138,127)','rgb(121,117,112)'],
+ ['rgb(253,244,224)','rgb(249,240,223)','rgb(229,220,205)'],
+ ['rgb(251,241,215)','rgb(249,240,223)','rgb(229,222,206)'],
+ ['rgb(203,190,177)','rgb(192,171,150)','rgb(167,141,122)'],
+ ['rgb(194,155,128)','rgb(225,197,167)','rgb(168,143,136)'],
+ ['rgb(198,187,172)','rgb(194,183,166)','rgb(179,147,132)'],
+ ['rgb(180,152,133)','rgb(174,147,131)','rgb(114,102,111)'],
+ ['rgb(176,166,146)','rgb(140,135,125)','rgb(120,114,109)'],
+ ['rgb(253,218,174)','rgb(249,179,123)','rgb(133,103,92)']].forEach((t,i)=>{ TH[i].tone=t; });
 const bgOk=T=>T.im&&T.im.complete&&T.im.naturalWidth>0;   // 이미지 못 읽으면 기존 그림으로 대체
 function cover(im){ const s=Math.max(W/im.naturalWidth,H/im.naturalHeight); return {s,x:(W-im.naturalWidth*s)/2,y:(H-im.naturalHeight*s)/2}; }
 function themeNow(){
@@ -1144,7 +1155,7 @@ function drawWeather(T,a,t){
   ctx.globalAlpha=1;
 }
 const ART={};
-for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top']){
+for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit']){
   const im=new Image(); im.src='ui/'+n+'.webp'+AV; ART[n]=im;
 }
 const artOk=n=>ART[n]&&ART[n].complete&&ART[n].naturalWidth>0;
@@ -1466,6 +1477,10 @@ function render(t){
         ctx.save();
         ctx.fillStyle='#ff5a5a1a';                                  // 아주 옅은 경고 후광
         ctx.beginPath(); ctx.ellipse(cxp,cyp,rw*1.26,rh*1.5,0,0,7); ctx.fill();
+        if(artOk('pit')){                                           // 눈 달린 진흙 웅덩이 그림 — 살짝 출렁인다
+          const im=ART.pit, wob=Math.sin(t/260)*0.035, pw=rw*2.2*(1+wob), ph=rw*2.2*im.height/im.width*(1-wob);
+          ctx.drawImage(im,cxp-pw/2,cyp-ph/2,pw,ph);
+        }else{
         const rim=ctx.createLinearGradient(0,cyp-rh*1.2,0,cyp+rh*1.2);   // 솟은 가장자리
         rim.addColorStop(0,'#aab1b9'); rim.addColorStop(0.45,'#6d747c'); rim.addColorStop(1,'#3a3f45');
         ctx.fillStyle=rim; ctx.beginPath(); ctx.ellipse(cxp,cyp,rw*1.09,rh*1.18,0,0,7); ctx.fill();
@@ -1503,6 +1518,7 @@ function render(t){
         ctx.globalAlpha=0.5; ctx.strokeStyle='#b9c1cb';              // 입구 반사光
         ctx.lineWidth=Math.max(1,rw*0.03);
         ctx.beginPath(); ctx.ellipse(cxp,cyp,rw*1.03,rh*1.08,0,Math.PI*1.08,Math.PI*1.92); ctx.stroke();
+        }
         ctx.restore();
         label(o.name,cxp,cyp-rh*2.1,rw*2.3,Math.max(10,22*s),'#ff9a9a','#000a');
       }else if(o.t==='crate'){

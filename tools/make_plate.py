@@ -13,7 +13,8 @@ SRC_DIR = r'C:\Users\mgy80\Desktop\퇴근까지살아남기_새소재'
 # (그림, [(출력, 게임에서 그리는 가로:세로 비율 — None 이면 그림 비율 그대로)])
 JOBS = [# 갈림길 선택 판 — 조아용 크림 안내판 두 개(왼쪽 노랑 테두리 · 오른쪽 하늘색). 조아용이 초록이라 마젠타 배경
         ('판_조아용2종.png', [('plate_left.webp', None), ('plate_neutral.webp', None)], 'magenta'),
-        ('판_장애물3종.png', [('sign_top.webp', None), ('plate_brown.webp', 4.0), ('plate_wood.webp', 1 / 0.24)])]
+        ('판_장애물3종.png', [('sign_top.webp', None), ('plate_brown.webp', 4.0), ('plate_wood.webp', 1 / 0.24)]),
+        ('늪.png', [('pit.webp', None)])]                 # 업무의 늪 — 눈 달린 진흙 웅덩이 (초록 배경)
 
 
 def stretch(im, ratio):
@@ -29,7 +30,8 @@ def stretch(im, ratio):
     return out
 
 
-def make(src, outs, key='green'):
+def keyed(src, key='green'):
+    """단색 배경 → (번짐 뺀 RGB float, 알파 0~1)"""
     a = np.asarray(Image.open(src).convert('RGB')).astype(np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     if key == 'magenta':                                  # 마젠타가 얼마나 우세한가 (초록 캐릭터가 있을 때)
@@ -41,6 +43,11 @@ def make(src, outs, key='green'):
         green = g - np.maximum(r, b)                      # 초록이 얼마나 우세한가
         alpha = np.clip(1 - (green - 40) / 80, 0, 1)      # 40 이하는 불투명, 120 이상은 투명
         a[..., 1] = g - np.maximum(0, green)              # 테두리의 초록 번짐 제거
+    return a, alpha
+
+
+def make(src, outs, key='green'):
+    a, alpha = keyed(src, key)
     n, lab, st, _ = cv2.connectedComponentsWithStats((alpha > .5).astype(np.uint8))
     big = sorted(range(1, n), key=lambda i: -st[i, cv2.CC_STAT_AREA])[:len(outs)]   # 큰 덩어리 = 판 (구석 ✦ 표시 등은 버림)
     assert len(big) == len(outs), '판 개수가 안 맞음'
@@ -56,7 +63,8 @@ def make(src, outs, key='green'):
         print(out, im.size, '비율 h/w =', round(im.height / im.width, 3), os.path.getsize(path) // 1024, 'KB')
 
 
-for src, outs, *key in JOBS:
+if __name__ == '__main__':
+  for src, outs, *key in JOBS:
     if os.path.exists(os.path.join(SRC_DIR, src)):
         make(os.path.join(SRC_DIR, src), outs, *key)
     else:
