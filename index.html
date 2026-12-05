@@ -605,7 +605,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=21';     // 이미지 캐시 무력화
+const AV='?v=22';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -882,7 +882,9 @@ const ROLES=[
 const MIX=[0,3,1,6,5,2,7,4,8,1,0,3,6,2,5,7,1,4,0,8];
 const SLOTS=(()=>{const a=[];for(let r=0;r<5;r++) for(const c of [0,-1,1,-2,2]) a.push([c,r]);return a;})();
 const CHARF=['r01','r02','r03','r04','r05','r06','r07','r08','r09','r10','r11','r12','r13','r14'];
-const CHARS=CHARF.map(n=>{const im=new Image(); im.src='chars/'+n+'.webp'+AV; return im;});
+const CHARS=CHARF.map(n=>['','b'].map(f=>{const im=new Image(); im.src='chars/'+n+f+'.webp'+AV; return im;}));   // [걸음1, 걸음2(앞·뒤 다리 바뀜)]
+const stepFr=(pr,ph)=>charOk(pr[1])&&(Math.floor(ph/Math.PI)&1)?pr[1]:pr[0];   // 발이 땅에 닿을 때마다 그림을 바꾼다
+function star4(x,y,r){ ctx.beginPath(); for(let k=0;k<8;k++){ const a=k*Math.PI/4, q=k%2?r*0.36:r; ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q); } ctx.closePath(); ctx.fill(); }
 const charOk=im=>im&&im.complete&&im.naturalWidth>0;
 const jump=()=>{ if(G) G.jumpT=0.8; };                       // 좋은 일이 생기면 한 번 뛴다
 const RISK=[{b:'#e8505b',d:'#a82a36',sk:'#f3c9a5',h:'#2b2b30'},
@@ -1437,7 +1439,7 @@ function render(t){
           const wx=(col-2.5)*52, wz=o.z+row*46;
           const [X,Y]=px(wx,wz);
           const bob=Math.abs(Math.sin(t/130+i*0.7))*3*sc(wz)*1.5;
-          const sp=CHARS[(i*5+2)%CHARS.length];
+          const pr=CHARS[(i*5+2)%CHARS.length], sp=charOk(pr[0])?stepFr(pr,t/130+i*0.7):pr[0];
           if(charOk(sp)){
             const hgt=52*sc(wz)*1.95, wid=hgt*sp.naturalWidth/sp.naturalHeight;
             ctx.save();
@@ -1565,21 +1567,38 @@ function render(t){
       const jt=G.jumpT||0, jp=jt>0?Math.sin((1-jt/0.8)*Math.PI):0;   // 0→1→0 포물선
       // 점프 때도 같은 사람 그림을 띄운다. 전엔 점프 그림(j01~j08)이 달리는 사람과 다른 인물이라
       // 경찰관이 뛰는 순간 회사원으로 바뀌어 보였고, j08 은 사람 둘레가 반투명 회색 상자였다.
-      const sp=CHARS[i%CHARS.length];
-      if(charOk(sp)){
+      const pr=CHARS[i%CHARS.length];
+      if(charOk(pr[0])){
+        const pg=jt>0?1-jt/0.8:0, sty=i%3;                            // 점프 진행 0→1, 사람마다 다른 점프(0 높이뛰기·1 한 바퀴 돌기·2 콩콩 두 번)
+        const sp=jp>0.02?pr[0]:stepFr(pr,ph);                          // 달릴 땐 걸음마다 다리가 바뀌고, 공중에선 한 자세
         const hgt=46*sc(wz)*1.7, wid=hgt*sp.naturalWidth/sp.naturalHeight;
-        const hop=jp*hgt*0.42;
+        const hop=sty===2&&jt>0?Math.abs(Math.sin(pg*Math.PI*2))*hgt*0.34:jp*hgt*(sty===0?0.55:0.4+0.06*(i%4));
         // 달리는 느낌: 걸음마다 몸을 좌우로 번갈아 기울이고(약 ±4°), 착지 때 살짝 눌렸다가 공중에서 늘어난다.
-        // 그림이 한 장이라 다리는 안 움직이지만, 이것만으로 미끄러지듯 보이던 게 뛰는 것처럼 보인다.
+        // 다리는 걸음 그림 두 장(rXX, rXXb)을 번갈아 바꾼다.
         const lean=Math.sin(ph)*0.07*(1-jp);
         const sy=jp>0.02 ? 1+0.07*jp : 0.955+0.075*step, sx=1/Math.sqrt(sy);
         ctx.save();
         ctx.globalAlpha=0.25*(1-jp*0.6); ctx.fillStyle='#000';
         ctx.beginPath(); ctx.ellipse(X,Y,wid*0.34*(1-jp*0.25)*(1-0.12*step),hgt*0.07,0,0,7); ctx.fill();
+        if(jt>0&&(pg<0.2||pg>0.8)){                                   // 뛸 때·내려앉을 때 흙먼지, 내려앉을 땐 빛 고리
+          const e=pg<0.2?pg/0.2:(pg-0.8)/0.2;
+          ctx.globalAlpha=0.45*(1-e); ctx.fillStyle='#e6dccb';
+          for(const d of [-1,1]){ ctx.beginPath(); ctx.ellipse(X+d*wid*(0.28+0.45*e),Y-hgt*0.03*(1+e),wid*(0.13+0.1*e),hgt*(0.035+0.03*e),0,0,7); ctx.fill(); }
+          if(pg>0.8){ ctx.globalAlpha=0.7*(1-e); ctx.strokeStyle='#ffe28a'; ctx.lineWidth=Math.max(1,2*sc(wz));
+            ctx.beginPath(); ctx.ellipse(X,Y,wid*(0.35+0.55*e),hgt*(0.06+0.08*e),0,0,7); ctx.stroke(); }
+        }
+        if(sty===0&&jp>0.15) for(const [k,a] of [[0.6,0.18],[0.3,0.09]]){   // 높이뛰기: 아래로 남는 잔상
+          ctx.globalAlpha=a; ctx.drawImage(sp,X-wid*sx/2,Y-bob-hop*k-hgt*sy,wid*sx,hgt*sy); }
         ctx.globalAlpha=1;
-        ctx.save(); ctx.translate(X,Y-bob-hop); ctx.rotate(lean); ctx.scale(sx,sy);
+        ctx.save(); ctx.translate(X,Y-bob-hop); ctx.rotate(lean);
+        ctx.scale(sx*(jp>0&&sty===1?Math.cos(pg*Math.PI*2):1),sy);                                                         // 제자리 한 바퀴
         ctx.drawImage(sp,-wid/2,-hgt,wid,hgt);
         ctx.restore();
+        if(jp>0.3&&i<6){                                              // 꼭대기에서 반짝이
+          ctx.fillStyle='#ffe28a'; ctx.globalAlpha=Math.min(1,(jp-0.3)*2.5);
+          for(let k=0;k<3;k++){ const a=pg*4+k*2.1+i; star4(X+Math.cos(a)*wid*0.7,Y-bob-hop-hgt*(0.85+0.25*Math.sin(a*1.3)),Math.max(2,hgt*0.07*(0.6+0.4*Math.sin(a*2)))); }
+          ctx.globalAlpha=1;
+        }
         if(i===0){ ctx.strokeStyle='#ffd166'; ctx.lineWidth=Math.max(1,1.6*sc(wz)); ctx.globalAlpha=0.95;
           ctx.beginPath(); ctx.ellipse(X,Y+1,wid*0.42,hgt*0.09,0,0,7); ctx.stroke(); }
         ctx.restore();
