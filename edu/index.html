@@ -710,7 +710,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=26';     // 이미지 캐시 무력화
+const AV='?v=27';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -1161,7 +1161,7 @@ function drawWeather(T,a,t){
 const ART={};
 const ITEMART={'업무 매뉴얼':'it_manual','비상벨·청원경찰':'it_bell','안전표지·통제선':'it_sign','현장 무전기':'it_radio',
   'EAP 상담 연계':'it_eap','방연마스크':'it_mask','옥내소화전':'it_hydrant'};   // 길에서 줍는 아이템 그림 (없으면 이모지)
-for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_top','joa_bot',...Object.values(ITEMART)]){
+for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_top',...Object.values(ITEMART)]){
   const im=new Image(); im.src='ui/'+n+'.webp'+AV; ART[n]=im;
 }
 const artOk=n=>ART[n]&&ART[n].complete&&ART[n].naturalWidth>0;
@@ -1453,9 +1453,9 @@ function render(t){
           if(artOk(pl)) ctx.drawImage(ART[pl],x0,y0,w,h);
           else plate(x0,y0,w,h,r,'#141d36',['#ffe2a6','#c9953f'],['#3a4f8f','#22336a','#141f45'],'#ffd27a88');
           ctx.restore();
-          for(const [n,fw,cy,rot] of [['joa_top',0.22,0.09,Math.sin(t/380+(side==='L'?0:2))*0.1],['joa_bot',0.15,0.74,0]]){   // 조아용: 윗테에 턱 걸치고 갸웃 · 아랫테 유리 속 작은 얼굴
-            if(!artOk(n)) continue; const im=ART[n], fwp=w*fw, fh=fwp*im.height/im.width;
-            ctx.save(); ctx.translate(x0+w/2,y0+h*cy); ctx.rotate(rot); ctx.drawImage(im,-fwp/2,-fh/2,fwp,fh); ctx.restore();
+          if(artOk('joa_top')){                                        // 조아용: 윗테에 턱 걸치고 갸웃
+            const im=ART.joa_top, fw=w*0.22, fh=fw*im.height/im.width;
+            ctx.save(); ctx.translate(x0+w/2,y0+h*0.09); ctx.rotate(Math.sin(t/380+(side==='L'?0:2))*0.1); ctx.drawImage(im,-fw/2,-fh/2,fw,fh); ctx.restore();
           }
           ctx.textAlign='center'; ctx.textBaseline='middle';
           label(opt.short,x0+w/2,y0+h/2,w*0.66,Math.max(11,Math.min(26,w*0.14)),'#ffffff','#0a1424');   // 반도체 칩 유리판 한가운데, 흰 글자

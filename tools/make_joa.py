@@ -1,6 +1,5 @@
-# 선택 판 위·아래 조아용 얼굴 — 용인런 웃음 표정 줄그림(이미 투명 배경, 160px 칸 6개)에서 칸을 잘라 ui/joa_*.webp
+# 선택 판 위 조아용 얼굴 — 용인런 웃음 표정 줄그림(이미 투명 배경, 160px 칸 6개)에서 칸을 잘라 ui/joa_*.webp
 #   joa_top : 01 이 하나 보이게 웃는 얼굴 (판 윗테에 턱을 걸침)
-#   joa_bot : 04 입 크게 벌린 웃음 (판 아랫테 유리 속 작은 얼굴)
 #   python tools/make_joa.py
 import os
 import cv2
@@ -11,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', '..', '용인런', 'Assets', 'joayong-laugh-atlas.png')
 
 atlas = np.asarray(Image.open(SRC).convert('RGBA'))
-for cell, out in ((0, 'joa_top.webp'), (3, 'joa_bot.webp')):
+for cell, out in ((0, 'joa_top.webp'),):
     a = atlas[:, cell * 160:(cell + 1) * 160]
     n, lab, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 40).astype(np.uint8))
     i = 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])                     # 칸 번호 글자 부스러기는 버리고 얼굴만
