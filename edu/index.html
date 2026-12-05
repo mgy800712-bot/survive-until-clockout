@@ -710,7 +710,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=27';     // 이미지 캐시 무력화
+const AV='?v=28';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -992,9 +992,8 @@ const MIX=[0,3,1,6,5,2,7,4,8,1,0,3,6,2,5,7,1,4,0,8];
 const SLOTS=(()=>{const a=[];for(let r=0;r<5;r++) for(const c of [0,-1,1,-2,2]) a.push([c,r]);return a;})();
 const CHARF=['r01','r02','r03','r04','r05','r06','r07','r08','r09','r10','r11','r12','r13','r14'];
 const CHARS=CHARF.map(n=>{const im=new Image(); im.src='chars/'+n+'.webp'+AV; return im;});
-// 걸음: r01~r07 은 바로 뒤에서 본 좌우 대칭 그림이라, 발이 닿을 때마다 좌우로 뒤집으면 팔·다리가 함께 번갈아 나간다.
-// ponytail: r08~r14 는 아직 비스듬한 뒷모습이라 뒤집지 않음 — ⑲-B 그림을 받으면 k<14 로
-const stepFlip=(k,ph)=>k<7&&(Math.floor(ph/Math.PI)&1)?-1:1;
+// 걸음: 모두 바로 뒤에서 본 좌우 대칭 그림이라, 발이 닿을 때마다 좌우로 뒤집으면 팔·다리가 함께 번갈아 나간다.
+const stepFlip=ph=>(Math.floor(ph/Math.PI)&1)?-1:1;
 function star4(x,y,r){ ctx.beginPath(); for(let k=0;k<8;k++){ const a=k*Math.PI/4, q=k%2?r*0.36:r; ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q); } ctx.closePath(); ctx.fill(); }
 const charOk=im=>im&&im.complete&&im.naturalWidth>0;
 const jump=()=>{ if(G) G.jumpT=0.8; };                       // 좋은 일이 생기면 한 번 뛴다
@@ -1565,7 +1564,7 @@ function render(t){
           const wx=(col-2.5)*52, wz=o.z+row*46;
           const [X,Y]=px(wx,wz);
           const bob=Math.abs(Math.sin(t/130+i*0.7))*3*sc(wz)*1.5;
-          const k=(i*5+2)%CHARS.length, sp=CHARS[k];
+          const sp=CHARS[(i*5+2)%CHARS.length];
           if(charOk(sp)){
             const hgt=52*sc(wz)*1.95, wid=hgt*sp.naturalWidth/sp.naturalHeight;
             ctx.save();
@@ -1573,7 +1572,7 @@ function render(t){
             ctx.beginPath(); ctx.ellipse(X,Y,wid*0.34,hgt*0.07,0,0,7); ctx.fill();
             ctx.globalAlpha=1;
             ctx.filter='saturate(1.9) hue-rotate(-30deg) brightness(0.9) contrast(1.08)';
-            ctx.save(); ctx.translate(X,0); ctx.scale(stepFlip(k,t/130+i*0.7),1); ctx.drawImage(sp,-wid/2,Y-hgt-bob,wid,hgt); ctx.restore();
+            ctx.save(); ctx.translate(X,0); ctx.scale(stepFlip(t/130+i*0.7),1); ctx.drawImage(sp,-wid/2,Y-hgt-bob,wid,hgt); ctx.restore();
             ctx.filter='none';
             ctx.globalAlpha=0.30; ctx.fillStyle='#ff3b2f';             // 붉은 기운 덧입히기
             ctx.globalCompositeOperation='overlay';
@@ -1715,7 +1714,7 @@ function render(t){
           ctx.globalAlpha=a; ctx.drawImage(sp,X-wid*sx/2,Y-bob-hop*k-hgt*sy,wid*sx,hgt*sy); }
         ctx.globalAlpha=1;
         ctx.save(); ctx.translate(X,Y-bob-hop); ctx.rotate(lean);
-        ctx.scale(sx*(jp>0&&sty===1?Math.cos(pg*Math.PI*2):1)*(jp>0.02?1:stepFlip(i%CHARS.length,ph)),sy);                                                         // 제자리 한 바퀴
+        ctx.scale(sx*(jp>0&&sty===1?Math.cos(pg*Math.PI*2):1)*(jp>0.02?1:stepFlip(ph)),sy);                                                         // 제자리 한 바퀴
         ctx.drawImage(sp,-wid/2,-hgt,wid,hgt);
         ctx.restore();
         if(jp>0.3&&i<6){                                              // 꼭대기에서 반짝이
