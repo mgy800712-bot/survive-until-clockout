@@ -15,7 +15,7 @@ HZF, OW, OH = 0.352, 768, 1365
 #   소실점은 길 가장자리 선들의 교점 중앙값으로 쟀다 (Hough 직선).
 STAR = (618, 1226, 678, 1286)
 JOBS = [('배경_출근길.png', '0_commute.webp', 561, STAR),
-        ('배경_청사정문.png', '0b_gate_in.webp', 575, STAR),
+        ('배경_청사정문.png', '0b_gate_in.webp', 590, STAR),       # 광장 끝 유리문
         ('배경_사무실.png', '1_office.webp', 553, STAR),
         ('배경_민원실.png', '2_civil.webp', 548, STAR),
         ('배경_현장.png', '3_field.webp', 564, STAR),

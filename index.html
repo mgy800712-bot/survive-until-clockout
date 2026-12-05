@@ -605,7 +605,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=18';     // 이미지 캐시 무력화
+const AV='?v=19';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -939,7 +939,7 @@ const TH=[
  {clock:'17:50',rw:1.24,smoke:1,sky:['#3a2230','#9c3b33'],wall:'#e8e4dc',ground:'#b9ae9c',floor:'#c4b9a8',edge:'#8f8576',pat:'guide',prop:'exit'},
  {name:'퇴근길',clock:'18:00',out:1,sun:1,sky:['#35336e','#ff8a5a'],ground:'#3d5543',floor:'#3b3f49',edge:'#a2a7b0',pat:'dash',prop:'lamp'}
 ];
-TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55'}, {...TH[5],name:'청사 정문 · 퇴근',clock:'17:55',smoke:0,wall:'#f3dcc0',ground:'#d9a47a',floor:'#f6c08c',edge:'#a8826a',pat:'tile'});   // 해 질 녘 로비
+TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55',pat:'tile'}, {...TH[5],name:'청사 정문 · 퇴근',clock:'17:55',smoke:0,wall:'#f3dcc0',ground:'#d9a47a',floor:'#f6c08c',edge:'#a8826a',pat:'tile'});   // 해 질 녘 로비
 /* [그림, 지평선 높이, 그림 맨 아랫줄에서 길 반폭(그림 가로 대비)] — 길을 이 폭에 맞춰 깐다 */
 /* hzf .352 로 통일 → 모든 스테이지의 길 기울기(좁아지는 비율)가 출근길과 같아진다
    ew=.50 → 그림 맨 아랫줄에서 화면 폭을 가득 채운다 */
@@ -949,7 +949,7 @@ TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55'}, {...TH[5],name:'�
 /* 길 색(먼·중간·가까운) — 위 그림들의 길 한가운데서 roadTone 과 같은 방식으로 미리 뽑아 둔 값.
    인터넷 없이 파일로 열면(file://) 그림 픽셀을 못 읽어 길이 엉뚱한 단색이 되므로 적어 둔다. 배경을 바꾸면 다시 잴 것 */
 [['#b4a893','#8d8a7f','#797570'],['#fdf3e0','#f9f0df','#e5dccd'],['#fbf1d7','#f9f0df','#e5dece'],['#cbbeb1','#c0ab96','#a78d7a'],
- ['#c29b80','#e1c5a7','#a88f88'],['#c6bbac','#c2b7a6','#b39384'],['#b49885','#ae9383','#72666f'],['#b0a692','#8c877d','#78726d'],['#fcdaae','#f9b37b','#85675c']]
+ ['#c29b80','#e1c5a7','#a88f88'],['#c6bbac','#c2b7a6','#b39384'],['#b49885','#ae9383','#72666f'],['#aaa39b','#c5bcb1','#978e8e'],['#fcdaae','#f9b37b','#85675c']]
  .forEach((c,i)=>{ TH[i].tone=c; });
 const bgOk=T=>T.im&&T.im.complete&&T.im.naturalWidth>0;   // 이미지 못 읽으면 기존 그림으로 대체
 function cover(im){ const s=Math.max(W/im.naturalWidth,H/im.naturalHeight); return {s,x:(W-im.naturalWidth*s)/2,y:(H-im.naturalHeight*s)/2}; }
@@ -1035,7 +1035,9 @@ function drawWeather(T,a,t){
   ctx.globalAlpha=1;
 }
 const ART={};
-for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit']){
+const ITEMART={'업무 매뉴얼':'it_manual','비상벨·청원경찰':'it_bell','안전표지·통제선':'it_sign','현장 무전기':'it_radio',
+  'EAP 상담 연계':'it_eap','방연마스크':'it_mask','옥내소화전':'it_hydrant'};   // 길에서 줍는 아이템 그림 (없으면 이모지)
+for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit',...Object.values(ITEMART)]){
   const im=new Image(); im.src='ui/'+n+'.webp'+AV; ART[n]=im;
 }
 const artOk=n=>ART[n]&&ART[n].complete&&ART[n].naturalWidth>0;
@@ -1328,7 +1330,7 @@ function render(t){
           else plate(x0,y0,w,h,r,'#141d36',['#ffe2a6','#c9953f'],['#3a4f8f','#22336a','#141f45'],'#ffd27a88');
           ctx.restore();
           ctx.textAlign='center'; ctx.textBaseline='middle';
-          label(opt.short,x0+w/2,y0+h-w*0.254,w*0.72,Math.max(11,Math.min(26,w*0.15)),'#1d2b44','#fffaf0');   // 크림 면 가운데(판 아래에서 폭의 25.4%), 진한 남색 글자
+          label(opt.short,x0+w/2,y0+h/2,w*0.66,Math.max(11,Math.min(26,w*0.14)),'#ffffff','#0a1424');   // 반도체 칩 유리판 한가운데, 흰 글자
         }
       }else if(o.t==='door'){
         if(bgOk(TH[G.th])) continue;
@@ -1409,7 +1411,10 @@ function render(t){
         ctx.globalAlpha=0.4; ctx.fillStyle='#ffd77a';
         ctx.beginPath(); ctx.arc(mid,top-ic*0.55,ic*0.8,0,7); ctx.fill(); ctx.restore();
         ctx.textAlign='center'; ctx.textBaseline='middle';
-        if(ICONDRAW[o.name]) ICONDRAW[o.name](mid,top-ic*0.55,ic);
+        const it=ITEMART[o.name];
+        if(artOk(it)){ const im=ART[it], k=ic*1.4/Math.max(im.width,im.height), iw=im.width*k, ih=im.height*k;
+          ctx.drawImage(im,mid-iw/2,top-ic*0.55-ih/2,iw,ih); }
+        else if(ICONDRAW[o.name]) ICONDRAW[o.name](mid,top-ic*0.55,ic);
         else { ctx.font=`${ic}px sans-serif`; ctx.fillText(o.icon,mid,top-ic*0.55); }
         ctx.fillStyle='#fff6d8';                               // 반짝이
         for(const [dx,dy,rr] of [[-0.72,-0.45,0.09],[0.66,-0.6,0.07],[0.78,0.1,0.06]]){
