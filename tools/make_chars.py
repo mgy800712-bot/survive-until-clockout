@@ -4,6 +4,7 @@
 #   뒷모습(화면 안쪽으로 달려감) 2줄 시트지만 아래 줄이 위 줄과 거의 같은 동작이라 위 줄만 쓴다.
 #   (예전 옆모습: 직원_묶음A/B.png 한 줄 — JOBS 의 그림 이름과 '위 절반' 값만 바꾸면 됨)
 #   게임은 높이 기준으로 그리므로 높이만 맞춘다(옛 그림 166px → 선명하게 240px).
+#   다리만 뒤집은 둘째 걸음(rXXb)은 팔·다리가 같은 쪽으로 나가 이상해서 뺐다.
 #   python tools/make_chars.py
 import os
 import cv2
@@ -12,20 +13,6 @@ from PIL import Image
 from make_plate import keyed, SRC_DIR, HERE
 
 OH = 240
-HIP = .58                                                           # 다리가 시작되는 높이(위에서부터)
-
-
-def legs_swap(im):
-    """걸음 2번째 그림: 엉덩이 아래만 좌우로 뒤집어 앞·뒤 다리를 바꾼다. 두 그림을 엉덩이 중심이 가운데인 같은 캔버스에.
-    ponytail: 팔은 그대로 — Gemini 로 반대 걸음 그림(팔·다리 모두)을 받으면 그걸 rXXb 로 쓸 것"""
-    a = np.asarray(im); h, w = a.shape[:2]
-    ny = int(h * HIP); xs = np.nonzero(a[ny, :, 3] > 128)[0]; px = (xs.min() + xs.max()) / 2
-    half = int(np.ceil(max(px, w - px))) + 2
-    A = np.zeros((h, 2 * half, 4), np.uint8); o = int(round(half - px)); A[:, o:o + w] = a
-    B = A.copy(); B[ny:] = A[ny:, ::-1]
-    return Image.fromarray(A), Image.fromarray(B)
-
-
 JOBS = [('직원_뒷모습A.png', 1, 'magenta', True), ('직원_뒷모습B.png', 8, 'green', True)]   # (그림, 첫 번호, 배경, 위 절반만)
 
 for src, first, key, top in JOBS:
@@ -44,7 +31,6 @@ for src, first, key, top in JOBS:
         rgba = np.dstack([a[y:y + h, x:x + w], m * 255]).clip(0, 255).astype(np.uint8)[y0:y1, x0:x1]
         im = Image.fromarray(rgba, 'RGBA')
         im = im.resize((round(im.width * OH / im.height), OH), Image.LANCZOS)
-        for suf, fr in zip(('', 'b'), legs_swap(im)):
-            out = os.path.join(HERE, '..', 'chars', f'r{first + k:02d}{suf}.webp')
-            fr.save(out, 'WEBP', quality=90, method=6)
-        print(f'r{first + k:02d}(+b)', fr.size, os.path.getsize(out) // 1024, 'KB')
+        out = os.path.join(HERE, '..', 'chars', f'r{first + k:02d}.webp')
+        im.save(out, 'WEBP', quality=90, method=6)
+        print(f'r{first + k:02d}', im.size, os.path.getsize(out) // 1024, 'KB')
