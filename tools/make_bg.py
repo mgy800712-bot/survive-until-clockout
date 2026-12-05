@@ -14,6 +14,7 @@ HZF, OW, OH = 0.352, 768, 1365
 # (그림, 출력, 그림 속 소실점 y(픽셀) — None 이면 자르지 않고 그대로, 지울 ✦ 상자, 소실점 x — 없으면 가운데)
 #   소실점은 길 가장자리 선들의 교점 중앙값으로 쟀다 (Hough 직선).
 STAR = (618, 1226, 678, 1286)
+HZ_JOB = {'0_commute.webp': .55}   # 출근길: 지평선을 화면 55%로 내려 용인시청이 상태창·안내창 아래로 다 보이게 (게임 TH[0].hzf 와 같게)
 JOBS = [('배경_출근길.png', '0_commute.webp', 561, STAR),
         ('배경_청사정문.png', '0b_gate_in.webp', 590, STAR),       # 광장 끝 유리문
         ('배경_사무실.png', '1_office.webp', 553, STAR),
@@ -37,10 +38,12 @@ for src, out, vp, star, *vx in JOBS:
         cv2.fillPoly(m, [np.array([(cx, y0), (x1, cy), (cx, y1), (x0, cy)], np.int32)], 1)
         img = cv2.inpaint(img, cv2.dilate(m, np.ones((5, 5), np.uint8)), 3, cv2.INPAINT_TELEA)
     h, w = img.shape[:2]
-    top = 0 if vp is None else max(0, round((vp - HZF * h) / (1 - HZF)))   # (vp-top)/(h-top) = HZF
-    cw = min(w, round((h - top) * OW / OH))                                # 남은 높이에 맞는 폭
+    hzf = HZ_JOB.get(out, HZF)
+    top = 0 if vp is None else max(0, round((vp - hzf * h) / (1 - hzf)))   # (vp-top)/(h-top) = hzf
+    bot = h if vp is None or vp / h >= hzf else round(vp / hzf)            # 지평선을 더 내리려면 아래(가까운 길)를 잘라 낸다
+    cw = min(w, round((bot - top) * OW / OH))                              # 남은 높이에 맞는 폭
     x0 = min(max(0, round((vx[0] if vx else w / 2) - cw / 2)), w - cw)     # 소실점을 가운데로
-    im = Image.fromarray(cv2.cvtColor(img[top:, x0:x0 + cw], cv2.COLOR_BGR2RGB))
+    im = Image.fromarray(cv2.cvtColor(img[top:bot, x0:x0 + cw], cv2.COLOR_BGR2RGB))
     if vp is not None: im = im.resize((OW, OH), Image.LANCZOS)
     path = os.path.join(HERE, '..', 'bg', out)
     im.save(path, 'WEBP', quality=86, method=6)

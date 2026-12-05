@@ -625,7 +625,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=30';     // 이미지 캐시 무력화
+const AV='?v=31';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -974,13 +974,14 @@ const TH=[
 TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55',pat:'tile'}, {...TH[5],name:'청사 정문 · 퇴근',clock:'17:55',smoke:0,wall:'#f3dcc0',ground:'#d9a47a',floor:'#f6c08c',edge:'#a8826a',pat:'tile'});   // 해 질 녘 로비
 /* [그림, 지평선 높이, 그림 맨 아랫줄에서 길 반폭(그림 가로 대비)] — 길을 이 폭에 맞춰 깐다 */
 /* hzf .352 로 통일 → 모든 스테이지의 길 기울기(좁아지는 비율)가 출근길과 같아진다
-   ew=.50 → 그림 맨 아랫줄에서 화면 폭을 가득 채운다 */
-[['bg/0_commute.webp',.352,.50],['bg/1_office.webp',.352,.50],['bg/2_civil.webp',.352,.50],['bg/3_field.webp',.352,.50],
+   ew=.50 → 그림 맨 아랫줄에서 화면 폭을 가득 채운다
+   출근길만 .55: 지평선을 내려 용인시청이 상태창·안내창 아래로 다 보이게(make_bg HZ_JOB 과 같게). 정문에 다가가면 G.hz 가 .352 로 부드럽게 올라간다 */
+[['bg/0_commute.webp',.55,.31],['bg/1_office.webp',.352,.50],['bg/2_civil.webp',.352,.50],['bg/3_field.webp',.352,.50],
  ['bg/4_lounge.webp',.352,.50],['bg/5_evac.webp',.352,.50],['bg/6_home.webp',.352,.50],['bg/0b_gate_in.webp',.352,.50],['bg/5b_gate_out.webp',.352,.50]]
  .forEach(([img,hzf,ew],i)=>{ TH[i].hzf=hzf; TH[i].ew=ew; TH[i].im=new Image(); TH[i].im.src=img+AV; });
 /* 길 색(먼·중간·가까운) — 위 그림들의 길 한가운데서 roadTone 과 같은 방식으로 미리 뽑아 둔 값.
    인터넷 없이 파일로 열면(file://) 그림 픽셀을 못 읽어 길이 엉뚱한 단색이 되므로 적어 둔다. 배경을 바꾸면 다시 잴 것 */
-[['#b4a893','#8d8a7f','#797570'],['#fdf3e0','#f9f0df','#e5dccd'],['#fbf1d7','#f9f0df','#e5dece'],['#cbbeb1','#c0ab96','#a78d7a'],
+[['#b8ae96','#9a9388','#8a857b'],['#fdf3e0','#f9f0df','#e5dccd'],['#fbf1d7','#f9f0df','#e5dece'],['#cbbeb1','#c0ab96','#a78d7a'],
  ['#c29b80','#e1c5a7','#a88f88'],['#c6bbac','#c2b7a6','#b39384'],['#b49885','#ae9383','#72666f'],['#aaa39b','#c5bcb1','#978e8e'],['#fcdaae','#f9b37b','#85675c']]
  .forEach((c,i)=>{ TH[i].tone=c; });
 const bgOk=T=>T.im&&T.im.complete&&T.im.naturalWidth>0;   // 이미지 못 읽으면 기존 그림으로 대체
