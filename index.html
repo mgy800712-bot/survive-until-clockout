@@ -599,7 +599,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=14';     // 이미지 캐시 무력화
+const AV='?v=15';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -1300,7 +1300,7 @@ function render(t){
           const opt=o[side], cxw=side==='L'?-108:108;
           const mid=px(cxw,o.z)[0];
           const w=Math.min(W*0.46,px(cxw+104,o.z)[0]-px(cxw-104,o.z)[0]);   // 코앞에서 화면을 덮지 않게
-          const h=w*0.427; let x0=mid-w/2;
+          const h=w*0.564; let x0=mid-w/2;                              // 크림 안내판 그림 비율
           const ph=Math.sin(t/1200+(side==='L'?0:Math.PI));          // 저울질 (2.4초 주기)
           const up=Math.max(0,ph);
           const bob=(ph+up*Math.sin(t/58)*0.3)*h*0.07;                 // 떠오른 쪽만 살짝 떤다
@@ -1316,7 +1316,7 @@ function render(t){
           else plate(x0,y0,w,h,r,'#141d36',['#ffe2a6','#c9953f'],['#3a4f8f','#22336a','#141f45'],'#ffd27a88');
           ctx.restore();
           ctx.textAlign='center'; ctx.textBaseline='middle';
-          label(opt.short,x0+w/2,y0+h*0.5,w*0.7,Math.max(11,Math.min(26,h*0.3)),'#ffffff','#000a');
+          label(opt.short,x0+w/2,y0+h*0.48,w*0.72,Math.max(11,Math.min(26,h*0.26)),'#1d2b44','#fffaf0');   // 크림 면 가운데, 진한 남색 글자
         }
       }else if(o.t==='door'){
         if(bgOk(TH[G.th])) continue;

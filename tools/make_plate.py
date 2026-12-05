@@ -1,5 +1,5 @@
 # 판 그림 — Gemini 초록 배경 그림 → 투명 배경 ui/*.webp
-#   판_중립.png → plate_neutral.webp (오른쪽, 남색)   판_왼쪽.png → plate_left.webp (왼쪽, 주황)
+#   판_안내2종.png (왼쪽 노랑·오른쪽 하늘색 크림 안내판) → plate_left / plate_neutral
 #   판_장애물3종.png (왼쪽부터 공사 표지판·위험 판·장비 이름판) → sign_top / plate_brown / plate_wood
 #   python tools/make_plate.py
 import os
@@ -10,8 +10,8 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = r'C:\Users\mgy80\Desktop\퇴근까지살아남기_새소재'
 # (그림, [(출력, 게임에서 그리는 가로:세로 비율 — None 이면 그림 비율 그대로)])
-JOBS = [('판_중립.png', [('plate_neutral.webp', None)]),
-        ('판_왼쪽.png', [('plate_left.webp', None)]),
+JOBS = [# 갈림길 선택 판 — 크림색 안내판 두 개(왼쪽 노랑 테두리 · 오른쪽 하늘색). 옛 반짝이 판(판_중립·판_왼쪽)은 2026-12-05 교체
+        ('판_안내2종.png', [('plate_left.webp', None), ('plate_neutral.webp', None)]),
         ('판_장애물3종.png', [('sign_top.webp', None), ('plate_brown.webp', 4.0), ('plate_wood.webp', 1 / 0.24)])]
 
 
