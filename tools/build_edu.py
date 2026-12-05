@@ -474,6 +474,13 @@ GUIDE = '''퇴근까지 살아남기 — 용인특례시 직원 안전·마음�
 
 # ── 내보내기 ─────────────────────────────────────────────────────
 if os.path.isdir(DST):
+    # 빌드 폴더는 통째로 지우고 새로 만든다 → 사람이 넣어 둔 그림(제미나이 저장 등 png·jpg, 빌드 결과물은 전부 webp)은 새소재 폴더로 옮겨 살린다
+    KEEP_DIR = r'C:\Users\mgy80\Desktop\퇴근까지살아남기_새소재'
+    for dp, _, fns in os.walk(DST):
+        for fn in fns:
+            if fn.lower().endswith(('.png', '.jpg', '.jpeg')) and os.path.isdir(KEEP_DIR):
+                shutil.move(os.path.join(dp, fn), os.path.join(KEEP_DIR, fn))
+                print('  옮김(빌드 폴더에 있던 그림 → 새소재):', fn)
     shutil.rmtree(DST)
 os.makedirs(DST)
 io.open(os.path.join(DST, 'index.html'), 'w', encoding='utf-8').write(s)
