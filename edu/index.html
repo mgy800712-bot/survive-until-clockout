@@ -420,7 +420,7 @@
   #btnStart:active::before{animation:none;opacity:0}
   /* QR 대신 맨 아래에 안내 문구 (그림 기준: 1em = 그림 100px → 글자 18px, 폭은 카드와 같은 가운데 648px) */
   #startNote{position:absolute;left:7.81%;bottom:.5%;width:84.38%;box-sizing:border-box;text-align:center;
-    font-size:.18em;line-height:1.4;color:#dfe9f5;
+    font-size:.18em;line-height:1.45;color:#dfe9f5;word-break:keep-all;
     background:#0a1322e0;border:.06em solid #ffffff26;border-radius:.7em;padding:.5em .7em .45em;
     text-shadow:0 1px 3px #000}
   #startNote b{color:#8fe3a4}
@@ -472,7 +472,7 @@
         <div class="sc c4"><i>✔</i><b>지켜야 할 네 가지</b><span><img src="ui/ic_h.webp" alt="">마음건강 <img src="ui/ic_p.webp" alt="">체력<br><img src="ui/ic_s.webp" alt="">안전 <img src="ui/ic_t.webp" alt="">동료 신뢰</span></div>
       </div>
       <button id="btnStart">출근하기 <span>›</span></button>
-      <div id="startNote">개인정보 수집 없음 · <b>인터넷 없이</b> 동작 · 약 10분 · 끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다<small id="yiFoot">용인특례시 직원 안전·마음건강 교육 | 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>
+      <div id="startNote">개인정보 수집 없음 · <b>인터넷 없이</b> 동작 · 약 10분<br>끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다<small id="yiFoot">용인특례시 직원 안전·마음건강 교육<br>2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>
       <div id="yiVer">용인시 교육용 v1.0 (2026.12.)</div>
     </div>
   </div>
@@ -710,7 +710,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=28';     // 이미지 캐시 무력화
+const AV='?v=29';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
