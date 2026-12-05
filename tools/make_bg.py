@@ -10,22 +10,26 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = r'C:\Users\mgy80\Desktop\퇴근까지살아남기_새소재'
 HZF, OW, OH = 0.352, 768, 1365
-# (그림, 출력, 그림 속 소실점 y(픽셀), 지울 ✦ 상자)
+# (그림, 출력, 그림 속 소실점 y(픽셀) — None 이면 자르지 않고 그대로, 지울 ✦ 상자)
 JOBS = [('배경_대피.png', '5_evac.webp', 692, (618, 1226, 678, 1286)),
-        ('배경_퇴근정문.png', '5b_gate_out.webp', 674, (618, 1226, 678, 1286))]
+        ('배경_퇴근정문.png', '5b_gate_out.webp', 674, (618, 1226, 678, 1286)),
+        ('배경_첫화면.png', 'title_bg.webp', None, None)]     # 첫 화면(글자 없는 배경, 768×1376). ✦가 다리 외곽선 위라 지우면 더 번져서 둔다
 
-for src, out, vp, (x0, y0, x1, y1) in JOBS:
+for src, out, vp, star in JOBS:
     p = os.path.join(SRC_DIR, src)
     if not os.path.exists(p):
         print('없음(건너뜀):', src); continue
     img = cv2.cvtColor(np.asarray(Image.open(p).convert('RGB')), cv2.COLOR_RGB2BGR)
-    m = np.zeros(img.shape[:2], np.uint8)                 # ✦ 표시: 마름모로 메운다
-    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
-    cv2.fillPoly(m, [np.array([(cx, y0), (x1, cy), (cx, y1), (x0, cy)], np.int32)], 1)
-    img = cv2.inpaint(img, cv2.dilate(m, np.ones((5, 5), np.uint8)), 3, cv2.INPAINT_TELEA)
+    if star:                                              # ✦ 표시: 마름모로 메운다
+        x0, y0, x1, y1 = star
+        m = np.zeros(img.shape[:2], np.uint8)
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        cv2.fillPoly(m, [np.array([(cx, y0), (x1, cy), (cx, y1), (x0, cy)], np.int32)], 1)
+        img = cv2.inpaint(img, cv2.dilate(m, np.ones((5, 5), np.uint8)), 3, cv2.INPAINT_TELEA)
     h = img.shape[0]
-    top = max(0, round((vp - HZF * h) / (1 - HZF)))       # (vp-top)/(h-top) = HZF
-    im = Image.fromarray(cv2.cvtColor(img[top:], cv2.COLOR_BGR2RGB)).resize((OW, OH), Image.LANCZOS)
+    top = 0 if vp is None else max(0, round((vp - HZF * h) / (1 - HZF)))   # (vp-top)/(h-top) = HZF
+    im = Image.fromarray(cv2.cvtColor(img[top:], cv2.COLOR_BGR2RGB))
+    if vp is not None: im = im.resize((OW, OH), Image.LANCZOS)
     path = os.path.join(HERE, '..', 'bg', out)
     im.save(path, 'WEBP', quality=86, method=6)
     print(out, '위', top, 'px 잘라냄, 세로 x', round(OH / OW / ((h - top) / img.shape[1]), 2), os.path.getsize(path) // 1024, 'KB')

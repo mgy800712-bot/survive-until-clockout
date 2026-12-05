@@ -265,23 +265,50 @@
   #ending #btnAgain{background:linear-gradient(180deg,#6fc0ff,#2b7fe0 60%,#1b5cb0)}
   #ending .btn:active{transform:translateY(4px);
     box-shadow:0 1px 0 #00000080,0 3px 8px #0009,inset 0 2px 0 #ffffff59}
+  /* 시작 화면 = 글자 없는 배경 그림(bg/title_bg.webp, 768×1376) 위에 제목·카드·버튼을 얹는다.
+     #startArt 는 그림 비율 그대로 화면에 맞추고(resize), 1em = 그림 100px. 위치는 그림 기준 % */
   #start{padding:0;backdrop-filter:none;overflow:hidden;
-    background:linear-gradient(#050810ec,#050810ec),url(bg/title_full.webp) center/cover no-repeat #0b1424}
+    background:linear-gradient(#050810d9,#050810d9),url(bg/title_bg.webp) center/cover no-repeat #0b1424}
   #startArt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    background:url(bg/title_full.webp) center/100% 100% no-repeat}
-  #start > :not(#startArt){display:none}        /* 안내 글은 그림에 그려져 있다 */
-  /* 수상·제작자 표기 — 그림 속 「공무원」 글자 자리를 완전히 덮고 크게. 부모 1em = 그림 100px. 이 안의 em 은 표기 자신의 글자 크기(28px) 기준 */
-  #awardTag{position:absolute;left:50%;top:1.05em;transform:translateX(-50%);z-index:2;
+    background:url(bg/title_bg.webp) center/100% 100% no-repeat}
+  #stTitle{position:absolute;left:0;right:0;top:8.4%;margin:0;white-space:nowrap;
+    font-size:.72em;font-weight:900;letter-spacing:-.03em;line-height:1.15;color:#fff4dc;
+    text-shadow:.045em 0 0 #3b1c0c,-.045em 0 0 #3b1c0c,0 .045em 0 #3b1c0c,0 -.045em 0 #3b1c0c,
+      .032em .032em 0 #3b1c0c,-.032em .032em 0 #3b1c0c,.032em -.032em 0 #3b1c0c,-.032em -.032em 0 #3b1c0c,
+      0 .09em 0 #3b1c0c,0 .13em 0 #3b1c0c,0 .17em .2em #0009}
+  #stTitle em{font-style:normal;color:#ff8a3d}
+  #stTime{position:absolute;left:50%;top:16.1%;transform:translateX(-50%);white-space:nowrap;
+    padding:.35em .9em .4em;border-radius:.8em;background:#0b1830d9;border:.07em solid #ffffff38;
+    box-shadow:0 .2em .6em #0006;font-size:.21em;line-height:1.4;color:#e6eef8}
+  #stTime div{font-size:1.3em;font-weight:900;color:#fff}
+  #stTime div b{color:#9fe0ff} #stTime div i{font-style:normal;color:#ffd27a;margin:0 .25em}
+  #stTime span b{color:#8fe3a4}
+  #stCards{position:absolute;left:7.81%;top:43.6%;width:84.38%;display:grid;grid-template-columns:1fr 1fr;gap:.57em;
+    font-size:.21em;line-height:1.38;text-align:left}
+  .sc{padding:.55em .7em .6em;border-radius:.75em;border:.1em solid;color:#fff;
+    box-shadow:0 .22em 0 #0007,0 .5em 1em #0005,inset 0 .1em 0 #ffffff33}
+  .sc i{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:.35em;
+    width:1.9em;height:1.9em;border-radius:50%;background:#fffaf0;font-style:normal;font-weight:900;font-size:1em;
+    box-shadow:inset 0 -.12em 0 #0002}
+  .sc b{vertical-align:middle;font-size:1.2em;font-weight:900;text-shadow:0 .08em .1em #0008}
+  .sc span{display:block;margin-top:.35em;color:#eef4ff;text-shadow:0 .06em .08em #0007}
+  .sc span img{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.22em;margin-right:.1em}
+  .sc.c1{background:linear-gradient(#2d68c9f2,#1b4594f2);border-color:#8fc3ff} .sc.c1 i{color:#1b4594}
+  .sc.c2{background:linear-gradient(#23955ff2,#15704af2);border-color:#8ff0bd} .sc.c2 i{color:#15704a}
+  .sc.c3{background:linear-gradient(#c4433cf2,#8f2a26f2);border-color:#ffab9b} .sc.c3 i{color:#c4433c}
+  .sc.c4{background:linear-gradient(#6f4cc6f2,#4c3196f2);border-color:#c8b4ff} .sc.c4 i{color:#4c3196}
+  /* 수상·제작자 표기 — 맨 위. 이 안의 em 은 표기 자신의 글자 크기(28px) 기준 */
+  #awardTag{position:absolute;left:50%;top:2%;transform:translateX(-50%);z-index:2;
     display:flex;flex-direction:column;align-items:center;gap:.1em;white-space:nowrap;
     padding:.28em .6em .34em;border-radius:.45em;background:linear-gradient(#1a2540,#0b1424);
     border:.09em solid #ffd27a;box-shadow:0 .1em 0 #000a,0 .2em .5em #000a,inset 0 .07em 0 #ffffff30;
     font-size:.28em;line-height:1.25;color:#ffe7ad;text-shadow:0 1px 2px #000}
   #awardTag b{font-weight:900;letter-spacing:-.01em}
   #awardTag span{font-size:.62em;font-weight:700;color:#cfe0ee}
-  /* 그림 속 납작한 버튼을 지우고 진짜 입체 버튼을 그 자리에 크게 올린다 */
-  #btnStart{position:absolute;left:31.5%;top:72.0%;width:37%;height:8.2%;white-space:nowrap;
+  /* 카드 아래, 달리는 사람들 머리 위 */
+  #btnStart{position:absolute;left:29.17%;top:65.8%;width:41.67%;height:5.81%;white-space:nowrap;
     margin:0;padding:0 0 .05em;display:flex;align-items:center;justify-content:center;gap:.17em;
-    font-family:inherit;font-weight:900;font-size:.36em;letter-spacing:-.025em;color:#fff8ee;
+    font-family:inherit;font-weight:900;font-size:.4em;letter-spacing:-.025em;color:#fff8ee;
     background:linear-gradient(180deg,#ffd479 0%,#fba94a 34%,#f0812a 66%,#dc5f15 100%);
     border:0;border-radius:999px;cursor:pointer;overflow:hidden;
     text-shadow:0 .035em .03em #9a3c0a99;
@@ -303,33 +330,9 @@
       inset 0 .05em 0 #ffeab8b3, inset 0 -.05em .05em #a8400699,
       inset 0 0 0 .028em #ffd9a38c}
   #btnStart:active::before{animation:none;opacity:0}
-  /* QR: 그림 속 가짜 QR을 지운 자리에 진짜 QR을 얹는다 */
-  #startQr{position:absolute;left:41.5%;top:90.2%;width:17%;height:auto;
+  /* QR(원본만): 오른쪽 아래 구석 */
+  #startQr{position:absolute;left:79%;top:85%;width:12%;height:auto;
     border-radius:.14em;background:#fff;padding:.055em;box-shadow:0 .06em .16em #00000080}
-  #start .tile.gd b{color:#b9f5c8}
-  .stats2{display:flex;gap:12px;justify-content:center;margin:14px 0 2px}
-  /* 시작 화면은 스크롤 없이 한 화면에 */
-  @media (max-height:690px){                   /* 낮은 화면: 여백을 줄여 한 화면 유지 */
-    #start{padding:12.5vh 14px 44px}
-    #guide{gap:6px;margin-top:8px} #guide .rcard{padding:7px 9px}
-    #start .stats2{margin:8px 0 0} #start .tile{padding:7px 12px 6px}
-    #start #quote{margin-top:8px;padding:8px 12px} #start #btnStart{margin-top:10px}
-  }
-  #start p{font-size:clamp(11.5px,3.3vw,13.5px);line-height:1.55}
-  #start .stats2{margin:10px 0 0}
-  #start .tile{min-width:104px;padding:9px 14px 8px}
-  #start .tile b{font-size:clamp(22px,7vw,28px)}
-  #guide{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;text-align:left;max-width:440px;width:100%;
-    font-size:12px;line-height:1.45}
-  #guide .rcard{margin-top:0;flex-direction:column;align-items:flex-start;gap:5px;padding:9px 11px}
-  #guide .ric{width:28px;height:28px;font-size:17px;border-radius:8px}
-  #guide .rh{font-size:clamp(11.5px,3.2vw,13px);margin-bottom:1px}
-  #guide .rp{font-size:clamp(10.5px,3vw,12px)}
-  #start #quote{margin-top:10px;padding:10px 14px}
-  #start #quote small{font-size:clamp(10.5px,3vw,12.5px);line-height:1.5}
-  #start #btnStart{margin-top:12px;padding:12px 20px 12px 26px}
-  #btnStart{display:flex;align-items:center;gap:10px;padding:13px 22px 13px 28px}
-  #btnStart i{width:26px;height:26px;border-radius:50%;background:#ffffff2e;display:flex;align-items:center;justify-content:center;font-style:normal}
   .endbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
   .btn.share{background:linear-gradient(135deg,#34d399,#0f9f6e);box-shadow:0 6px 18px #0f9f6e55}
   #btnAgain{display:flex;align-items:center;gap:10px;padding:13px 22px 13px 28px}
@@ -378,30 +381,18 @@
   <div class="ov on" id="start">
     <div id="startArt">
       <div id="awardTag"><b>🏆 2026 공무원연금공단 공모전 최우수상</b><span>AI 활용 재해예방 콘텐츠 · 제작 맹기영(용인시)</span></div>
+      <h1 id="stTitle"><em>퇴근</em>까지 살아남기</h1>
+      <div id="stTime"><div><b>08:50</b> 출근<i>➜</i><b>18:00</b> 무사 퇴근</div>
+        <span>악성민원·과로·현장점검·재난을 지나 <b>무사히 퇴근</b>하세요</span></div>
+      <div id="stCards">
+        <div class="sc c1"><i>↔</i><b>조작</b><span>화면을 좌·우로 끌어<br>선택지를 고릅니다</span></div>
+        <div class="sc c2"><i>👥</i><b>동료가 힘</b><span>안전하게 고를수록<br>동료가 늘어납니다</span></div>
+        <div class="sc c3"><i>⚠</i><b>사고 3초 전</b><span>위험하면 경고가 뜹니다<br>되돌리거나 겪습니다</span></div>
+        <div class="sc c4"><i>✔</i><b>지켜야 할 네 가지</b><span><img src="ui/ic_h.webp" alt="">마음건강 <img src="ui/ic_p.webp" alt="">체력<br><img src="ui/ic_s.webp" alt="">안전 <img src="ui/ic_t.webp" alt="">동료 신뢰</span></div>
+      </div>
       <button id="btnStart">출근하기 <span>›</span></button>
       <img id="startQr" src="ui/qr.webp" alt="게임 링크 QR 코드">
     </div>
-    <h1>퇴근까지 살아남기</h1>
-    <p>오전 8시 50분, 청사로 향하는 출근길입니다.<br>악성민원 · 과로 · 현장점검 · 재난을 지나 <b>무사히 퇴근</b>하는 것이 목표입니다.</p>
-    <div id="startStats" class="stats2">
-      <div class="tile rw"><b>08:50</b><span>출근</span></div>
-      <div class="tile gd"><b>18:00</b><span>무사 퇴근</span></div>
-    </div>
-    <div id="guide">
-      <div class="rcard"><div class="ric">🕹</div><div>
-        <div class="rh">조작</div>
-        <div class="rp">화면을 좌 · 우로 끌어 선택지를 고릅니다. (← →)</div></div></div>
-      <div class="rcard"><div class="ric">🤝</div><div>
-        <div class="rh">동료가 힘</div>
-        <div class="rp">안전한 선택을 하면 동료가 늘고 더 빠르게 대응합니다.</div></div></div>
-      <div class="rcard acc"><div class="ric">⚠</div><div>
-        <div class="rh">사고 3초 전</div>
-        <div class="rp">위험한 선택엔 경고가 뜹니다. 되돌리거나 그대로 겪습니다.</div></div></div>
-      <div class="rcard"><div class="ric">📊</div><div>
-        <div class="rh">지켜야 할 네 가지</div>
-        <div class="rp">❤️ 마음건강 · 💪 체력<br>🦺 안전 · 🤝 동료 신뢰</div></div></div>
-    </div>
-    <div id="quote"><small>“무사히 퇴근하는 것은 운이 아니라,<br>매 순간의 안전한 선택이 만든 결과입니다.”</small></div>
   </div>
 
   <!-- 사고 3초 전 -->
@@ -608,7 +599,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=13';     // 이미지 캐시 무력화
+const AV='?v=14';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -857,8 +848,8 @@ function resize(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   banner.style.top=(document.getElementById('hud').offsetHeight+6)+'px';   // 배너는 HUD 바로 아래
   const art=document.getElementById('startArt');                           // 시작화면 그림은 화면을 꽉 채우게 (cover)
-  if(art){ const k=Math.min(W/800,H/1330);                                  // 그림 전체가 항상 보이게
-    art.style.width=(800*k)+'px'; art.style.height=(1330*k)+'px';
+  if(art){ const k=Math.min(W/648,H/1376);            // 그림 768 중 가운데 648(글자·카드 자리)은 항상 보이게, 양옆 끝은 좁은 폰에서 잘릴 수 있다
+    art.style.width=(768*k)+'px'; art.style.height=(1376*k)+'px';
     art.style.fontSize=(100*k)+'px'; }                                     // 1em = 그림 기준 100px
 }
 addEventListener('resize',resize);

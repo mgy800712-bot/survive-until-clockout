@@ -201,7 +201,7 @@ EDU_CSS = """  /* ---------- 우리 기관 연락처 ---------- */
   @media (min-width:860px){
     body{background:#070b14}
     body::before{content:'';position:fixed;inset:-50px;z-index:0;
-      background:url(bg/title_full.webp) center/cover no-repeat;
+      background:url(bg/title_bg.webp) center/cover no-repeat;
       filter:blur(24px) brightness(.34) saturate(.8)}
     #wrap{z-index:1;box-shadow:0 0 70px #000c}
   }
@@ -327,23 +327,24 @@ rep("  show('ending'); resumeBgm();",
     '엔딩에 연락처 + 퀴즈 초기화')
 
 # ── 5) 시작 화면 안내 (QR 자리) ──────────────────────────────────
-a = s.index('  /* QR: 그림 속 가짜 QR을 지운 자리에 진짜 QR을 얹는다 */')
-b = s.index('  #start .tile.gd b', a)
-s = s[:a] + """  /* 그림 속 QR 자리에 안내 문구를 얹는다 */
-  #startNote{position:absolute;left:5%;bottom:.6%;width:90%;box-sizing:border-box;text-align:center;
-    font-size:min(2.4vh,12px);line-height:1.45;color:#dfe9f5;
-    background:#0a1322e6;border:1px solid #ffffff26;border-radius:.16em;padding:.55em .6em .5em;
+a = s.index('  /* QR(원본만): 오른쪽 아래 구석 */')
+b = s.index('  .endbtns{display:flex', a)
+s = s[:a] + """  /* QR 대신 맨 아래에 안내 문구 (그림 기준: 1em = 그림 100px → 글자 18px, 폭은 카드와 같은 가운데 648px) */
+  #startNote{position:absolute;left:7.81%;bottom:.5%;width:84.38%;box-sizing:border-box;text-align:center;
+    font-size:.18em;line-height:1.4;color:#dfe9f5;
+    background:#0a1322e0;border:.06em solid #ffffff26;border-radius:.7em;padding:.5em .7em .45em;
     text-shadow:0 1px 3px #000}
   #startNote b{color:#8fe3a4}
+  body:has(#start.on) #snd{bottom:calc(env(safe-area-inset-bottom) + 92px)}   /* 첫 화면에선 소리 버튼을 안내 상자 위로 */
   /* 용인시 교육용 표시 — 안내 상자 맨 아래 작은 줄(따로 띄우면 상자와 겹쳤다) · 버전(오른쪽 위 구석) */
   #yiFoot{display:block;margin-top:.35em;padding-top:.35em;border-top:1px solid #ffffff1f;font-size:.78em;line-height:1.35;color:#b9c9da}
-  #yiVer{position:absolute;right:1.5%;top:.15%;font-size:min(1.3vh,8px);color:#ffffffa8;text-shadow:0 1px 2px #000}
+  #yiVer{position:absolute;right:8.6%;top:.3%;font-size:.13em;color:#ffffffb8;text-shadow:0 1px 2px #000}
 """ + s[b:]
 print('  수정: 시작 화면 안내 CSS')
 rep('      <button id="btnStart">출근하기 <span>›</span></button>\n',
     '      <button id="btnStart">출근하기 <span>›</span></button>\n'
-    '      <div id="startNote">개인정보를 수집하지 않으며, <b>인터넷 연결 없이</b> 동작합니다 ·'
-    ' 약 10분 · 끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다'
+    '      <div id="startNote">개인정보 수집 없음 · <b>인터넷 없이</b> 동작 · 약 10분 ·'
+    ' 끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다'
     '<small id="yiFoot">용인특례시 직원 안전·마음건강 교육 | 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>\n'
     '      <div id="yiVer">용인시 교육용 v1.0 (2026.12.)</div>\n',
     '시작 화면 안내 문구')
@@ -479,7 +480,7 @@ io.open(os.path.join(DST, 'index.html'), 'w', encoding='utf-8').write(s)
 io.open(os.path.join(DST, '우리기관-연락처.js'), 'w', encoding='utf-8').write(CONTACTS_FILE)
 io.open(os.path.join(DST, '이수코드-확인.html'), 'w', encoding='utf-8').write(CHECKER)
 io.open(os.path.join(DST, '사용 안내.txt'), 'w', encoding='utf-8-sig', newline='\r\n').write(GUIDE)   # 메모장 호환: BOM + CRLF
-SKIP = {'qr.webp'}                                        # 교육용은 QR 을 쓰지 않는다
+SKIP = {'qr.webp', 'title_full.webp', 'title.webp'}       # 교육용은 QR 을 쓰지 않는다 · 옛 첫 화면 그림은 안 쓴다
 for d in ('bg', 'ui', 'chars', 'audio'):
     os.makedirs(os.path.join(DST, d))
     for fn in os.listdir(os.path.join(SRC, d)):
