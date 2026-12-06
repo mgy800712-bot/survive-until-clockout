@@ -36,6 +36,8 @@ SFX = {
     'sfx_alert.mp3': '효과음_11_경고.wav',
     'sfx_choice.mp3': '효과음_12_선택지.wav',
     'sfx_click.mp3': '효과음_13_버튼.wav',
+    'sfx_joa.mp3': '효과음_14_조아용.wav',
+    'sfx_mud.mp3': '효과음_15_늪.wav',
 }
 
 

@@ -625,7 +625,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=31';     // 이미지 캐시 무력화
+const AV='?v=32';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -701,7 +701,7 @@ const JOA_LINE=['우선순위 보고 조아용','혼자 참지 않아 조아용'
 function joaPop(k){
   const el=document.getElementById('joaPop');
   el.querySelector('img').src=ART['joa_s'+k].src; el.querySelector('small').textContent=JOA_LINE[k];
-  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); setTimeout(()=>sfx('joa'),150);   // '해결' 소리 바로 뒤에 뿅
 }
 document.getElementById('joaPop').addEventListener('animationend',e=>{ if(e.target.id==='joaPop') e.target.classList.remove('on'); });
 function bossFail(b){
@@ -731,7 +731,7 @@ function resolve(ob){
       G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
       G.log.push({q:ob.name+'에 빠졌다', bad:'구덩이 쪽으로 달렸다', good:'구덩이를 피해 반대쪽으로 지나간다'});
       G.toast={t:1.8, txt:`🕳 ${ob.name}에 빠졌다 · 동료 ${ob.crew}`};
-      shake=10; drawHUD(); sfx('danger');
+      shake=10; drawHUD(); sfx('mud');
       if(G.stats.some(v=>v<=0)) return ending('fail','번아웃');
     }else{
       G.toast={t:1.4, txt:`✔ ${ob.name}${jo(ob.name,'을','를')} 피했다`}; jump(); sfx('safe');
@@ -1676,7 +1676,7 @@ document.getElementById('snd').onclick=()=>{ muted=!muted; applyMute(); };
 // 소리마다 복제해서 틀어 겹쳐도 끊기지 않게 한다. 같은 소리는 80ms 안에 한 번만(한꺼번에 몰릴 때).
 // 음소거면 아무것도 틀지 않는다. 파일은 tools/build_audio.py 가 만든다.
 const SFXV={safe:.55,danger:.5,rewind:.6,crew:.45,gear:.5,clear:.55,clock:.3,home:.7,alarm:.75,
-  fire:.32,hit:.35,alert:.6,choice:.45,click:.4};
+  fire:.32,hit:.35,alert:.6,choice:.45,click:.4,joa:.6,mud:.55};
 const SFX={}; for(const n in SFXV){ const a=new Audio('audio/sfx_'+n+'.mp3'+AV); a.preload='auto'; SFX[n]=a; }
 const sfxLast={};
 function sfx(n){

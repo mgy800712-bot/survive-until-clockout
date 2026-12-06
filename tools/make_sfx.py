@@ -262,6 +262,33 @@ def sfx_click():
     return finish(y, -12, fade_out=.01)
 
 
+def sfx_joa():
+    """조아용 등장: 통통 튀는 '뿅!' 뒤에 「조·아·용·!」 글자마다 올라가는 반짝 종소리, 끝에 반짝 화음."""
+    y = canvas(1.25)
+    x = tt(.16)
+    place(y, glide(380, 1150, .16, 2.2) * np.exp(-x / .07) * .9, 0)          # 뿅 (아래→위)
+    for i, f in enumerate((1046.5, 1318.5, 1568.0, 2093.0)):                   # C6 E6 G6 C7 — 글자 튀는 박자(.2+.08i)
+        place(y, bell(f, .45, tau=.16, amp=.55), .2 + .08 * i)
+    for f, a in ((2093.0, .35), (2637.0, .25), (3136.0, .18)):                 # 반짝 화음
+        place(y, bell(f, .8, tau=.3, amp=a), .55)
+    place(y, sweep_band(noise(.5), 3000, 9000) * np.linspace(.0, .12, int(SR * .5)) [::-1], .55)   # 반짝이 쉬익
+    return finish(y, -4)
+
+
+def sfx_mud():
+    """업무의 늪에 빠짐: 미끄러지듯 내려가는 '우웅~' 뒤 질척한 '철퍽'과 거품 '뽀글'."""
+    y = canvas(1.0)
+    x = tt(.45)
+    place(y, glide(520, 120, .45, 1.6) * np.exp(-x / .3) * .6, 0)            # 미끄러져 내려감
+    xs = tt(.22)
+    place(y, band(noise(.22), lo=120, hi=1400) * np.exp(-xs / .05) * .9, .38)  # 철퍽
+    place(y, glide(140, 60, .22, 3) * np.exp(-xs / .08) * .8, .38)
+    for i, (f, at) in enumerate(((620, .62), (480, .72), (760, .8))):           # 뽀글
+        xb = tt(.08)
+        place(y, glide(f * .7, f * 1.4, .08, 1.5) * np.exp(-xb / .03) * .35, at)
+    return finish(y, -6)
+
+
 SFX = [
     ('효과음_1_안전', sfx_safe),
     ('효과음_2_위험', sfx_danger),
@@ -277,6 +304,8 @@ SFX = [
     ('효과음_11_경고', sfx_alert),
     ('효과음_12_선택지', sfx_choice),
     ('효과음_13_버튼', sfx_click),
+    ('효과음_14_조아용', sfx_joa),
+    ('효과음_15_늪', sfx_mud),
 ]
 
 
