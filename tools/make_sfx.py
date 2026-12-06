@@ -289,6 +289,18 @@ def sfx_mud():
     return finish(y, -6)
 
 
+
+def sfx_thunder():
+    """낙뢰: 가까운 '빠직' 균열음 뒤 낮게 굴러가는 '우르르릉'."""
+    y = canvas(2.4)
+    xc = tt(.12)
+    place(y, band(noise(.12), lo=1500, hi=9000) * np.exp(-xc / .025) * .9, 0)      # 빠직
+    xr = tt(2.3)
+    env = (1 - np.exp(-xr / .08)) * np.exp(-xr / .75) * (1 + .45 * np.sin(2 * np.pi * 2.6 * xr) ** 2)   # 굴러가며 출렁
+    place(y, band(noise(2.3), lo=30, hi=260) * env * 1.6, .05)                     # 우르르릉
+    return finish(y, -4, fade_out=.3)
+
+
 SFX = [
     ('효과음_1_안전', sfx_safe),
     ('효과음_2_위험', sfx_danger),
@@ -306,6 +318,7 @@ SFX = [
     ('효과음_13_버튼', sfx_click),
     ('효과음_14_조아용', sfx_joa),
     ('효과음_15_늪', sfx_mud),
+    ('효과음_16_천둥', sfx_thunder),
 ]
 
 

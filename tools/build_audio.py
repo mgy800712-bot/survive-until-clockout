@@ -38,6 +38,7 @@ SFX = {
     'sfx_click.mp3': '효과음_13_버튼.wav',
     'sfx_joa.mp3': '효과음_14_조아용.wav',
     'sfx_mud.mp3': '효과음_15_늪.wav',
+    'sfx_thunder.mp3': '효과음_16_천둥.wav',
 }
 
 

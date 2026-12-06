@@ -207,10 +207,6 @@
   #joaPop.bad .ray{background:repeating-conic-gradient(#ff6a5aaa 0 9deg,#ff6a5a00 9deg 22deg)}
   #joaPop.bad b{color:#ffd9d2;-webkit-text-stroke-color:#8a1c14;text-shadow:0 5px 0 #8a1c14,0 8px 14px #000a}
   #joaPop.bad small{background:#8a1c14e8;border-color:#ffb3a8}
-  /* 장비 강화면 반디(반도체 용): 하늘·보라 네온 */
-  #joaPop.tech .ray{background:repeating-conic-gradient(#8fe9ffaa 0 9deg,#8fe9ff00 9deg 22deg)}
-  #joaPop.tech b{color:#eefaff;-webkit-text-stroke-color:#4b2fa0;text-shadow:0 5px 0 #4b2fa0,0 8px 14px #000a}
-  #joaPop.tech small{background:#3b2a8ae8;border-color:#8fe9ff}
   #acBox .siro{display:flex;flex-direction:column;align-items:center;margin-bottom:4px}
   #acBox .siro img{display:block;height:min(12vh,92px);filter:drop-shadow(0 4px 10px #000c);animation:joaWig .45s 3 ease-in-out}
   #acBox .siro b{margin-top:-6px;padding:2px 12px;border-radius:99px;background:#8a1c14;border:1.5px solid #ffb3a8;color:#fff;
@@ -262,8 +258,7 @@
   .cthint code{background:#ffffff14;padding:1px 5px;border-radius:4px;font-size:10.5px}
   /* ---------- 이해도 확인 ---------- */
   #quiz{background:linear-gradient(#060a12d9,#060a12e6),url(bg/edu_quiz.webp) center/cover no-repeat #0b1424}
-  #quizBox{position:relative;width:min(100%,420px);background:#0f1a2cf2;border:1px solid #ffffff26;border-radius:16px;padding:20px 18px;text-align:left}
-  .qhost{position:absolute;right:8px;bottom:100%;height:min(13vh,104px);margin-bottom:-14px;filter:drop-shadow(0 4px 8px #000a);pointer-events:none}   /* 진행자: 포은 선비 */
+  #quizBox{width:min(100%,420px);background:#0f1a2cf2;border:1px solid #ffffff26;border-radius:16px;padding:20px 18px;text-align:left}
   .qhead{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#ffd79b;margin-bottom:12px}
   #qText{font-size:clamp(16px,4.6vw,19px);font-weight:800;line-height:1.55;max-width:none;opacity:1;margin:0 0 6px}
   .qbtns{display:flex;gap:12px;margin-top:8px}
@@ -541,7 +536,6 @@
   <!-- 이해도 확인 (10문항) -->
   <div class="ov" id="quiz">
     <div id="quizBox">
-      <img class="qhost" src="ui/ch_poeun.webp" alt="">
       <div class="qhead"><span>이해도 확인</span><span id="qNum">1 / 10</span></div>
       <p id="qText"></p>
       <div class="qbtns" id="qBtns">
@@ -663,36 +657,47 @@ const STAGES = [
    {t:'crate', icon:'🚨', name:'비상벨·청원경찰', side:+1},
    {t:'boss', name:"악성민원 위험", need:10}
   ]},
- {name:"3. 현장점검", clock:"15:00",
+ {name:"3. 사계절 현장점검", clock:"15:00",
   objs:[
-   {t:'gate', q:"현장에 도착했다. 보호구는 차 안에 있다.",
-    L:{short:"보호구 착용", text:"안전모·안전화를 갖춰 입고 들어간다", kind:'safe', crew:+3, d:S(0,0,15,0)},
+   /* 사계절 현장점검: 봄(황사·해빙기) → 여름(호우·낙뢰·폭염) → 가을(태풍) → 겨울(폭설·빙판). wx = 그 문항 동안의 날씨 */
+   {t:'gate', wx:'dust', q:"🌸 봄, 황사·미세먼지 경보 속에 현장에 도착했다. 보호구는 차 안에 있다.",
+    L:{short:"보호구 착용", text:"안전모·안전화에 보건용 마스크(KF94)까지 갖추고 들어간다", kind:'safe', crew:+3, d:S(0,0,15,0)},
     R:{short:"그냥 들어감", text:"잠깐이면 되니 그대로 들어간다", kind:'danger',
-       why:"낙하물·전도 사고는 '잠깐' 사이에 일어납니다.",
-       good:"보호구 착용은 선택이 아니라 출입 조건입니다. 반드시 갖추고 진입하세요."}},
-   {t:'gate', q:"호우주의보가 발령됐다. 하천변 점검이 예정돼 있다.",
+       why:"낙하물·전도 사고는 '잠깐' 사이에 일어나고, 황사·미세먼지는 맨몸의 호흡기로 그대로 들어옵니다.",
+       good:"보호구 착용은 선택이 아니라 출입 조건입니다. 황사·미세먼지 경보 때는 보건용 마스크를 쓰고 야외 작업 시간을 줄이세요."}},
+   {t:'gate', wx:'dust', q:"🌸 해빙기 옹벽·축대 점검, 인력이 부족해 나눠서 하자는 제안이 나왔다.",
+    L:{short:"2인 1조", text:"2인 1조를 지켜 함께 점검한다", kind:'safe', crew:+4, d:S(0,0,10,10)},
+    R:{short:"혼자 빠르게", text:"위치만 공유하고 혼자 빠르게 돈다", kind:'soso', crew:-3, d:S(-5,-10,-15,-5)}},
+   {t:'gate', wx:'rain', q:"☔ 장마철 호우주의보가 발령됐다. 하천변 점검이 예정돼 있다.",
     L:{short:"예정대로", text:"일정이 밀리니 예정대로 하천변으로 간다", kind:'danger',
        why:"급류·급경사면은 순식간에 상황이 바뀝니다. 기상특보 중 하천변 점검은 금지입니다.",
        good:"점검을 연기하고 상황을 상급자에게 보고한 뒤, 안전한 지점에서 원격 확인하세요."},
     R:{short:"연기 · 보고", text:"점검을 연기하고 상황을 보고한다", kind:'safe', crew:+3, d:S(5,0,15,5)}},
-   {t:'gate', q:"인력이 부족하다. 점검을 나눠서 하자는 제안이 나왔다.",
-    L:{short:"2인 1조", text:"2인 1조를 지켜 함께 점검한다", kind:'safe', crew:+4, d:S(0,0,10,10)},
-    R:{short:"혼자 빠르게", text:"위치만 공유하고 혼자 빠르게 돈다", kind:'soso', crew:-3, d:S(-5,-10,-15,-5)}},
-   {t:'gate', q:"폭염경보가 내린 오후 2시, 야외 점검이 아직 남았다.",
+   {t:'gate', wx:'storm', q:"⚡ 야외 점검 중 하늘이 번쩍이더니 곧바로 천둥이 울린다.",
+    L:{short:"나무 아래로", text:"비를 피해 가까운 큰 나무 아래에서 기다린다", kind:'danger',
+       why:"낙뢰는 주변에서 가장 높은 곳으로 떨어집니다. 큰 나무·전신주 아래, 넓은 공터, 물가가 가장 위험합니다.",
+       good:"작업을 멈추고 건물이나 자동차 안으로 대피하세요. 마지막 천둥이 울린 뒤 30분은 기다렸다가 다시 나가세요."},
+    R:{short:"건물·차로 대피", text:"작업을 멈추고 건물이나 차 안으로 대피한다", kind:'safe', crew:+3, d:S(0,0,15,5)}},
+   {t:'gate', wx:'heat', q:"☀ 폭염경보가 내린 오후 2시, 야외 점검이 아직 남았다.",
     L:{short:"빨리 끝내기", text:"쉬지 않고 빨리 끝내 버린다", kind:'danger',
        why:"온열질환은 어지럼·두통이 오고 나면 순식간에 의식을 잃게 만듭니다.",
        good:"폭염경보 때는 무더위 시간(14~17시) 야외 작업을 멈추고, 2시간마다 20분 이상 그늘에서 쉬며 물을 자주 마시세요."},
     R:{short:"물 · 그늘 · 휴식", text:"가장 더운 시간은 피하고 물·그늘·휴식을 지키며 일정을 조정한다", kind:'safe', crew:+3, d:S(0,10,10,0)}},
-   {t:'gate', q:"점검 중 맨홀 아래에서 작업자가 쓰러져 있다.",
+   {t:'gate', wx:'typhoon', q:"🍂 가을 태풍이 북상해 강풍이 분다. 공사장 가설 울타리가 흔들린다.",
+    L:{short:"작업 중지 · 통제", text:"현장 작업을 멈추게 하고 주변을 통제한 뒤 철수해 보고한다", kind:'safe', crew:+3, d:S(0,0,15,5)},
+    R:{short:"가까이서 촬영", text:"보고용 사진을 찍으려 흔들리는 가설물 가까이 다가간다", kind:'danger',
+       why:"강풍 때는 간판·가설 울타리·공사 자재가 날아와 사람을 덮칩니다. 사진 한 장 때문에 크게 다칠 수 있습니다.",
+       good:"태풍·강풍 특보 때는 간판·가설물·타워크레인 근처에 가지 말고, 안전한 곳에서 작업 중지와 통제를 요청한 뒤 보고하세요."}},
+   {t:'gate', wx:'leaves', q:"🍂 점검 중 맨홀 아래에서 작업자가 쓰러져 있다.",
     L:{short:"119 · 진입 금지", text:"들어가지 않고 119에 신고한 뒤 주변을 통제한다", kind:'safe', crew:+4, d:S(0,0,15,10)},
     R:{short:"바로 구조", text:"한시가 급하니 바로 내려가 끌어올린다", kind:'danger',
        why:"밀폐공간은 산소 결핍·유해가스로, 구하러 들어간 사람까지 쓰러지는 사고가 반복됩니다.",
        good:"절대 맨몸으로 들어가지 말고 119에 신고하세요. 환기·산소농도 측정과 보호구를 갖춘 구조가 원칙입니다."}},
-   {t:'gate', q:"현장에서 돌아오는 운전 중, 졸음이 쏟아진다.",
-    L:{short:"쉬었다 가기", text:"졸음쉼터·휴게소에 들러 잠깐 쉬고 간다", kind:'safe', crew:+2, d:S(5,10,10,0)},
-    R:{short:"창문 열고", text:"복귀가 늦으니 창문 열고 버티며 달린다", kind:'danger',
-       why:"졸음운전은 몇 초 만에 차로를 벗어나게 만들고, 사고가 나면 사망 비율이 일반 교통사고의 2배 가까이 됩니다.",
-       good:"졸리면 바로 졸음쉼터·휴게소에서 쉬세요. 늦는 것은 보고하면 되지만 사고는 되돌릴 수 없습니다."}},
+   {t:'gate', wx:'snow', q:"❄ 폭설이 쏟아지는 복귀길, 도로가 얼기 시작했다.",
+    L:{short:"감속 · 미루기", text:"속도를 줄이고 차간거리를 넉넉히 둔다. 위험하면 운행을 미루고 보고한다", kind:'safe', crew:+2, d:S(5,10,10,0)},
+    R:{short:"평소대로", text:"복귀가 늦으니 평소 속도로 달린다", kind:'danger',
+       why:"눈길·빙판길(블랙아이스)에서는 제동거리가 마른 길보다 몇 배로 늘어나, 브레이크를 밟아도 차가 멈추지 않습니다.",
+       good:"도로교통법상 길이 얼었거나 눈이 20mm 이상 쌓이면 최고속도의 절반으로 줄여야 합니다. 위험하면 운행을 미루고 보고하세요."}},
    {t:'pit', name:'무리한 일정의 함정', side:-1, crew:-3, d:S(-5,-10,-10,0)},
    {t:'crate', icon:'🚧', name:'안전표지·통제선', side:+1},
    {t:'crate', icon:'📻', name:'현장 무전기', side:-1},
@@ -752,7 +757,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=36';     // 이미지 캐시 무력화
+const AV='?v=37';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -825,7 +830,7 @@ function accident(o,other){
 // 보스 통과 축하 — 단계마다 다른 축하 조아용(설정화 승리 줄 5칸) + 그 단계의 교훈 한 줄
 // ponytail: 엄지는 이모지 — 엄지척 조아용 그림(⑳)을 받으면 joa_s0~4 만 바꾸고 .thumb 을 뺄 것
 const JOA_LINE=['우선순위 보고 조아용','혼자 참지 않아 조아용','보호구 착용 조아용','동료 챙겨서 조아용','대피 완료 조아용'];
-// 등장 효과(조아용·시러용·반디 공용): 그림 + 한 글자씩 튀어나오는 큰 글자 + 한 줄 설명
+// 등장 효과(조아용·시러용 공용): 그림 + 한 글자씩 튀어나오는 큰 글자 + 한 줄 설명
 function charPop(img,word,line,mark,cls){
   const el=document.getElementById('joaPop');
   el.className=cls||''; el.querySelector('img').src=img;
@@ -884,7 +889,7 @@ function resolve(ob){
     G.cp=snapshot();
     if(Math.abs(G.x-ob.side*105)<95){
       G.wlv=Math.min(3,G.wlv+1); G.gear=ob; jump(); sfx('gear');
-      charPop(ART.ch_bandi.src,'대응 강화!',`반디 · ${ob.name} → 대응 ${G.wlv}단계`,'⚡','tech');   // 반도체 용 반디가 장비를 올려 준다
+      G.toast={t:1.6, txt:`${ob.icon} ${ob.name} 확보 · 대응 ${G.wlv}단계`};
     }else{
       G.toast={t:1.4, txt:`${ob.icon} ${ob.name}${jo(ob.name,'을','를')} 지나쳤다`};
     }
@@ -1216,17 +1221,59 @@ function prop(p,X,Y,u,s,i){
 }
 function drawWeather(T,a,t){
   const h0=hz();
-  if(T.rain){ ctx.strokeStyle='#e4ecf566'; ctx.lineWidth=1.2; ctx.beginPath();
+  if(T.rain&&!(G&&G.wx)){ ctx.strokeStyle='#e4ecf566'; ctx.lineWidth=1.2; ctx.beginPath();
     for(let i=0;i<70;i++){ const rx=(i*97+t*0.35)%(W+60)-30, ry=(i*53+t*0.9)%H; ctx.moveTo(rx,ry); ctx.lineTo(rx-6,ry+16); } ctx.stroke(); }
   if(T.smoke){ ctx.fillStyle='#8a8f98';
     for(let i=0;i<6;i++){ ctx.globalAlpha=a*0.1; const m=W+200, sx=(((i*W/5+t*0.02*(i%2?1:-1))%m)+m)%m-100;
       ctx.beginPath(); ctx.arc(sx,h0*(0.45+0.25*Math.sin(t/900+i)),W*0.16,0,7); ctx.fill(); } }
   ctx.globalAlpha=1;
 }
+/* 사계절 날씨 (3단계): 문항의 wx 로 바뀐다 — 사람 앞에 그리는 빗줄기·눈·낙엽·황사·번개 */
+const SPR='🌸 봄 · 황사·미세먼지·해빙기', SUM='☔ 여름 · 장마·낙뢰·폭염', AUT='🍂 가을 · 태풍', WIN='❄ 겨울 · 폭설·빙판길';
+const SEASON={dust:SPR,rain:SUM,storm:SUM,heat:SUM,typhoon:AUT,leaves:AUT,snow:WIN};
+const calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fr=(i,k)=>(i*k)%1;                                          // 알갱이를 고르게 흩는다 (i*53 처럼 정수 간격이면 화면 높이와 맞물려 줄지어 보임)
+function drawWx(t){
+  const w=G&&G.wx; if(!w) return;
+  ctx.save();
+  const tint={dust:'#d9b46a33',heat:'#ff9a3c22',snow:'#e3f0ff30',storm:'#141c3040',typhoon:'#232a3638'}[w];
+  if(tint){ ctx.fillStyle=tint; ctx.fillRect(0,0,W,H); }
+  if(w==='heat'){ const g=ctx.createRadialGradient(W*0.85,0,0,W*0.85,0,W*0.75);   // 내리쬐는 햇볕
+    g.addColorStop(0,'#fff3c0b0'); g.addColorStop(1,'#fff3c000'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+  if(w==='rain'||w==='storm'||w==='typhoon'){                       // 빗줄기 — 태풍은 옆으로 세차게
+    const ty=w==='typhoon', n=w==='rain'?80:130, sl=ty?24:6;
+    ctx.strokeStyle='#e4ecf588'; ctx.lineWidth=1.2; ctx.beginPath();
+    for(let i=0;i<n;i++){ const rx=(fr(i,.7548777)*(W+80)+t*(ty?0.9:0.35))%(W+80)-40, ry=(fr(i,.618034)*H+t*(ty?1.3:0.9))%H; ctx.moveTo(rx,ry); ctx.lineTo(rx-sl,ry+18); }
+    ctx.stroke(); }
+  if(w==='dust'){ ctx.fillStyle='#ecd39c';                          // 날리는 황사 알갱이
+    for(let i=0;i<55;i++){ ctx.globalAlpha=0.3+0.25*(i%3); const x=(fr(i,.7548777)*(W+20)+t*0.06)%(W+20)-10, y=(fr(i,.618034)*H+Math.sin(t/900+i)*20+H)%H;
+      ctx.beginPath(); ctx.arc(x,y,1+(i%3),0,7); ctx.fill(); } }
+  if(w==='snow'){ ctx.fillStyle='#fff';                              // 함박눈
+    const sg=ctx.createLinearGradient(0,hz(),0,H); sg.addColorStop(0,'#ffffff00'); sg.addColorStop(1,'#ffffff40');   // 쌓인 눈
+    ctx.fillStyle=sg; ctx.fillRect(0,hz(),W,H-hz()); ctx.fillStyle='#fff';
+    for(let i=0;i<170;i++){ const r=1.4+(i%4)*1.0; ctx.globalAlpha=0.6+0.1*(i%4);
+      const x=(fr(i,.7548777)*W+Math.sin(t/700+i)*18+W)%W, y=(fr(i,.618034)*(H+10)+t*(0.03+r*0.02))%(H+10)-5;
+      ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); } }
+  if(w==='leaves'||w==='typhoon'){ const ty=w==='typhoon', C=['#e0702a','#c9461f','#e9b23a','#8a5a2b'];   // 낙엽 — 태풍엔 휙휙 날린다
+    for(let i=0;i<(ty?24:14);i++){ const x=(fr(i,.7548777)*(W+40)+t*(ty?0.55:0.04))%(W+40)-20, y=(fr(i,.618034)*H+t*(ty?0.08:0.05)+Math.sin(t/500+i)*14+H)%H;
+      ctx.save(); ctx.translate(x,y); ctx.rotate(t/(200+i*13)+i); ctx.globalAlpha=0.9; ctx.fillStyle=C[i%4];
+      ctx.beginPath(); ctx.ellipse(0,0,6,3,0,0,7); ctx.fill(); ctx.restore(); } }
+  if(w==='storm'){ const P=3200, n=Math.floor(t/P), p=t%P;         // 번개: 3.2초마다 번쩍 + 천둥
+    if(n!==G.boltN){ G.boltN=n; sfx('thunder'); }
+    if(p<240){ const k=1-p/240;
+      if(!calmMotion){ ctx.globalAlpha=0.4*k*k; ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H); }   // 움직임 최소화 설정이면 화면 번쩍임은 끈다
+      // 번개 줄기: 안내창 아래부터 길 옆 땅까지 (가운데 선택 판은 피해 왼쪽·오른쪽 번갈아)
+      const y0=H*0.3, y1=hz()+(H-hz())*0.35; let x=W*(n%2?0.12+0.1*((n*0.618)%1):0.78+0.1*((n*0.618)%1)), y=y0;
+      ctx.globalAlpha=k; ctx.strokeStyle='#fffbe8'; ctx.lineWidth=4; ctx.shadowColor='#9cc4ff'; ctx.shadowBlur=18; ctx.lineJoin='round';
+      ctx.beginPath(); ctx.moveTo(x,y);
+      while(y<y1){ y+=(y1-y0)/7; x+=((((n*7+y)*0.37)%1)-0.5)*W*0.09; ctx.lineTo(x,y); }
+      ctx.stroke(); } }
+  ctx.restore();
+}
 const ART={};
 const ITEMART={'업무 매뉴얼':'it_manual','비상벨·청원경찰':'it_bell','안전표지·통제선':'it_sign','현장 무전기':'it_radio',
   'EAP 상담 연계':'it_eap','방연마스크':'it_mask','옥내소화전':'it_hydrant'};   // 길에서 줍는 아이템 그림 (없으면 이모지)
-for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_L','joa_R','siro','ch_bandi','ch_yunhu','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',
+for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_L','joa_R','siro','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',
   'vil0','vil1','vil2','vil3','vil4','vil0h','vil1h','vil2h','vil3h','vil4h',...Object.values(ITEMART)]){
   const im=new Image(); im.src='ui/'+n+'.webp'+AV; ART[n]=im;
 }
@@ -1486,6 +1533,7 @@ function render(t){
         if(f.d){ f.x+=f.vx*dt; f.z+=f.vz*dt; f.h+=f.vh*dt; f.vh-=1300*dt; f.r+=f.vr*dt;
           if(f.h<0){ f.h=0; f.vh*=-0.35; f.vx*=0.6; f.vz*=0.6; f.vr*=0.5; } } }
       G.fx=G.fx.filter(f=>f.t>0);
+      if(near&&near.wx&&near.wx!==G.wx){ if(SEASON[near.wx]!==SEASON[G.wx]) G.toast={t:2.4,txt:SEASON[near.wx]}; G.wx=near.wx; }   // 계절이 바뀌면 알림
       if(near){ showBanner(near); if(near.z<=CAM){ banner.classList.remove('on'); resolve(near);} }
       else banner.classList.remove('on');
     }else if(G.mode==='outro'){
@@ -1758,14 +1806,7 @@ function render(t){
       ctx.textAlign='left'; ctx.textBaseline='middle';
       ctx.fillStyle='#9ff3ff'; ctx.font='800 14px sans-serif';
       ctx.fillText('대응 수단',bx2+96,by3+26);
-      let tw=bw2-120;
-      if(artOk('ch_yunhu')){                                           // 처인성 윤후 장군: 판 오른쪽에 서서 "함께 막아내자!"
-        const gi=ART.ch_yunhu, gh=bh2*1.45, gw=gh*gi.width/gi.height, gx=bx2+bw2-gw-4;
-        ctx.drawImage(gi,gx,by3+bh2-gh,gw,gh); tw=gx-bx2-104;
-        ctx.font='900 13px sans-serif'; const sw=ctx.measureText('함께 막아내자!').width+16, sx=gx-sw+18, sy4=by3-gh+bh2+6;
-        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.roundRect(sx,sy4,sw,24,12); ctx.fill();
-        ctx.fillStyle='#8a1c14'; ctx.textAlign='center'; ctx.fillText('함께 막아내자!',sx+sw/2,sy4+12.5); ctx.textAlign='left';
-      }
+      const tw=bw2-120;
       ctx.fillStyle='#ffffff'; ctx.font='900 21px sans-serif'; ctx.fillText(A.t,bx2+96,by3+50,tw);
       ctx.fillStyle='#ffd166'; ctx.font='800 14px sans-serif';
       ctx.fillText(G.brief.name+'에 대응합니다',bx2+96,by3+74,tw);
@@ -1840,6 +1881,7 @@ function render(t){
         worker(X,Y,sc(wz)*1.7,r,bob,i===0);
       }
     }
+    drawWx(t);
     if(G.mode==='accident'){
       ctx.fillStyle='#ff000022'; ctx.fillRect(0,0,W,H);
     }
@@ -1875,7 +1917,7 @@ document.getElementById('snd').onclick=()=>{ muted=!muted; applyMute(); };
 /* ============================= 효과음 ============================= */
 // 소리마다 복제해서 틀어 겹쳐도 끊기지 않게 한다. 같은 소리는 80ms 안에 한 번만(한꺼번에 몰릴 때).
 // 음소거면 아무것도 틀지 않는다. 파일은 tools/build_audio.py 가 만든다.
-const SFXV={safe:.55,danger:.5,rewind:.6,crew:.45,gear:.5,clear:.55,clock:.3,home:.7,alarm:.75,
+const SFXV={thunder:.6,safe:.55,danger:.5,rewind:.6,crew:.45,gear:.5,clear:.55,clock:.3,home:.7,alarm:.75,
   fire:.32,hit:.35,alert:.6,choice:.45,click:.4,joa:.6,mud:.55};
 const SFX={}; for(const n in SFXV){ const a=new Audio('audio/sfx_'+n+'.mp3'+AV); a.preload='auto'; SFX[n]=a; }
 const sfxLast={};
