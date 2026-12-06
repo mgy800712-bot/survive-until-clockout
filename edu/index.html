@@ -339,7 +339,7 @@
     text-shadow:0 2px 0 #7a4a10,0 4px 12px #000c,0 0 26px #ffc65a4d}
   #endDesc{font-size:clamp(12.5px,3.6vw,14.5px);line-height:1.6;color:#dcebf7;text-shadow:0 2px 6px #000a}
   #endStats{display:flex;gap:14px;justify-content:center;margin:16px 0 4px}
-  .tile{position:relative;min-width:126px;padding:13px 18px 11px;
+  .tile{position:relative;min-width:96px;padding:13px 14px 11px;
     background:linear-gradient(180deg,#2b3950 0%,#16202f 46%,#0d1622 100%);
     border:2px solid #6d8099;border-radius:14px;
     box-shadow:0 5px 0 #0b121c,0 9px 20px #000a,inset 0 1px 0 #ffffff33,inset 0 -3px 8px #00000080}
@@ -348,6 +348,12 @@
   .tile b{display:block;font-size:34px;line-height:1.05;letter-spacing:-1px;text-shadow:0 2px 5px #000c}
   .tile span{display:block;margin-top:5px;font-size:12px;color:#c3d4e4}
   .tile.rw b{color:#8fd4ff} .tile.wn b{color:#ff9f6b}
+  /* 안전 등급: 금빛 글자가 도장처럼 쾅 찍힌다 */
+  .tile.gd b{color:#ffd65a;font-size:38px;animation:gdPop .5s .35s both cubic-bezier(.2,1.6,.4,1)}
+  .tile.gd.gS{border-color:#ffd65a;box-shadow:0 5px 0 #0b121c,0 9px 20px #000a,0 0 22px #ffc65a99,inset 0 1px 0 #ffffff33}
+  @keyframes gdPop{from{transform:scale(2.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+  #endType{margin:12px 0 0;font-size:clamp(13px,3.8vw,15.5px);color:#dcebf7;text-shadow:0 2px 6px #000a}
+  #endType b{color:#ffe9a8}
   #review{margin-top:16px;text-align:left;max-width:460px;width:100%;max-height:36vh;overflow:auto;
     padding-right:6px;font-size:12.5px;line-height:1.55}
   #review::-webkit-scrollbar{width:6px} #review::-webkit-scrollbar-thumb{background:#47d8ff59;border-radius:3px}
@@ -588,6 +594,7 @@
     <h1 id="endTitle"></h1>
     <p id="endDesc"></p>
     <div id="endStats"></div>
+    <p id="endType"></p>
     <div id="review"></div>
     <div id="endContacts"></div>
     <div id="quote"><small>“무사히 퇴근하는 것은 운이 아니라,<br>매 순간의 안전한 선택이 만든 결과입니다.”</small></div>
@@ -614,17 +621,17 @@ const STAGES = [
    {t:'door', kind:'in', label:'청사 정문', sub:'정문을 지나면 하루가 시작됩니다'},
    {t:'gate', q:"출근하자마자 긴급 지시 3건이 동시에 떨어졌다.",
     L:{short:"혼자 다 처리", text:"전부 혼자 동시에 끌어안는다", kind:'soso', crew:-2, d:S(-10,-15,0,-5)},
-    R:{short:"우선순위 보고", text:"우선순위를 정리해 팀장에게 보고하고 조정한다", kind:'safe', crew:+3, d:S(5,0,0,5)}},
+    R:{short:"우선순위 보고", text:"우선순위를 정리해 팀장과 조정한다", kind:'safe', crew:+3, d:S(5,0,0,5)}},
    {t:'gate', q:"점심도 거르고 3시간째 모니터 앞에 앉아 있다.",
-    L:{short:"10분 휴식", text:"자리에서 일어나 10분 스트레칭·휴식", kind:'safe', crew:+2, d:S(5,10,0,0)},
+    L:{short:"10분 휴식", text:"일어나서 10분 스트레칭·휴식", kind:'safe', crew:+2, d:S(5,10,0,0)},
     R:{short:"계속 버틴다", text:"끊기면 안 되니 그대로 계속한다", kind:'soso', crew:-1, d:S(-5,-15,0,0)}},
    {t:'gate', q:"청사 계단을 내려가며 휴대폰 메시지를 확인하고 있다.",
     L:{short:"걸으며 확인", text:"급한 메시지니 걸으면서 계속 본다", kind:'danger',
        why:"화면을 보며 걸으면 발밑을 보지 못합니다. 계단에서 한 번 헛디디면 골절·머리 부상으로 이어집니다.",
        good:"계단에서는 휴대폰을 넣고 난간을 잡으세요. 확인은 멈춰 서서 합니다."},
-    R:{short:"멈춰서 확인", text:"계단을 다 내려와 멈춰 서서 확인한다", kind:'safe', crew:+2, d:S(0,0,10,0)}},
+    R:{short:"멈춰서 확인", text:"다 내려와 멈춰 서서 확인한다", kind:'safe', crew:+2, d:S(0,0,10,0)}},
    {t:'gate', q:"한 상사가 몇 주째 나에게만 부당한 업무를 몰아주고 공개적으로 면박을 준다.",
-    L:{short:"기록 · 상담", text:"날짜별로 기록을 남기고 고충상담 창구에 상담한다", kind:'safe', crew:+3, d:S(10,0,0,5)},
+    L:{short:"기록 · 상담", text:"날짜별로 기록하고 고충상담한다", kind:'safe', crew:+3, d:S(10,0,0,5)},
     R:{short:"그냥 참기", text:"문제 만들기 싫으니 혼자 참는다", kind:'soso', crew:-2, d:S(-15,-5,0,-5)}},
    {t:'pit', name:'업무의 늪', side:+1, crew:-2, d:S(-5,-10,0,0)},
    {t:'crate', icon:'📑', name:'업무 매뉴얼', side:-1},
@@ -636,20 +643,20 @@ const STAGES = [
     L:{short:"혼자 응대", text:"내 민원이니 혼자 끝까지 응대한다", kind:'danger',
        why:"폭언·위협 상황을 혼자 감당하면 폭행으로 번질 수 있습니다.",
        good:"안전거리를 확보하고 즉시 동료·관리자·청원경찰에게 도움을 요청하세요."},
-    R:{short:"도움 요청", text:"안전거리를 두고 동료·관리자에게 도움을 요청한다", kind:'safe', crew:+4, d:S(0,0,10,10)}},
+    R:{short:"도움 요청", text:"안전거리 두고 동료·관리자 호출", kind:'safe', crew:+4, d:S(0,0,10,10)}},
    {t:'gate', q:"민원인이 휴대폰으로 나를 촬영하며 협박한다.",
-    L:{short:"기록 · 신고", text:"녹음·기록을 남기고 청원경찰 지원을 요청한다", kind:'safe', crew:+3, d:S(0,0,10,5)},
+    L:{short:"기록 · 신고", text:"녹음·기록하고 청원경찰 요청", kind:'safe', crew:+3, d:S(0,0,10,5)},
     R:{short:"맞대응", text:"똑같이 언성을 높여 맞대응한다", kind:'danger',
        why:"감정적 맞대응은 물리적 충돌로 직결되고, 이후 보호도 받기 어렵습니다.",
        good:"대응을 멈추고 기록을 남긴 뒤 기관 보호조치(신고·법률지원)를 요청하세요."}},
    {t:'gate', q:"응대가 끝났다. 손이 떨리고 심장이 뛴다.",
-    L:{short:"참고 계속", text:"티 내면 안 되니 참고 다음 민원을 받는다", kind:'soso', crew:-2, d:S(-15,-5,0,0)},
-    R:{short:"심리 지원", text:"관리자에게 알리고 마음건강(심리상담) 지원을 신청한다", kind:'safe', crew:+2, d:S(15,0,5,5)}},
+    L:{short:"참고 계속", text:"꾹 참고 바로 다음 민원을 받는다", kind:'soso', crew:-2, d:S(-15,-5,0,0)},
+    R:{short:"심리 지원", text:"관리자에게 알리고 심리상담 신청", kind:'safe', crew:+2, d:S(15,0,5,5)}},
    {t:'gate', q:"전화 민원인이 30분째 욕설과 인신공격을 반복한다.",
     L:{short:"끝까지 듣기", text:"끊으면 민원이 커지니 끝까지 듣는다", kind:'soso', crew:-2, d:S(-15,-5,0,0)},
-    R:{short:"경고 후 종료", text:"녹음·종료 가능성을 안내하고, 계속되면 통화를 끝낸 뒤 보고한다", kind:'safe', crew:+3, d:S(10,0,5,5)}},
+    R:{short:"경고 후 종료", text:"녹음·종료 안내 후 끊고 보고한다", kind:'safe', crew:+3, d:S(10,0,5,5)}},
    {t:'gate', q:"흥분한 민원인이 가방에서 흉기처럼 보이는 물건을 꺼낸다.",
-    L:{short:"비상벨 · 대피", text:"비상벨을 누르고 출입구 쪽으로 물러나 도움을 부른다", kind:'safe', crew:+4, d:S(0,0,15,5)},
+    L:{short:"비상벨 · 대피", text:"비상벨 누르고 출입구 쪽으로 피신", kind:'safe', crew:+4, d:S(0,0,15,5)},
     R:{short:"말로 설득", text:"가까이 다가가 차분히 설득한다", kind:'danger',
        why:"흉기 위협은 설득할 상황이 아닙니다. 가까이 다가가는 순간 피할 시간이 사라집니다.",
        good:"거리를 두고 비상벨을 누른 뒤 대피로 쪽으로 물러나 청원경찰·112에 알리세요."}},
@@ -661,7 +668,7 @@ const STAGES = [
   objs:[
    /* 사계절 현장점검: 봄(황사·해빙기) → 여름(호우·낙뢰·폭염) → 가을(태풍) → 겨울(폭설·빙판). wx = 그 문항 동안의 날씨 */
    {t:'gate', wx:'dust', q:"🌸 봄, 황사·미세먼지 경보 속에 현장에 도착했다. 보호구는 차 안에 있다.",
-    L:{short:"보호구 착용", text:"안전모·안전화에 보건용 마스크(KF94)까지 갖추고 들어간다", kind:'safe', crew:+3, d:S(0,0,15,0)},
+    L:{short:"보호구 착용", text:"안전모·안전화에 KF94까지 쓴다", kind:'safe', crew:+3, d:S(0,0,15,0)},
     R:{short:"그냥 들어감", text:"잠깐이면 되니 그대로 들어간다", kind:'danger',
        why:"낙하물·전도 사고는 '잠깐' 사이에 일어나고, 황사·미세먼지는 맨몸의 호흡기로 그대로 들어옵니다.",
        good:"보호구 착용은 선택이 아니라 출입 조건입니다. 황사·미세먼지 경보 때는 보건용 마스크를 쓰고 야외 작업 시간을 줄이세요."}},
@@ -669,32 +676,32 @@ const STAGES = [
     L:{short:"2인 1조", text:"2인 1조를 지켜 함께 점검한다", kind:'safe', crew:+4, d:S(0,0,10,10)},
     R:{short:"혼자 빠르게", text:"위치만 공유하고 혼자 빠르게 돈다", kind:'soso', crew:-3, d:S(-5,-10,-15,-5)}},
    {t:'gate', wx:'rain', q:"☔ 장마철 호우주의보가 발령됐다. 하천변 점검이 예정돼 있다.",
-    L:{short:"예정대로", text:"일정이 밀리니 예정대로 하천변으로 간다", kind:'danger',
+    L:{short:"예정대로", text:"일정대로 하천변으로 간다", kind:'danger',
        why:"급류·급경사면은 순식간에 상황이 바뀝니다. 기상특보 중 하천변 점검은 금지입니다.",
        good:"점검을 연기하고 상황을 상급자에게 보고한 뒤, 안전한 지점에서 원격 확인하세요."},
     R:{short:"연기 · 보고", text:"점검을 연기하고 상황을 보고한다", kind:'safe', crew:+3, d:S(5,0,15,5)}},
    {t:'gate', wx:'storm', q:"⚡ 야외 점검 중 하늘이 번쩍이더니 곧바로 천둥이 울린다.",
-    L:{short:"나무 아래로", text:"비를 피해 가까운 큰 나무 아래에서 기다린다", kind:'danger',
+    L:{short:"나무 아래로", text:"가까운 큰 나무 아래로 피한다", kind:'danger',
        why:"낙뢰는 주변에서 가장 높은 곳으로 떨어집니다. 큰 나무·전신주 아래, 넓은 공터, 물가가 가장 위험합니다.",
        good:"작업을 멈추고 건물이나 자동차 안으로 대피하세요. 마지막 천둥이 울린 뒤 30분은 기다렸다가 다시 나가세요."},
-    R:{short:"건물·차로 대피", text:"작업을 멈추고 건물이나 차 안으로 대피한다", kind:'safe', crew:+3, d:S(0,0,15,5)}},
+    R:{short:"건물·차로 대피", text:"작업 멈추고 건물·차 안으로 대피", kind:'safe', crew:+3, d:S(0,0,15,5)}},
    {t:'gate', wx:'heat', q:"☀ 폭염경보가 내린 오후 2시, 야외 점검이 아직 남았다.",
     L:{short:"빨리 끝내기", text:"쉬지 않고 빨리 끝내 버린다", kind:'danger',
        why:"온열질환은 어지럼·두통이 오고 나면 순식간에 의식을 잃게 만듭니다.",
        good:"폭염경보 때는 무더위 시간(14~17시) 야외 작업을 멈추고, 2시간마다 20분 이상 그늘에서 쉬며 물을 자주 마시세요."},
-    R:{short:"물 · 그늘 · 휴식", text:"가장 더운 시간은 피하고 물·그늘·휴식을 지키며 일정을 조정한다", kind:'safe', crew:+3, d:S(0,10,10,0)}},
+    R:{short:"물 · 그늘 · 휴식", text:"한낮은 피하고 물·그늘·휴식 지킨다", kind:'safe', crew:+3, d:S(0,10,10,0)}},
    {t:'gate', wx:'typhoon', q:"🍂 가을 태풍이 북상해 강풍이 분다. 공사장 가설 울타리가 흔들린다.",
-    L:{short:"작업 중지 · 통제", text:"현장 작업을 멈추게 하고 주변을 통제한 뒤 철수해 보고한다", kind:'safe', crew:+3, d:S(0,0,15,5)},
-    R:{short:"가까이서 촬영", text:"보고용 사진을 찍으려 흔들리는 가설물 가까이 다가간다", kind:'danger',
+    L:{short:"작업 중지 · 통제", text:"작업 중지·주변 통제 후 철수", kind:'safe', crew:+3, d:S(0,0,15,5)},
+    R:{short:"가까이서 촬영", text:"사진 찍으러 흔들리는 가설물로 간다", kind:'danger',
        why:"강풍 때는 간판·가설 울타리·공사 자재가 날아와 사람을 덮칩니다. 사진 한 장 때문에 크게 다칠 수 있습니다.",
        good:"태풍·강풍 특보 때는 간판·가설물·타워크레인 근처에 가지 말고, 안전한 곳에서 작업 중지와 통제를 요청한 뒤 보고하세요."}},
    {t:'gate', wx:'leaves', q:"🍂 점검 중 맨홀 아래에서 작업자가 쓰러져 있다.",
-    L:{short:"119 · 진입 금지", text:"들어가지 않고 119에 신고한 뒤 주변을 통제한다", kind:'safe', crew:+4, d:S(0,0,15,10)},
-    R:{short:"바로 구조", text:"한시가 급하니 바로 내려가 끌어올린다", kind:'danger',
+    L:{short:"119 · 진입 금지", text:"들어가지 않고 119 신고·통제", kind:'safe', crew:+4, d:S(0,0,15,10)},
+    R:{short:"바로 구조", text:"급하니 바로 내려가 끌어올린다", kind:'danger',
        why:"밀폐공간은 산소 결핍·유해가스로, 구하러 들어간 사람까지 쓰러지는 사고가 반복됩니다.",
        good:"절대 맨몸으로 들어가지 말고 119에 신고하세요. 환기·산소농도 측정과 보호구를 갖춘 구조가 원칙입니다."}},
    {t:'gate', wx:'snow', q:"❄ 폭설이 쏟아지는 복귀길, 도로가 얼기 시작했다.",
-    L:{short:"감속 · 미루기", text:"속도를 줄이고 차간거리를 넉넉히 둔다. 위험하면 운행을 미루고 보고한다", kind:'safe', crew:+2, d:S(5,10,10,0)},
+    L:{short:"감속 · 미루기", text:"감속하고, 위험하면 운행을 미룬다", kind:'safe', crew:+2, d:S(5,10,10,0)},
     R:{short:"평소대로", text:"복귀가 늦으니 평소 속도로 달린다", kind:'danger',
        why:"눈길·빙판길(블랙아이스)에서는 제동거리가 마른 길보다 몇 배로 늘어나, 브레이크를 밟아도 차가 멈추지 않습니다.",
        good:"도로교통법상 길이 얼었거나 눈이 20mm 이상 쌓이면 최고속도의 절반으로 줄여야 합니다. 위험하면 운행을 미루고 보고하세요."}},
@@ -709,17 +716,17 @@ const STAGES = [
     L:{short:"모른 척", text:"나도 바쁘니 모른 척 지나간다", kind:'soso', crew:-3, d:S(-5,0,0,-15)},
     R:{short:"안부 묻기", text:"조심스럽게 다가가 안부를 묻는다", kind:'safe', crew:+4, d:S(10,0,0,15)}},
    {t:'gate', q:"회의 중 한 직원이 공개적으로 반복해서 모욕을 당한다.",
-    L:{short:"곁에 서기", text:"회의 뒤 그 직원을 따로 챙기고, 본 내용을 기록해 둔다", kind:'safe', crew:+4, d:S(5,0,0,15)},
+    L:{short:"곁에 서기", text:"회의 뒤 따로 챙기고 기록해 둔다", kind:'safe', crew:+4, d:S(5,0,0,15)},
     R:{short:"모른 척", text:"괜히 끼면 나도 찍히니 모른 척한다", kind:'soso', crew:-3, d:S(-5,0,0,-15)}},
    {t:'gate', q:"2주째 야근이 이어진다. 나도 잠이 안 오고 작은 일에 날카로워졌다.",
     L:{short:"커피로 버티기", text:"바쁜 시기니 커피로 버틴다", kind:'soso', crew:-2, d:S(-10,-15,0,0)},
-    R:{short:"상담 · 휴식", text:"업무 조정을 요청하고 마음건강 상담·연가로 회복한다", kind:'safe', crew:+3, d:S(15,10,0,0)}},
+    R:{short:"상담 · 휴식", text:"업무 조정 요청, 상담·연가로 회복", kind:'safe', crew:+3, d:S(15,10,0,0)}},
    {t:'gate', q:"동료가 \"다 그만두고 싶다\"고 말한다.",
     L:{short:"힘내 한마디", text:"\"힘내\" 한마디 하고 자리로 돌아간다", kind:'danger',
        why:"위기 신호를 흘려보내면 동료를 혼자 두게 됩니다. 격려만으로는 위험이 사라지지 않습니다.",
        good:"판단·조언 대신 끝까지 듣고, 혼자 두지 말고 EAP·마음건강 상담 등 지원제도로 연결하세요.",
        help:"위기라고 느껴지면 혼자 판단하지 마세요 · <b>자살예방 상담전화 ☎ 109</b> (24시간)"},
-    R:{short:"듣고 연결", text:"끝까지 듣고 곁에 있으며 지원제도를 안내한다", kind:'safe', crew:+5, d:S(15,0,5,15)}},
+    R:{short:"듣고 연결", text:"끝까지 듣고 지원제도를 안내한다", kind:'safe', crew:+5, d:S(15,0,5,15)}},
    {t:'pit', name:'야근의 늪', side:+1, crew:-3, d:S(-10,-15,0,-5)},
    {t:'crate', icon:'🏥', name:'EAP 상담 연계', side:+1},
    {t:'boss', name:"번아웃 위험", need:16}
@@ -727,23 +734,23 @@ const STAGES = [
  {name:"5. 퇴근 직전 재난", clock:"17:50",
   objs:[
    {t:'gate', q:"퇴근 준비 중 건물이 크게 흔들린다. 지진이다.",
-    L:{short:"책상 아래로", text:"책상 아래로 들어가 머리를 보호하고, 흔들림이 멈추면 대피한다", kind:'safe', crew:+3, d:S(0,0,15,0)},
-    R:{short:"밖으로 뛰기", text:"흔들리는 중에 바로 밖으로 뛰어나간다", kind:'danger',
+    L:{short:"책상 아래로", text:"책상 밑 머리 보호, 멈추면 대피", kind:'safe', crew:+3, d:S(0,0,15,0)},
+    R:{short:"밖으로 뛰기", text:"흔들릴 때 바로 밖으로 뛰어나간다", kind:'danger',
        why:"흔들리는 동안 움직이면 넘어지거나 떨어지는 물건·유리에 다칩니다.",
        good:"흔들리는 동안은 책상 아래에서 머리를 보호하고, 멈추면 계단으로 넓은 곳으로 대피하세요."}},
    {t:'gate', q:"흔들림이 멈췄다. 잠시 뒤 이번엔 화재경보가 울린다.",
-    L:{short:"짐부터", text:"가방과 노트북을 챙기러 자리로 돌아간다", kind:'danger',
+    L:{short:"짐부터", text:"가방·노트북 챙기러 자리로 간다", kind:'danger',
        why:"화재 초기 1~2분이 생사를 가릅니다. 소지품을 챙기다 대피 시간을 놓칩니다.",
        good:"소지품은 포기하고 즉시 비상구로 대피하며, 주변에 큰 소리로 알리세요."},
     R:{short:"즉시 대피", text:"소지품을 두고 알리며 즉시 대피한다", kind:'safe', crew:+4, d:S(0,0,15,5)}},
    {t:'gate', q:"복도에 연기가 차오른다.",
-    L:{short:"계단 이용", text:"자세를 낮추고 코·입을 가린 채 계단으로 내려간다", kind:'safe', crew:+4, d:S(0,0,15,0)},
+    L:{short:"계단 이용", text:"낮은 자세로 코·입 막고 계단으로", kind:'safe', crew:+4, d:S(0,0,15,0)},
     R:{short:"엘리베이터", text:"빠른 엘리베이터를 탄다", kind:'danger',
        why:"화재 시 엘리베이터는 정전·연기 유입으로 갇힘 사고가 발생합니다.",
        good:"반드시 계단으로, 자세를 낮춰 연기를 피해 대피하세요."}},
    {t:'gate', q:"건물 밖 집결지에 도착했다.",
     L:{short:"바로 귀가", text:"무사하니 그대로 퇴근한다", kind:'soso', crew:-3, d:S(0,0,-10,-10)},
-    R:{short:"인원 확인", text:"인원을 확인하고 미확인자를 지휘자에게 보고한다", kind:'safe', crew:+3, d:S(5,0,10,10)}},
+    R:{short:"인원 확인", text:"인원 확인, 미확인자는 지휘자에게", kind:'safe', crew:+3, d:S(5,0,10,10)}},
    {t:'pit', name:'연기 자욱한 통로', side:-1, crew:-3, d:S(-5,-5,-15,0)},
    {t:'crate', icon:'😷', name:'방연마스크', side:+1},
    {t:'crate', icon:'🧯', name:'옥내소화전', side:-1},
@@ -757,7 +764,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=39';     // 이미지 캐시 무력화
+const AV='?v=40';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -912,7 +919,7 @@ function resolve(ob){
 function advanceAfter(ref){
   G.idx=ref+1;
   if(G.idx>=STAGES[G.stage].objs.length){
-    G.stage++; G.idx=0; G.wlv=1; G.gear=null;
+    G.stage++; G.idx=0; G.wlv=1; G.gear=null; G.wx=null;   // 날씨는 그 단계(외부 출장)에서만 — 실내로 들어오면 그친다
     if(G.stage>=STAGES.length){ G.mode='outro'; G.outroT=8.0; G.outroMax=8.0; G.motes=[]; banner.classList.remove('on'); drawHUD(); return; }
     buildObjs();
     G.stageCp=snapshot();
@@ -957,7 +964,13 @@ function ending(kind,why){
   document.getElementById('endTitle').innerHTML=title;
   document.getElementById('endArt').hidden=kind==='fail';           // 축하 그림은 무사·아슬아슬 퇴근 때만
   document.getElementById('endDesc').innerHTML=desc;
-  document.getElementById('endStats').innerHTML=
+  // 재미용 안전 등급·유형 — 캡처해서 동료와 비교. 실패면 붙이지 않는다
+  const soso=G.log.filter(l=>!l.acc&&!l.hit).length;           // 아쉬운 선택·늪
+  G.grade=kind==='fail'?'':G.rewinds===0&&soso===0&&low===0?'S':G.rewinds===0&&soso<=2?'A':G.rewinds<=2?'B':'C';
+  G.type=['마음 지킴이','체력 관리왕','안전 수칙왕','동료 지킴이'][G.stats.indexOf(Math.max(...G.stats))];
+  document.getElementById('endType').innerHTML=G.grade?`나는 <b>「${G.type}」</b> 공무원 · 동료 ${G.crew}명과 퇴근`:'';
+  if(G.grade) setTimeout(()=>sfx('hit'),700);                 // 도장 '쾅'
+  document.getElementById('endStats').innerHTML=(G.grade?`<div class="tile gd g${G.grade}"><b>${G.grade}</b><span>안전 등급</span></div>`:'')+
     `<div class="tile rw"><b>⟲ ${G.rewinds}</b><span>되돌린 횟수</span></div>
      <div class="tile wn"><b>⚠ ${low}</b><span>지표 경고</span></div>`;
   const rv=document.getElementById('review');
@@ -1008,14 +1021,14 @@ function showBanner(ob){
   if(ob.t==='pit'){
     document.getElementById('bq').textContent=`🕳 ${ob.name}`;
     document.getElementById('bopts').innerHTML=
-      `<div class="bopt"><span>${ob.side<0?'오른쪽으로 ▶':'◀ 왼쪽으로'}</span><span>늪이 지그재그로 움직이며 커졌다 작아집니다. 피해서 지나가세요</span></div>`;
+      `<div class="bopt"><span>${ob.side<0?'오른쪽으로 ▶':'◀ 왼쪽으로'}</span><span>움직이는 늪을 피해 지나가세요</span></div>`;
   }else if(ob.t==='door'){
     document.getElementById('bq').textContent=`${ob.kind==='out'?'🌇':'🏢'} ${ob.label}`;
     document.getElementById('bopts').innerHTML=`<div class="bopt sub"><span>${ob.sub}</span></div>`;
   }else if(ob.t==='crate'){
     document.getElementById('bq').textContent=`${ob.icon} ${ob.name} 상자`;
     document.getElementById('bopts').innerHTML=
-      `<div class="bopt"><span>${ob.side<0?'◀ 왼쪽으로':'오른쪽으로 ▶'}</span><span>상자를 지나가면 대응이 한 단계 강해집니다</span></div>`;
+      `<div class="bopt"><span>${ob.side<0?'◀ 왼쪽으로':'오른쪽으로 ▶'}</span><span>지나가면 대응이 한 단계 강해져요</span></div>`;
   }else if(ob.t==='gate'){
     document.getElementById('bq').textContent=ob.q;
     document.getElementById('bopts').innerHTML=
