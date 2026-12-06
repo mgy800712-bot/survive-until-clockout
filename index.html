@@ -231,8 +231,10 @@
   #hint.on{display:block}
   #hint i{display:block;font-style:normal;font-size:40px;animation:hintSwipe 1.4s ease-in-out infinite}
   #hint span{display:inline-block;white-space:nowrap;margin-top:2px;padding:4px 14px;border-radius:99px;background:#041320cc;border:1px solid #7af0ff88}
+  #hint.down i{animation:hintDown .9s ease-in-out infinite}
+  @keyframes hintDown{0%,100%{transform:translateY(-14px)}50%{transform:translateY(16px)}}
   @keyframes hintSwipe{0%,100%{transform:translateX(-70px) rotate(-12deg)}50%{transform:translateX(70px) rotate(12deg)}}
-  @media (prefers-reduced-motion:reduce){#stageCard.on{animation:cardFade 1.9s ease both}#hint i{animation:none}}
+  @media (prefers-reduced-motion:reduce){#stageCard.on{animation:cardFade 1.9s ease both}#hint i,#hint.down i{animation:none}}
   @keyframes cardFade{0%,100%{opacity:0}12%,80%{opacity:1}}
 
   /* ---------- 오버레이 ---------- */
@@ -684,7 +686,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=45';     // 이미지 캐시 무력화
+const AV='?v=46';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -695,6 +697,13 @@ function newGame(){
   buildObjs();
   G.stageCp=snapshot();
   drawHUD();
+}
+/* 5단계 연기 속: 직접 아래로 밀어 자세를 낮춘다. 3초 안에 못 하면 연기를 마시고(체력 -5) 저절로 낮춘다 */
+const duckZone=()=>G&&G.mode==='run'&&G.th===5&&G.idx>=3&&G.idx<=6;
+function duck(ok){
+  if(!duckZone()||G.duck) return; G.duck=1;
+  if(ok){ sfx('safe'); G.toast={t:1.6, txt:'✔ 낮은 자세! 연기 아래로 대피'}; }
+  else{ sfx('danger'); buzz(80); G.stats[1]=Math.max(1,G.stats[1]-5); drawHUD(); G.toast={t:1.8, txt:'콜록! 연기를 마셨다 · 체력 -5'}; }
 }
 function snapshot(){ return {stats:G.stats.slice(), crew:G.crew, idx:G.idx, stage:G.stage, wlv:G.wlv, gear:G.gear}; }
 function restore(s){ G.stats=s.stats.slice(); G.crew=s.crew; G.idx=s.idx; G.stage=s.stage; G.wlv=s.wlv; G.gear=s.gear; G.bullets=[]; G.fx=[]; buildObjs(); drawHUD(); }
@@ -713,14 +722,15 @@ function setTargetFromClient(cx){
   const r=cv.getBoundingClientRect();
   G.tx=Math.max(-ROADW+30,Math.min(ROADW-30,((cx-r.left)/r.width-0.5)*2*ROADW*1.15));
 }
-let dragging=false;
-cv.addEventListener('pointerdown',e=>{dragging=true;if(G){ G.touched=1; setTargetFromClient(e.clientX); }});
-cv.addEventListener('pointermove',e=>{if(dragging&&G)setTargetFromClient(e.clientX);});
+let dragging=false, dragY=0;
+cv.addEventListener('pointerdown',e=>{dragging=true; dragY=e.clientY; if(G){ G.touched=1; setTargetFromClient(e.clientX); }});
+cv.addEventListener('pointermove',e=>{if(dragging&&G){ setTargetFromClient(e.clientX); if(e.clientY-dragY>35) duck(true); }});
 addEventListener('pointerup',()=>dragging=false);
 addEventListener('keydown',e=>{
   if(!G)return;
   if(e.key==='ArrowLeft'){ G.tx=-110; G.touched=1; }
   if(e.key==='ArrowRight'){ G.tx=110; G.touched=1; }
+  if(e.key==='ArrowDown') duck(true);
 });
 
 /* ============================= 진행 로직 ============================= */
@@ -1436,7 +1446,9 @@ function render(t){
     if(th!==G.th){ G.thPrev=G.th===undefined?th:G.th; G.th=th; G.thT=G.th===G.thPrev?1:0; setThemeHud(th); if(cur>=0) playBgm(bgmFor(th)); }
     G.thT=Math.min(1,G.thT+dt/1.2);
     /* 5단계 연기: 0 지진·1 경보·2 연기 복도·3 늪·4~5 상자·6 화재 보스·7 집결지 — 연기 복도부터 보스까지 천장에 연기, 복도를 지나면 낮은 자세 */
-    const smT=G.th===5&&G.idx>=2&&G.idx<=6?1:0, lowT=smT&&G.idx>=3?1:0, ek=Math.min(1,dt*1.5);
+    const smT=G.th===5&&G.idx>=2&&G.idx<=6?1:0, lowT=smT&&G.duck?1:0, ek=Math.min(1,dt*1.5);
+    if(G.th===5&&G.idx<3){ G.duck=0; G.duckT=0; }                                  // 단계를 다시 하면 다시 묻는다
+    if(duckZone()&&!G.duck&&(G.duckT=(G.duckT||0)+dt)>3) duck(false);
     G.smk=(G.smk||0)+(smT-(G.smk||0))*ek; G.low=(G.low||0)+(lowT-(G.low||0))*ek;
     if(G.th===5) setClock('17:5'+Math.min(4,Math.floor(G.idx*5/STAGES[4].objs.length)));   // 퇴근 직전: 한 고비마다 1분씩 째깍 (17:50→17:54, 정문 17:55)
     /* 음악은 실제로 달리는 동안만 (시작·사고·엔딩 화면에서는 멈춤) */
@@ -1452,7 +1464,10 @@ function render(t){
     /* ---- 업데이트 ---- */
     let near=null;
     for(const o of objs) if(!o.done && (!near||o.z<near.z)) near=o;
-    document.getElementById('hint').classList.toggle('on',G.mode==='run'&&!G.touched&&!!near&&near.t==='gate'&&G.stage===0);   // 첫 갈림길 조작 안내
+    { const hn=document.getElementById('hint'), dn=duckZone()&&!G.duck;              // 첫 갈림길: 좌우로 끌기 · 연기 속: 아래로 밀기
+      hn.classList.toggle('on',dn||G.mode==='run'&&!G.touched&&!!near&&near.t==='gate'&&G.stage===0);
+      if(dn!==hn.classList.contains('down')){ hn.classList.toggle('down',dn); hn.querySelector('i').textContent=dn?'👇':'👆';
+        hn.querySelector('span').textContent=dn?'아래로 밀어 자세 낮추기 (↓)':'좌우로 끌어서 고르세요'; } }
     if(G.mode==='run'){
       let sp=620;
       if(near && near.z<2000 && near.t!=='door') sp=330;          // 읽을 시간 확보
