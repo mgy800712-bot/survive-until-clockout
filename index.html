@@ -660,7 +660,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=41';     // 이미지 캐시 무력화
+const AV='?v=42';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -704,22 +704,26 @@ function clamp(v){return Math.max(0,Math.min(100,v));}
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00; return (c>=0&&c<11172&&c%28)?a:b;};   // 받침에 맞는 조사
 
 function applyOpt(o,side){
-  if(o.kind==='danger'){ aCha(()=>accident(o,side)); return; }
-  if(o.kind==='safe'){ jump(); sfx('safe'); if((o.crew||0)>0) setTimeout(()=>sfx('crew'),170); }
+  if(o.kind==='danger'){ G.combo=0; aCha(()=>accident(o,side)); return; }
+  // 연속 안전 선택: 효과음이 한 음씩 올라가고, 3연속마다 동료 +1 보너스
+  G.combo=o.kind==='safe'?(G.combo||0)+1:0;
+  const bonus=G.combo>0&&G.combo%3===0;
+  if(o.kind==='safe'){ jump(); sfx('safe',1+.06*Math.min(G.combo-1,6)); if((o.crew||0)>0||bonus) setTimeout(()=>sfx('crew'),170); if(bonus){ G.crew++; buzz(30); } }
   if(o.kind==='soso') aCha(()=>{ sfx('danger'); charPop(ART.siro.src,'시러용!','아쉬운 선택은 시러용','💢','bad'); });   // 조아용의 반대 캐릭터
   G.crew=Math.max(0,G.crew+(o.crew||0));
   const d=o.d||{}; const k=['h','p','s','t'];
   G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
   if(o.kind==='soso') G.log.push({q:G.curQ, bad:o.text, good:side.text});
   const c=o.crew||0;
-  G.toast={t:1.8, txt:o.kind==='safe'?`✔ 안전한 선택 · 동료 ${c>0?'+'+c:c}`:`△ 아쉬운 선택 · 동료 ${c}`};
+  G.toast={t:1.8, txt:o.kind!=='safe'?`△ 아쉬운 선택 · 동료 ${c}`
+    :G.combo>=2?`🔥 안전 ${G.combo}연속! · 동료 ${c>0?'+'+c:c}${bonus?' · 보너스 +1':''}`:`✔ 안전한 선택 · 동료 ${c>0?'+'+c:c}`};
   drawHUD();
   if(G.stats.some(v=>v<=0)) return ending('fail','번아웃');
 }
 
 // 오답 '아차' 순간: 0.6초 동안 화면이 1/4 속도로 느려지며 붉어지고 다가가듯 확대, 음악도 늘어지고 심장이 쿵쿵 → 그다음 시러용·사고 화면
 const SLOW=.6;
-function aCha(fn){ G.slow={t:SLOW,fn}; sfx('heart'); const a=bgmNow(); if(a){ a.preservesPitch=false; a.playbackRate=.6; } }
+function aCha(fn){ G.slow={t:SLOW,fn}; sfx('heart'); buzz([60,90,60]); const a=bgmNow(); if(a){ a.preservesPitch=false; a.playbackRate=.6; } }
 function accident(o,other){
   G.mode='accident'; G.rewinds++;
   G.pending={type:'gate', ref:G.curRef, q:G.curQ, bad:o.text, good:other.text};
@@ -785,7 +789,7 @@ function resolve(ob){
       G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
       G.log.push({q:ob.name+'에 빠졌다', bad:'구덩이 쪽으로 달렸다', good:'구덩이를 피해 반대쪽으로 지나간다'});
       G.toast={t:1.8, txt:`🕳 ${ob.name}에 빠졌다 · 동료 ${ob.crew}`};
-      shake=6; drawHUD(); sfx('mud');
+      shake=6; drawHUD(); sfx('mud'); buzz(120);
       if(G.stats.some(v=>v<=0)) return ending('fail','번아웃');
     }else{
       G.toast={t:1.4, txt:`✔ ${ob.name}${jo(ob.name,'을','를')} 피했다`}; jump(); sfx('safe');
@@ -865,7 +869,7 @@ function ending(kind,why){
   G.grade=kind==='fail'?'':G.rewinds===0&&soso===0&&low===0?'S':G.rewinds===0&&soso<=2?'A':G.rewinds<=2?'B':'C';
   G.type=['마음 지킴이','체력 관리왕','안전 수칙왕','동료 지킴이'][G.stats.indexOf(Math.max(...G.stats))];
   document.getElementById('endType').innerHTML=G.grade?`나는 <b>「${G.type}」</b> 공무원 · 동료 ${G.crew}명과 퇴근`:'';
-  if(G.grade) setTimeout(()=>sfx('hit'),700);                 // 도장 '쾅'
+  if(G.grade) setTimeout(()=>{ sfx('hit'); buzz(40); },700);   // 도장 '쾅'
   document.getElementById('endStats').innerHTML=(G.grade?`<div class="tile gd g${G.grade}"><b>${G.grade}</b><span>안전 등급</span></div>`:'')+
     `<div class="tile rw"><b>⟲ ${G.rewinds}</b><span>되돌린 횟수</span></div>
      <div class="tile wn"><b>⚠ ${low}</b><span>지표 경고</span></div>`;
@@ -1053,15 +1057,17 @@ function themeNow(){
   if(d&&d.kind==='out'&&d.z<2600) return 8;             // 퇴근 정문 앞
   return G.stage+1;
 }
+function setClock(txt){                                           // 시각이 바뀌면 크게 알린다
+  const c=document.getElementById('clock'), box=document.getElementById('clockBox');
+  if(c.textContent===txt) return;
+  c.textContent=txt;
+  box.classList.remove('tick'); void box.offsetWidth; box.classList.add('tick');
+  if(typeof sfx==='function') sfx('clock');
+  clearTimeout(box._t); box._t=setTimeout(()=>box.classList.remove('tick'),1250);
+}
 function setThemeHud(th){
   const T=TH[th], c=document.getElementById('clock'), f=document.getElementById('dayFill');
-  const box=document.getElementById('clockBox'), changed=c.textContent!==T.clock;
-  c.textContent=T.clock;
-  if(changed){                                                     // 시각이 바뀌면 크게 알린다
-    box.classList.remove('tick'); void box.offsetWidth; box.classList.add('tick');
-    if(typeof sfx==='function') sfx('clock');
-    clearTimeout(box._t); box._t=setTimeout(()=>box.classList.remove('tick'),1250);
-  }
+  setClock(T.clock);
   document.getElementById('stageName').textContent=T.name||STAGES[th-1].name;
   const m=+T.clock.slice(0,2)*60 + +T.clock.slice(3);                 // 하루 진행: 08:50 → 18:00
   f.style.width=Math.max(0,Math.min(1,(m-530)/550))*100+'%';
@@ -1390,6 +1396,7 @@ function render(t){
     const th=themeNow();
     if(th!==G.th){ G.thPrev=G.th===undefined?th:G.th; G.th=th; G.thT=G.th===G.thPrev?1:0; setThemeHud(th); if(cur>=0) playBgm(bgmFor(th)); }
     G.thT=Math.min(1,G.thT+dt/1.2);
+    if(G.th===5) setClock('17:5'+Math.min(4,Math.floor(G.idx*5/STAGES[4].objs.length)));   // 퇴근 직전: 한 고비마다 1분씩 째깍 (17:50→17:54, 정문 17:55)
     /* 음악은 실제로 달리는 동안만 (시작·사고·엔딩 화면에서는 멈춤) */
     if(cur>=0){ const a=bgmNow(), want=(G.mode==='run'||G.mode==='outro'||G.mode==='end')&&!muted;
       if(want&&a.paused) a.play().catch(()=>{}); else if(!want&&!a.paused) a.pause(); }
@@ -1426,7 +1433,7 @@ function render(t){
       for(const b of G.bullets){
         b.z+=(1250-sp)*dt;
         if(near&&near.t==='boss'&&near.hp>0&&!b.hit&&b.z>=near.z){ b.hit=1; near.hp--; near.hitT=0.32; near.kx=b.x<0?1:-1;
-          shake=near.hp>0?4:8; sfx('hit'); hitFx(b.x,near.z,near.hp>0?7:24); }
+          shake=near.hp>0?4:8; sfx('hit'); hitFx(b.x,near.z,near.hp>0?7:24); if(near.hp<=0) buzz([40,40,90]); }
       }
       G.bullets=G.bullets.filter(b=>!b.hit&&b.z<4600);
       if(near&&near.t==='boss'){ near.hitT=Math.max(0,(near.hitT||0)-dt); near.lag+=(near.hp-near.lag)*Math.min(1,dt*2.5);
@@ -1835,12 +1842,15 @@ const SFXV={heart:.8,thunder:.6,safe:.55,danger:.5,rewind:.6,crew:.45,gear:.5,cl
   fire:.32,hit:.35,alert:.6,choice:.45,click:.4,joa:.6,mud:.55};
 const SFX={}; for(const n in SFXV){ const a=new Audio('audio/sfx_'+n+'.mp3'+AV); a.preload='auto'; SFX[n]=a; }
 const sfxLast={};
-function sfx(n){
+// 휴대폰 진동(안드로이드만 — 아이폰 사파리는 지원 안 함). 소리를 끄면 진동도 끈다(사무실)
+const buzz=p=>{ try{ if(!muted&&navigator.vibrate) navigator.vibrate(p); }catch(e){} };
+function sfx(n,rate){
   try{                    // 준비 전에 불려도(선언 전 접근) 게임이 멈추지 않게 통째로 감싼다
     if(muted||!SFX[n]) return;
     const now=performance.now(); if(now-(sfxLast[n]||0)<80) return; sfxLast[n]=now;
     const a=SFX[n].cloneNode(); a.volume=SFXV[n];
-    if(n==='fire'||n==='hit'){ a.preservesPitch=false; a.playbackRate=.9+Math.random()*.2; }   // 매번 살짝 다른 높이 → 기계음 반복 느낌 줄임
+    if(n==='fire'||n==='hit'){ a.preservesPitch=false; a.playbackRate=.9+Math.random()*.2; }
+    if(rate){ a.preservesPitch=false; a.playbackRate=rate; }                          // 연속 정답: 한 음씩 높게   // 매번 살짝 다른 높이 → 기계음 반복 느낌 줄임
     a.play().catch(()=>{});
   }catch(e){}
 }
