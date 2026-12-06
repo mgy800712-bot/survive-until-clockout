@@ -72,6 +72,7 @@ QUIZ_CERT_HTML = """
   <!-- 이해도 확인 (10문항) -->
   <div class="ov" id="quiz">
     <div id="quizBox">
+      <img class="qhost" src="ui/ch_poeun.webp" alt="">
       <div class="qhead"><span>이해도 확인</span><span id="qNum">1 / 10</span></div>
       <p id="qText"></p>
       <div class="qbtns" id="qBtns">
@@ -137,7 +138,8 @@ EDU_CSS = """  /* ---------- 우리 기관 연락처 ---------- */
   .cthint code{background:#ffffff14;padding:1px 5px;border-radius:4px;font-size:10.5px}
   /* ---------- 이해도 확인 ---------- */
   #quiz{background:linear-gradient(#060a12d9,#060a12e6),url(bg/edu_quiz.webp) center/cover no-repeat #0b1424}
-  #quizBox{width:min(100%,420px);background:#0f1a2cf2;border:1px solid #ffffff26;border-radius:16px;padding:20px 18px;text-align:left}
+  #quizBox{position:relative;width:min(100%,420px);background:#0f1a2cf2;border:1px solid #ffffff26;border-radius:16px;padding:20px 18px;text-align:left}
+  .qhost{position:absolute;right:8px;bottom:100%;height:min(13vh,104px);margin-bottom:-14px;filter:drop-shadow(0 4px 8px #000a);pointer-events:none}   /* 진행자: 포은 선비 */
   .qhead{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#ffd79b;margin-bottom:12px}
   #qText{font-size:clamp(16px,4.6vw,19px);font-weight:800;line-height:1.55;max-width:none;opacity:1;margin:0 0 6px}
   .qbtns{display:flex;gap:12px;margin-top:8px}

@@ -207,7 +207,14 @@
   #joaPop.bad .ray{background:repeating-conic-gradient(#ff6a5aaa 0 9deg,#ff6a5a00 9deg 22deg)}
   #joaPop.bad b{color:#ffd9d2;-webkit-text-stroke-color:#8a1c14;text-shadow:0 5px 0 #8a1c14,0 8px 14px #000a}
   #joaPop.bad small{background:#8a1c14e8;border-color:#ffb3a8}
-  #acBox .siro{display:block;height:min(12vh,92px);margin:0 auto -2px;filter:drop-shadow(0 4px 10px #000c);animation:joaWig .45s 3 ease-in-out}
+  /* 장비 강화면 반디(반도체 용): 하늘·보라 네온 */
+  #joaPop.tech .ray{background:repeating-conic-gradient(#8fe9ffaa 0 9deg,#8fe9ff00 9deg 22deg)}
+  #joaPop.tech b{color:#eefaff;-webkit-text-stroke-color:#4b2fa0;text-shadow:0 5px 0 #4b2fa0,0 8px 14px #000a}
+  #joaPop.tech small{background:#3b2a8ae8;border-color:#8fe9ff}
+  #acBox .siro{display:flex;flex-direction:column;align-items:center;margin-bottom:4px}
+  #acBox .siro img{display:block;height:min(12vh,92px);filter:drop-shadow(0 4px 10px #000c);animation:joaWig .45s 3 ease-in-out}
+  #acBox .siro b{margin-top:-6px;padding:2px 12px;border-radius:99px;background:#8a1c14;border:1.5px solid #ffb3a8;color:#fff;
+    font:900 13px/1.3 sans-serif;letter-spacing:1px;box-shadow:0 2px 6px #0008}   /* 이름표: 조아용의 반대 캐릭터 */
   @media (prefers-reduced-motion:reduce){#joaPop .ray,#joaPop img{animation:none}}
 
   /* ---------- 오버레이 ---------- */
@@ -435,7 +442,7 @@
   <!-- 사고 3초 전 -->
   <div class="ov" id="accident">
     <div id="acBox">
-      <img class="siro" src="ui/siro.webp" alt="">
+      <div class="siro"><img src="ui/siro.webp" alt=""><b>시러용</b></div>
       <div class="alerthead">⚠ 사고 3초 전</div>
       <h2 id="acTitle"></h2>
       <div class="hz"></div>
@@ -638,7 +645,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=35';     // 이미지 캐시 무력화
+const AV='?v=36';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -684,7 +691,7 @@ const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00; return (c>=0&&c<1117
 function applyOpt(o,side){
   if(o.kind==='danger'){ accident(o,side); return; }
   if(o.kind==='safe'){ jump(); sfx('safe'); if((o.crew||0)>0) setTimeout(()=>sfx('crew'),170); }
-  if(o.kind==='soso'){ sfx('danger'); joaPop(0,1); }
+  if(o.kind==='soso'){ sfx('danger'); charPop(ART.siro.src,'시러용!','아쉬운 선택은 시러용','💢','bad'); }   // 조아용의 반대 캐릭터
   G.crew=Math.max(0,G.crew+(o.crew||0));
   const d=o.d||{}; const k=['h','p','s','t'];
   G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
@@ -711,16 +718,15 @@ function accident(o,other){
 // 보스 통과 축하 — 단계마다 다른 축하 조아용(설정화 승리 줄 5칸) + 그 단계의 교훈 한 줄
 // ponytail: 엄지는 이모지 — 엄지척 조아용 그림(⑳)을 받으면 joa_s0~4 만 바꾸고 .thumb 을 뺄 것
 const JOA_LINE=['우선순위 보고 조아용','혼자 참지 않아 조아용','보호구 착용 조아용','동료 챙겨서 조아용','대피 완료 조아용'];
-function joaPop(k,bad){                                                 // bad = 아쉬운 선택 → 시러용이 팔짱 끼고 등장
+// 등장 효과(조아용·시러용·반디 공용): 그림 + 한 글자씩 튀어나오는 큰 글자 + 한 줄 설명
+function charPop(img,word,line,mark,cls){
   const el=document.getElementById('joaPop');
-  el.classList.toggle('bad',!!bad);
-  el.querySelector('img').src=bad?'ui/siro.webp'+AV:ART['joa_s'+k].src;
-  el.querySelectorAll('b span').forEach((sp,i)=>sp.textContent=(bad?'시러용!':'조아용!')[i]);
-  el.querySelector('.thumb').textContent=bad?'💢':'👍';
-  el.querySelector('small').textContent=bad?'아쉬운 선택은 시러용':JOA_LINE[k];
-  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-  if(!bad) setTimeout(()=>sfx('joa'),150);                               // '해결' 소리 바로 뒤에 뿅 (오답은 위험음이 이미 울림)
+  el.className=cls||''; el.querySelector('img').src=img;
+  el.querySelector('b').innerHTML=[...word].map((c,i)=>`<span style="animation-delay:${(.2+i*.08).toFixed(2)}s">${c===' '?'&nbsp;':c}</span>`).join('');
+  el.querySelector('.thumb').textContent=mark; el.querySelector('small').textContent=line;
+  void el.offsetWidth; el.classList.add('on');
 }
+function joaPop(k){ charPop(ART['joa_s'+k].src,'조아용!',JOA_LINE[k],'👍'); setTimeout(()=>sfx('joa'),150); }   // '해결' 소리 바로 뒤에 뿅
 document.getElementById('joaPop').addEventListener('animationend',e=>{ if(e.target.id==='joaPop') e.target.classList.remove('on'); });
 /* 빌런이 맞을 때: 가슴 높이 번쩍임 + 빌런 몸에서 떨어져 튀는 조각(종이·구름·불꽃…) */
 const VIL_BITS=[['#ffffff','#f4ecd8','#ffd54a','#ff8fb1','#7fd0ff'],['#5d6470','#8a929c','#e0322c'],['#f2c230','#222222','#ff8a1f','#cfd8e2'],
@@ -771,7 +777,7 @@ function resolve(ob){
     G.cp=snapshot();
     if(Math.abs(G.x-ob.side*105)<95){
       G.wlv=Math.min(3,G.wlv+1); G.gear=ob; jump(); sfx('gear');
-      G.toast={t:1.6, txt:`${ob.icon} ${ob.name} 확보 · 대응 ${G.wlv}단계`};
+      charPop(ART.ch_bandi.src,'대응 강화!',`반디 · ${ob.name} → 대응 ${G.wlv}단계`,'⚡','tech');   // 반도체 용 반디가 장비를 올려 준다
     }else{
       G.toast={t:1.4, txt:`${ob.icon} ${ob.name}${jo(ob.name,'을','를')} 지나쳤다`};
     }
@@ -1098,7 +1104,7 @@ function drawWeather(T,a,t){
 const ART={};
 const ITEMART={'업무 매뉴얼':'it_manual','비상벨·청원경찰':'it_bell','안전표지·통제선':'it_sign','현장 무전기':'it_radio',
   'EAP 상담 연계':'it_eap','방연마스크':'it_mask','옥내소화전':'it_hydrant'};   // 길에서 줍는 아이템 그림 (없으면 이모지)
-for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_L','joa_R','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',
+for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_L','joa_R','siro','ch_bandi','ch_yunhu','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',
   'vil0','vil1','vil2','vil3','vil4','vil0h','vil1h','vil2h','vil3h','vil4h',...Object.values(ITEMART)]){
   const im=new Image(); im.src='ui/'+n+'.webp'+AV; ART[n]=im;
 }
@@ -1630,10 +1636,17 @@ function render(t){
       ctx.textAlign='left'; ctx.textBaseline='middle';
       ctx.fillStyle='#9ff3ff'; ctx.font='800 14px sans-serif';
       ctx.fillText('대응 수단',bx2+96,by3+26);
-      ctx.fillStyle='#ffffff'; ctx.font='900 21px sans-serif';
-      ctx.fillText(A.t,bx2+96,by3+50,bw2-120);
+      let tw=bw2-120;
+      if(artOk('ch_yunhu')){                                           // 처인성 윤후 장군: 판 오른쪽에 서서 "함께 막아내자!"
+        const gi=ART.ch_yunhu, gh=bh2*1.45, gw=gh*gi.width/gi.height, gx=bx2+bw2-gw-4;
+        ctx.drawImage(gi,gx,by3+bh2-gh,gw,gh); tw=gx-bx2-104;
+        ctx.font='900 13px sans-serif'; const sw=ctx.measureText('함께 막아내자!').width+16, sx=gx-sw+18, sy4=by3-gh+bh2+6;
+        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.roundRect(sx,sy4,sw,24,12); ctx.fill();
+        ctx.fillStyle='#8a1c14'; ctx.textAlign='center'; ctx.fillText('함께 막아내자!',sx+sw/2,sy4+12.5); ctx.textAlign='left';
+      }
+      ctx.fillStyle='#ffffff'; ctx.font='900 21px sans-serif'; ctx.fillText(A.t,bx2+96,by3+50,tw);
       ctx.fillStyle='#ffd166'; ctx.font='800 14px sans-serif';
-      ctx.fillText(G.brief.name+'에 대응합니다',bx2+96,by3+74,bw2-120);
+      ctx.fillText(G.brief.name+'에 대응합니다',bx2+96,by3+74,tw);
       ctx.restore();
     }
 

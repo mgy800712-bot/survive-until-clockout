@@ -37,3 +37,20 @@ for k, (x0, x1) in enumerate(CELLS):
     rgba = np.dstack([sheet[998 + y0:998 + y1, x0 + xa:x0 + xb], m[y0:y1, xa:xb] * 255]).astype(np.uint8)
     Image.fromarray(rgba).save(os.path.join(HERE, '..', 'ui', f'joa_s{k}.webp'), 'WEBP', quality=92, method=6)
     print(f'joa_s{k}.webp', rgba.shape[1::-1])
+
+# 조연 3종 — 용인런 3D 시트(투명, 4×3)에서 한 칸씩 → ui/ch_*.webp (반디·윤후는 3줄 3칸 '성공', 포은은 3줄 2칸 — '성공'은 손에 불꽃이라 화재 교육과 어긋남)
+#   반디(반도체 용): 장비 강화 · 윤후 장군(처인성): 보스 직전 대응 안내 · 포은 선비: 이해도 퀴즈 진행
+#   칸 가장자리에 걸친 옆 칸 조각·작은 반짝이는 버리고, 들고 있는 활·불꽃처럼 떨어진 큰 조각은 남긴다.
+for name, col, out in (('bandi', 2, 'ch_bandi.webp'), ('yunhu-general', 2, 'ch_yunhu.webp'), ('poeun-scholar', 1, 'ch_poeun.webp')):
+    im = np.asarray(Image.open(os.path.join(HERE, '..', '..', '용인런', 'Assets', f'{name}-3d-sprite-sheet-v1.png')).convert('RGBA'))
+    ch, cw = im.shape[0] // 3, im.shape[1] // 4
+    a = im[2 * ch:3 * ch, col * cw:(col + 1) * cw].copy()
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 20).astype(np.uint8))
+    big = st[1:, cv2.CC_STAT_AREA].max()
+    keep = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= big * .03
+            and (st[i, cv2.CC_STAT_AREA] == big or (st[i, 0] > 0 and st[i, 0] + st[i, 2] < cw))]
+    a[..., 3] *= np.isin(lab, keep)
+    c = Image.fromarray(a); c = c.crop(c.getbbox())
+    c = c.resize((round(c.width * 260 / c.height), 260), Image.LANCZOS)
+    c.save(os.path.join(HERE, '..', 'ui', out), 'WEBP', quality=90, method=6)
+    print(out, c.size, '조각', len(keep))
