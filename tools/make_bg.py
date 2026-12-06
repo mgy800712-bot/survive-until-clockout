@@ -20,7 +20,7 @@ JOBS = [('배경_출근길.png', '0_commute.webp', 561, STAR),
         ('배경_사무실.png', '1_office.webp', 553, STAR),
         ('배경_민원실.png', '2_civil.webp', 548, STAR),
         ('배경_현장.png', '3_field.webp', 564, STAR),
-        ('배경_휴게실.png', '4_lounge.webp', 566, STAR, 426),
+        ('배경_동료신호.png', '4_peer.webp', 540, STAR, 405),     # ㉔ 유리 회의실 + 야근 사무실 (옛 휴게실 4_lounge 대체)
         ('배경_퇴근길.png', '6_home.webp', 680, STAR, 369),
         ('배경_대피.png', '5_evac.webp', 692, (618, 1226, 678, 1286)),
         ('배경_퇴근정문.png', '5b_gate_out.webp', 674, (618, 1226, 678, 1286)),

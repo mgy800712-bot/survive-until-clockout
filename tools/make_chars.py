@@ -1,4 +1,6 @@
 # 달리는 직원 — Gemini 7명 그림 2장
+#   2026-12-06 ㉓-A·B 3D판으로 교체: 직원_3D_A.png(마젠타)·직원_3D_B.png(초록). 7번째 사람 신발에 겹친 ✦(투명도 0.29)는
+#   B 시트 배경에서 뜬 투명도로 되돌려 빼고(unblend) 테두리 2px만 inpaint 한 사본이다.
 #   직원_정면뒷모습A.png (⑲-A, 바로 뒤에서 본 좌우 대칭 달리기, ✦ 지운 사본) → r01~r07
 #   직원_정면뒷모습B.png (⑲-B, 같은 자세, ✦ 지운 사본) → r08~r14 — 게임이 걸음마다 좌우로 뒤집어 팔·다리를 번갈아 낸다 → chars/r01~r14.webp (투명 배경, 발이 그림 맨 아래)
 #   직원_뒷모습A.png (마젠타 배경, 녹색 제복 때문) → r01~r07 : 경찰·정장 여성·녹색 제복·소방관·의료진·주황 작업복·서류 든 여성
@@ -15,7 +17,7 @@ from PIL import Image
 from make_plate import keyed, SRC_DIR, HERE
 
 OH = 240
-JOBS = [('직원_정면뒷모습A.png', 1, 'magenta', False), ('직원_정면뒷모습B.png', 8, 'green', False)]   # (그림, 첫 번호, 배경, 위 절반만)
+JOBS = [('직원_3D_A.png', 1, 'magenta', False), ('직원_3D_B.png', 8, 'green', False)]   # (그림, 첫 번호, 배경, 위 절반만)
 
 for src, first, key, top in JOBS:
     a, alpha = keyed(os.path.join(SRC_DIR, src), key)

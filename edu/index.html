@@ -757,7 +757,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=37';     // 이미지 캐시 무력화
+const AV='?v=38';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -862,6 +862,8 @@ function bossFail(b){
   show('accident'); stopBgm(); sfx('alarm');
 }
 
+// 늪: 다가오는 동안 지그재그로 좌우를 오가며(자기 쪽 절반 안) 커졌다 작아졌다 한다. z로 정해서 그림·판정이 늘 같다
+const pitAt=o=>{ const p=o.z/430; return {x:o.side*(62+48*(2*Math.abs(p%2-1)-1)), s:1+0.22*Math.sin(o.z/150)}; };
 function resolve(ob){
   ob.done=true;
   if(ob.t==='gate'){
@@ -871,7 +873,8 @@ function resolve(ob){
     applyOpt(pick,other);
   }else if(ob.t==='pit'){
     G.cp=snapshot();
-    if(Math.abs(G.x-ob.side*105)<92){                      // 구덩이에 빠짐
+    const P=pitAt(ob);
+    if(Math.abs(G.x-P.x)<92*P.s){                          // 구덩이에 빠짐
       G.crew=Math.max(0,G.crew+(ob.crew||0));
       const d=ob.d||{}, k=['h','p','s','t'];
       G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
@@ -1003,7 +1006,7 @@ function showBanner(ob){
   if(ob.t==='pit'){
     document.getElementById('bq').textContent=`🕳 ${ob.name}`;
     document.getElementById('bopts').innerHTML=
-      `<div class="bopt"><span>${ob.side<0?'오른쪽으로 ▶':'◀ 왼쪽으로'}</span><span>피해서 지나가세요. 빠지면 동료와 지표가 줄어듭니다</span></div>`;
+      `<div class="bopt"><span>${ob.side<0?'오른쪽으로 ▶':'◀ 왼쪽으로'}</span><span>늪이 지그재그로 움직이며 커졌다 작아집니다. 피해서 지나가세요</span></div>`;
   }else if(ob.t==='door'){
     document.getElementById('bq').textContent=`${ob.kind==='out'?'🌇':'🏢'} ${ob.label}`;
     document.getElementById('bopts').innerHTML=`<div class="bopt sub"><span>${ob.sub}</span></div>`;
@@ -1127,12 +1130,12 @@ TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55',pat:'tile'}, {...TH[
    ew=.50 → 그림 맨 아랫줄에서 화면 폭을 가득 채운다
    출근길만 .55: 지평선을 내려 용인시청이 상태창·안내창 아래로 다 보이게(make_bg HZ_JOB 과 같게). 정문에 다가가면 G.hz 가 .352 로 부드럽게 올라간다 */
 [['bg/0_commute.webp',.55,.31],['bg/1_office.webp',.352,.50],['bg/2_civil.webp',.352,.50],['bg/3_field.webp',.352,.50],
- ['bg/4_lounge.webp',.352,.50],['bg/5_evac.webp',.352,.50],['bg/6_home.webp',.352,.50],['bg/0b_gate_in.webp',.352,.50],['bg/5b_gate_out.webp',.352,.50]]
+ ['bg/4_peer.webp',.352,.50],['bg/5_evac.webp',.352,.50],['bg/6_home.webp',.352,.50],['bg/0b_gate_in.webp',.352,.50],['bg/5b_gate_out.webp',.352,.50]]
  .forEach(([img,hzf,ew],i)=>{ TH[i].hzf=hzf; TH[i].ew=ew; TH[i].im=new Image(); TH[i].im.src=img+AV; });
 /* 길 색(먼·중간·가까운) — 위 그림들의 길 한가운데서 roadTone 과 같은 방식으로 미리 뽑아 둔 값.
    인터넷 없이 파일로 열면(file://) 그림 픽셀을 못 읽어 길이 엉뚱한 단색이 되므로 적어 둔다. 배경을 바꾸면 다시 잴 것 */
 [['#b8ae96','#9a9388','#8a857b'],['#fdf3e0','#f9f0df','#e5dccd'],['#fbf1d7','#f9f0df','#e5dece'],['#cbbeb1','#c0ab96','#a78d7a'],
- ['#c29b80','#e1c5a7','#a88f88'],['#c6bbac','#c2b7a6','#b39384'],['#b49885','#ae9383','#72666f'],['#aaa39b','#c5bcb1','#978e8e'],['#fcdaae','#f9b37b','#85675c']]
+ ['#e89c71','#d1b6a8','#958f96'],['#c6bbac','#c2b7a6','#b39384'],['#b49885','#ae9383','#72666f'],['#aaa39b','#c5bcb1','#978e8e'],['#fcdaae','#f9b37b','#85675c']]
  .forEach((c,i)=>{ TH[i].tone=c; });
 
 /* 길 색: 빌드 때 배경 그림에서 미리 뽑아 둔다 — 파일을 그냥 열어도 같은 색이 나오게 */
@@ -1140,7 +1143,7 @@ TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55',pat:'tile'}, {...TH[
  ['rgb(253,244,224)','rgb(249,240,223)','rgb(229,220,205)'],
  ['rgb(251,241,215)','rgb(249,240,223)','rgb(229,222,206)'],
  ['rgb(203,190,177)','rgb(192,171,150)','rgb(167,141,122)'],
- ['rgb(194,155,128)','rgb(225,197,167)','rgb(168,143,136)'],
+ ['rgb(232,156,113)','rgb(209,182,168)','rgb(149,143,150)'],
  ['rgb(198,187,172)','rgb(194,183,166)','rgb(179,147,132)'],
  ['rgb(180,152,133)','rgb(174,147,131)','rgb(114,102,111)'],
  ['rgb(92,118,148)','rgb(197,188,177)','rgb(151,142,142)'],
@@ -1602,8 +1605,8 @@ function render(t){
         ctx.font=`800 ${Math.max(10,28*u)}px sans-serif`;
         ctx.fillText(o.label,cx,y-wh+(wh-oh)/2,sw*0.9);
       }else if(o.t==='pit'){
-        const cxw=o.side*105, [cxp,cyp]=px(cxw,o.z);
-        const rw=(px(cxw+118,o.z)[0]-px(cxw-118,o.z)[0])/2, rh=Math.max(3,rw*0.36);
+        const P=pitAt(o), cxw=P.x, [cxp,cyp]=px(cxw,o.z);
+        const rw=(px(cxw+118*P.s,o.z)[0]-px(cxw-118*P.s,o.z)[0])/2, rh=Math.max(3,rw*0.36);
         const rot=t/1100;                                           // 회색 허리케인
         ctx.save();
         ctx.fillStyle='#ff5a5a1a';                                  // 아주 옅은 경고 후광

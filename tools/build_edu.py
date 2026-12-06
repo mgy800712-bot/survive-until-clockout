@@ -377,7 +377,7 @@ window.OUR_CONTACTS = {
 rep('<script>', '<script src="우리기관-연락처.js"></script>\n<script>', '연락처 파일 불러오기')
 
 # ── 7) 길 색을 빌드 때 미리 뽑아 둔다 (file:// 로 열면 getImageData 가 막힌다) ──
-BGS = ['0_commute', '1_office', '2_civil', '3_field', '4_lounge', '5_evac', '6_home', '0b_gate_in', '5b_gate_out']
+BGS = ['0_commute', '1_office', '2_civil', '3_field', '4_peer', '5_evac', '6_home', '0b_gate_in', '5b_gate_out']
 HZF = 0.352
 
 
