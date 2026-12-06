@@ -17,12 +17,13 @@
     border-bottom:1px solid #47d8ff4d;box-shadow:0 8px 26px #00121fa6}
   #hud::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;
     background:linear-gradient(90deg,#47d8ff00,#7af0ff,#47d8ff00)}
-  #hudTop{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;font-weight:700}
-  #stageName{padding:4px 22px 4px 10px;background:linear-gradient(180deg,#f2f8ff,#9fb6cc);color:#08203a;font-weight:900;letter-spacing:-.3px;font-size:clamp(12px,3.5vw,14px);
+  /* 폰에서 플레이 화면이 답답하다(12-06) → 윗줄(단계·동료·시계) + 지표 한 줄, 두 줄로 줄임 */
+  #hudTop{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;font-weight:700}
+  #stageName{white-space:nowrap;flex:0 0 auto;padding:4px 18px 4px 9px;background:linear-gradient(180deg,#f2f8ff,#9fb6cc);color:#08203a;font-weight:900;letter-spacing:-.3px;font-size:clamp(11.5px,3.3vw,13.5px);
     clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);border-left:4px solid #64e7ff;text-shadow:none;
     box-shadow:0 0 14px #47d8ff55}
   #clockBox{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;pointer-events:auto;cursor:pointer}
-  #clock{position:relative;overflow:hidden;font-family:ui-monospace,"Consolas",monospace;font-weight:900;font-size:clamp(17px,5vw,21px);letter-spacing:.5px;color:#b9f6ff;padding:1px 10px 2px;text-align:center;
+  #clock{position:relative;overflow:hidden;font-family:ui-monospace,"Consolas",monospace;font-weight:900;font-size:clamp(15px,4.4vw,19px);letter-spacing:.5px;color:#b9f6ff;padding:0 9px 1px;text-align:center;
     border:2px solid #47d8ff88;border-radius:10px;background:#04202fe6;transition:color .4s,box-shadow .4s,border-color .4s;
     box-shadow:0 0 14px #47d8ff66,inset 0 0 14px #47d8ff2e;text-shadow:0 0 8px #47d8ffaa}
   #dayBar{height:5px;border-radius:4px;background:#02202fcc;border:1px solid #47d8ff55;overflow:hidden}
@@ -34,12 +35,12 @@
     box-shadow:0 0 34px #ffc44dcc,inset 0 0 20px #ffc44d55;animation:clockPop 1.2s ease-out}
   @keyframes tick{50%{box-shadow:0 0 30px #ffb35ccc,inset 0 0 16px #ff9f3f55}}
   @keyframes clockPop{0%{transform:scale(1)}28%{transform:scale(1.26)}100%{transform:scale(1)}}
-  #stats{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:4px}
-  .st{display:flex;align-items:center;gap:5px;font-size:11px}
-  .st b{width:23px;height:19px;flex:0 0 auto;background-position:center;background-size:contain;background-repeat:no-repeat;font-size:0}
+  #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0 5px;margin-top:5px}
+  .st{display:flex;align-items:center;gap:3px;font-size:11px;min-width:0}
+  .st b{width:18px;height:17px;flex:0 0 auto;background-position:center;background-size:contain;background-repeat:no-repeat;font-size:0}
   .i0{background-image:url(ui/ic_h.webp)} .i1{background-image:url(ui/ic_p.webp)}
   .i2{background-image:url(ui/ic_s.webp)} .i3{background-image:url(ui/ic_t.webp)}
-  .bar{position:relative;box-sizing:border-box;flex:1;height:19px;border:2px solid #050e1a;background:#0a0f19;
+  .bar{position:relative;box-sizing:border-box;flex:1;min-width:0;height:17px;border:2px solid #050e1a;background:#0a0f19;
     box-shadow:inset 0 1px 3px #000c;                       /* 빈 칸은 같은 색 어둡게가 아니라 무채색 → 찬 곳이 또렷 */
     clip-path:polygon(0 50%,7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%)}
   .bar i{position:relative;overflow:hidden;display:block;height:100%;transition:width .3s,background-size .3s;background-repeat:no-repeat;background-position:left center;
@@ -51,11 +52,11 @@
     background:linear-gradient(180deg,#ffffff24,#ffffff00 45%)}
   /* 바 안 글자: 이름(왼쪽)·숫자(오른쪽). 바 색 위에서도 읽히게 검은 외곽 */
   .bv{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
-    padding:0 10px;pointer-events:none;font-size:12px;line-height:1;font-weight:900;color:#fff;letter-spacing:-.2px;
+    padding:0 7px;pointer-events:none;font-size:11px;line-height:1;font-weight:900;color:#fff;letter-spacing:-.2px;
     text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000}
   .bv em{font-style:normal}
   .bv strong{font-weight:900;font-variant-numeric:tabular-nums}   /* <b> 로 쓰면 아이콘용 .st b{font-size:0} 에 먹혀 숫자가 사라졌다 */
-  #crew{margin:5px auto 0;width:fit-content;padding:3px 14px;text-align:center;font-size:clamp(11.5px,3.4vw,13.5px);font-weight:800;color:#e6fbff;
+  #crew{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 12px;text-align:center;font-size:clamp(11px,3.2vw,13px);font-weight:800;color:#e6fbff;
     background:linear-gradient(180deg,#0b3247d9,#062031e6);border:1px solid #47d8ff6b;border-radius:10px;
     box-shadow:0 0 16px #47d8ff3d,inset 0 0 14px #47d8ff1f;
     clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
@@ -123,9 +124,9 @@
   #banner.ic #bicon{display:flex}
   #banner.on{opacity:1;transform:none;animation:bannerIn .34s cubic-bezier(.2,1.3,.4,1)}
   @keyframes bannerIn{0%{transform:translateY(-10px) scale(.97)}60%{transform:translateY(0) scale(1.015)}100%{transform:none}}
-  #bq{font-size:clamp(14.5px,4.2vw,17px);font-weight:800;line-height:1.3;margin-bottom:5px;color:#fff;text-shadow:0 1px 2px #000c,0 0 1px #000;
+  #bq{font-size:clamp(14.5px,4.2vw,17px);font-weight:800;line-height:1.3;margin-bottom:3px;color:#fff;text-shadow:0 1px 2px #000c,0 0 1px #000;
     padding-bottom:4px;border-bottom:1px solid #47d8ff33}
-  .bopt{display:flex;gap:7px;align-items:center;font-size:clamp(13px,3.7vw,14.5px);line-height:1.4;margin-top:5px}
+  .bopt{display:flex;gap:7px;align-items:center;font-size:clamp(13px,3.7vw,14.5px);line-height:1.4;margin-top:3px}
   .bopt span:first-child{flex:0 0 auto;min-width:64px;text-align:center;white-space:nowrap;
     padding:3px 8px;border-radius:8px;font-weight:900;font-size:clamp(12px,3.4vw,13.5px);letter-spacing:-.3px;
     color:#0c1119;text-shadow:none;box-shadow:0 2px 0 #00000073,inset 0 1px 0 #ffffff8c;
@@ -138,7 +139,7 @@
     filter:drop-shadow(0 1px 2px #0009)}
   #bicon img{width:74%;height:74%;object-fit:contain;filter:drop-shadow(0 2px 4px #000a)}
   /* 선택 배지 = 길 위 선택 판과 같은 반도체 칩: 어두운 유리 몸통 · 은색 테두리 · 안쪽 빛나는 회로선 · 위아래 핀 */
-  .bopt span.bl,.bopt span.br{position:relative;margin:6px 0;color:#fff;text-shadow:0 0 6px var(--g),0 1px 1px #000;
+  .bopt span.bl,.bopt span.br{position:relative;margin:5px 0;color:#fff;text-shadow:0 0 6px var(--g),0 1px 1px #000;
     border:2px solid #cfd8e2;border-radius:7px;
     background:linear-gradient(160deg,#ffffff30 0 32%,#fff0 33%),linear-gradient(180deg,#323b48,#0f141c)}
   .bopt span.bl::after,.bopt span.br::after{content:'';position:absolute;inset:2px;border:1.5px solid var(--g);border-radius:4px;
@@ -406,14 +407,14 @@
 
   <div id="hud">
     <div id="hudTop"><span id="stageName">출근</span>
+      <div id="crew">동료 <span id="crewN">3</span></div>
       <div id="clockBox"><span id="clock">09:00</span><div id="dayBar"><i id="dayFill"></i></div></div></div>
     <div id="stats">
-      <div class="st"><b class="i0"></b><div class="bar" style="--e:#44182a"><i id="b0"></i><span class="bv"><em>마음건강</em><strong id="v0">70</strong></span></div></div>
+      <div class="st"><b class="i0"></b><div class="bar" style="--e:#44182a"><i id="b0"></i><span class="bv"><em>마음</em><strong id="v0">70</strong></span></div></div>
       <div class="st"><b class="i1"></b><div class="bar" style="--e:#534825"><i id="b1"></i><span class="bv"><em>체력</em><strong id="v1">70</strong></span></div></div>
       <div class="st"><b class="i2"></b><div class="bar" style="--e:#18362c"><i id="b2"></i><span class="bv"><em>안전</em><strong id="v2">70</strong></span></div></div>
-      <div class="st"><b class="i3"></b><div class="bar" style="--e:#293b5f"><i id="b3"></i><span class="bv"><em>동료신뢰</em><strong id="v3">70</strong></span></div></div>
+      <div class="st"><b class="i3"></b><div class="bar" style="--e:#293b5f"><i id="b3"></i><span class="bv"><em>신뢰</em><strong id="v3">70</strong></span></div></div>
     </div>
-    <div id="crew">동료 <span id="crewN">3</span>명과 함께</div>
   </div>
 
   <audio id="bgmA" loop preload="auto"></audio>
@@ -660,7 +661,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=42';     // 이미지 캐시 무력화
+const AV='?v=43';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -901,9 +902,9 @@ function drawHUD(){
     el.style.opacity=v<40?0.75:1;
     el.classList.toggle('low',v>0&&v<40);          // 위험 구간이면 깜빡인다
   }
-  if(G.stage>=STAGES.length){ document.getElementById('crew').innerHTML=`동료 <b>${G.crew}</b>명과 함께 퇴근 중`; return; }
+  if(G.stage>=STAGES.length){ document.getElementById('crew').innerHTML=`동료 <b>${G.crew}</b>명과 퇴근`; return; }
   const A=AMMO[G.stage];
-  document.getElementById('crew').innerHTML=`동료 <b>${G.crew}</b>명 · ${A.i} ${A.t}`+(G.wlv>1?` · ${G.gear.icon} ${G.wlv}단계`:'');
+  document.getElementById('crew').innerHTML=`동료 <b>${G.crew}</b> · ${A.i}`+(G.wlv>1?`×${G.wlv}`:'');   // 대응 수단 ×단계 (장비 상자로 강해짐)
 }
 const banner=document.getElementById('banner');
 const ammoImg=()=>`<img class="bimg" src="ui/am${Math.min(G.stage,4)}.webp${AV}" alt="">`;   // 실제 발사체 그림
@@ -953,6 +954,10 @@ function resize(){
     art.style.fontSize=(100*k)+'px'; }                                     // 1em = 그림 기준 100px
 }
 addEventListener('resize',resize);
+// 폰에서 시작하면 전체 화면 — 브라우저 위 막대(주소·닫기)를 숨겨 플레이 화면을 넓힌다. 안드로이드만 됨(아이폰 사파리는 지원 안 함)
+function goFull(){ try{ const d=document.documentElement;
+  if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement&&d.requestFullscreen) d.requestFullscreen({navigationUI:'hide'}).catch(()=>{}); }catch(e){} }
+document.addEventListener('fullscreenchange',()=>setTimeout(resize,60));
 
 const hz=()=>G&&G.hz?G.hz:H*0.36, gy=()=>H*0.92, kx=()=>W*0.47/ROADW;
 const sc=z=>CAM/Math.max(60,z);
@@ -1911,7 +1916,7 @@ document.getElementById('clockBox').addEventListener('click',()=>{
 });
 
 document.getElementById('btnStart').onclick=()=>{
-  hideOv();
+  hideOv(); goFull();
   newGame(); G.mode='run'; playBgm(0);
 };
 document.getElementById('btnRewind').onclick=()=>{
@@ -1939,7 +1944,7 @@ document.getElementById('btnShare').onclick=async()=>{
   done('QR 창을 열었습니다');
 };
 document.getElementById('btnAgain').onclick=()=>{
-  hideOv();
+  hideOv(); goFull();
   newGame(); G.mode='run'; playBgm(0);
 };
 
