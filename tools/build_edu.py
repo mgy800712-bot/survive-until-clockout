@@ -42,9 +42,9 @@ def rep(a, b, label):
 print('교육용 배포본 생성')
 
 # ── 1) 기본 음소거 ────────────────────────────────────────────────
-rep("""const VOL=0.55; let cur=-1, muted=false;
+rep("""const VOL=0.55; let cur=-1, slot=0, muted=false;
 try{ muted=localStorage.getItem('sm')==='1'; }catch(e){}""",
-    """const VOL=0.55; let cur=-1, muted=true;            // 교육용: 사무실이라 소리 없이 시작
+    """const VOL=0.55; let cur=-1, slot=0, muted=true;            // 교육용: 사무실이라 소리 없이 시작
 try{ const v=localStorage.getItem('sm'); if(v!==null) muted=(v==='1'); }catch(e){}""",
     '기본 음소거')
 

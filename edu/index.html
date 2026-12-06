@@ -331,8 +331,9 @@
     background:linear-gradient(180deg,#04070fd9 0%,#050b16e6 45%,#04070ff5 100%),
       url(bg/6_home.webp) center/cover no-repeat #060c16}
   #ending{justify-content:flex-start}                     /* 내용이 화면보다 길면 위가 잘리지 않게(가운데 정렬 대신 위아래 auto 여백) */
+  #ending>*{flex-shrink:0}                                /* 화면이 차도 목록 칸이 눌려 잘리지 않게 — 대신 화면 전체가 스크롤 */
   #ending::before,#ending::after{content:'';margin:auto}
-  #endArt{width:min(100%,400px);max-height:26vh;object-fit:cover;border-radius:14px;margin-bottom:12px;
+  #endArt{width:min(100%,420px);max-height:26vh;object-fit:cover;border-radius:14px;margin-bottom:12px;
     border:2px solid #ffe9a866;box-shadow:0 8px 24px #000a}
   #endTitle{display:flex;align-items:center;justify-content:center;gap:10px;
     font-size:clamp(26px,7.4vw,34px);letter-spacing:-1.5px;color:#ffe9a8;
@@ -354,7 +355,7 @@
   @keyframes gdPop{from{transform:scale(2.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
   #endType{margin:12px 0 0;font-size:clamp(13px,3.8vw,15.5px);color:#dcebf7;text-shadow:0 2px 6px #000a}
   #endType b{color:#ffe9a8}
-  #review{margin-top:16px;text-align:left;max-width:460px;width:100%;max-height:36vh;overflow:auto;
+  #review{margin-top:16px;text-align:left;width:min(100%,420px);max-height:36vh;overflow:auto;
     padding-right:6px;font-size:12.5px;line-height:1.55}
   #review::-webkit-scrollbar{width:6px} #review::-webkit-scrollbar-thumb{background:#47d8ff59;border-radius:3px}
   .rcard{position:relative;display:flex;gap:11px;align-items:flex-start;margin-top:11px;
@@ -374,7 +375,7 @@
   .rh{font-weight:900;color:#ffe2d6;margin-bottom:3px;font-size:13px}
   .rcard.soso .rh{color:#ffe7b0}
   .rp{color:#d6e6f2} .rg{color:#a8f0bd;margin-top:3px;font-weight:700}
-  #ending #quote{position:relative;margin-top:18px;padding:15px 30px;max-width:460px;
+  #ending #quote{position:relative;margin-top:18px;padding:15px 30px;max-width:420px;
     border:0;border-radius:6px;
     background:linear-gradient(180deg,#f6e4bd 0%,#eed7a6 52%,#dcc08a 100%);
     box-shadow:0 5px 0 #a98a53,0 10px 22px #000a,inset 0 2px 0 #fffaef}
@@ -492,8 +493,8 @@
     <div id="crew">동료 <span id="crewN">3</span>명과 함께</div>
   </div>
 
-  <audio id="bgmA" loop preload="auto" src="audio/bgm_play.mp3"></audio>
-  <audio id="bgmB" loop preload="auto" src="audio/bgm_home.mp3"></audio>
+  <audio id="bgmA" loop preload="auto"></audio>
+  <audio id="bgmB" loop preload="auto"></audio>
   <button id="snd" aria-label="소리 켜기 끄기">🔊</button>
 
   <div id="banner"><div id="btext"><div id="bq"></div><div id="bopts"></div></div><div id="bicon"></div></div>
@@ -764,7 +765,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=40';     // 이미지 캐시 무력화
+const AV='?v=41';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -823,7 +824,7 @@ function applyOpt(o,side){
 
 // 오답 '아차' 순간: 0.6초 동안 화면이 1/4 속도로 느려지며 붉어지고 다가가듯 확대, 음악도 늘어지고 심장이 쿵쿵 → 그다음 시러용·사고 화면
 const SLOW=.6;
-function aCha(fn){ G.slow={t:SLOW,fn}; sfx('heart'); const a=bgm[cur]; if(a){ a.preservesPitch=false; a.playbackRate=.6; } }
+function aCha(fn){ G.slow={t:SLOW,fn}; sfx('heart'); const a=bgmNow(); if(a){ a.preservesPitch=false; a.playbackRate=.6; } }
 function accident(o,other){
   G.mode='accident'; G.rewinds++;
   G.pending={type:'gate', ref:G.curRef, q:G.curQ, bad:o.text, good:other.text};
@@ -1021,7 +1022,7 @@ function showBanner(ob){
   if(ob.t==='pit'){
     document.getElementById('bq').textContent=`🕳 ${ob.name}`;
     document.getElementById('bopts').innerHTML=
-      `<div class="bopt"><span>${ob.side<0?'오른쪽으로 ▶':'◀ 왼쪽으로'}</span><span>움직이는 늪을 피해 지나가세요</span></div>`;
+      `<div class="bopt"><span>${ob.side<0?'오른쪽으로 ▶':'◀ 왼쪽으로'}</span><span>움직이는 늪을 피하세요</span></div>`;
   }else if(ob.t==='door'){
     document.getElementById('bq').textContent=`${ob.kind==='out'?'🌇':'🏢'} ${ob.label}`;
     document.getElementById('bopts').innerHTML=`<div class="bopt sub"><span>${ob.sub}</span></div>`;
@@ -1507,10 +1508,10 @@ function render(t){
   /* 풍경: 스테이지(=시간)마다 바뀌고 1.2초 동안 겹쳐 전환 */
   if(G){
     const th=themeNow();
-    if(th!==G.th){ G.thPrev=G.th===undefined?th:G.th; G.th=th; G.thT=G.th===G.thPrev?1:0; setThemeHud(th); if(cur>=0) playBgm(th===8||th===6?1:0); }
+    if(th!==G.th){ G.thPrev=G.th===undefined?th:G.th; G.th=th; G.thT=G.th===G.thPrev?1:0; setThemeHud(th); if(cur>=0) playBgm(bgmFor(th)); }
     G.thT=Math.min(1,G.thT+dt/1.2);
     /* 음악은 실제로 달리는 동안만 (시작·사고·엔딩 화면에서는 멈춤) */
-    if(cur>=0){ const a=bgm[cur], want=(G.mode==='run'||G.mode==='outro'||G.mode==='end')&&!muted;
+    if(cur>=0){ const a=bgmNow(), want=(G.mode==='run'||G.mode==='outro'||G.mode==='end')&&!muted;
       if(want&&a.paused) a.play().catch(()=>{}); else if(!want&&!a.paused) a.pause(); }
     const TT=TH[G.th], tgt=bgOk(TT)?(c=>c.y+TT.hzf*TT.im.naturalHeight*c.s)(cover(TT.im)):H*0.36;
     G.hz=G.hz?G.hz+(tgt-G.hz)*Math.min(1,dt*2.5):tgt;
@@ -1914,13 +1915,23 @@ function render(t){
 }
 
 /* ============================= 음악 ============================= */
+// 단계별 곡 5개 + 퇴근 곡. 플레이어 두 개를 번갈아 쓴다(쓸 곡만 받고, 1.2초 겹쳐 전환). 파일은 tools/build_audio.py 가 만든다
+const BGM=['bgm_1','bgm_2','bgm_3','bgm_4','bgm_5','bgm_home'].map(n=>'audio/'+n+'.mp3'+AV);
 const bgm=[document.getElementById('bgmA'),document.getElementById('bgmB')];
-const VOL=0.55; let cur=-1, muted=true;            // 교육용: 사무실이라 소리 없이 시작
+const VOL=0.55; let cur=-1, slot=0, muted=true;            // 교육용: 사무실이라 소리 없이 시작
 try{ const v=localStorage.getItem('sm'); if(v!==null) muted=(v==='1'); }catch(e){}
+const bgmNow=()=>cur>=0?bgm[slot]:null;
+const bgmFor=th=>th===8||th===6?5:Math.min(G.stage,4);        // 퇴근길·엔딩은 퇴근 곡
 document.getElementById('snd').textContent=muted?'🔇':'🔊';
-function playBgm(i){          // 0=긴장감, 1=퇴근 음악 (1.2초 겹쳐 전환)
+function playBgm(i){
   if(cur===i)return;
-  const from=bgm[cur], to=bgm[i]; cur=i;
+  const first=cur<0, from=first?null:bgm[slot];
+  if(!first) slot^=1;
+  const to=bgm[slot]; cur=i;
+  to.src=BGM[i]; to.playbackRate=1;
+  if(first) bgm.forEach(a=>{ if(a===to&&!muted) return;        // 첫 터치 때 안 트는 플레이어도 소리 없이 한 번 틀어 깨워 둔다
+    if(!a.src) a.src=BGM[Math.min(i+1,4)];                     // (아이폰은 터치로 한 번 튼 플레이어만 나중에 틀 수 있다)
+    a.muted=true; a.play().then(()=>{ a.pause(); a.muted=false; }).catch(()=>{ a.muted=false; }); });
   if(!muted){ to.volume=VOL*0.25; to.play().catch(()=>{}); }
   const t0=performance.now();
   clearInterval(playBgm.iv);
@@ -1933,7 +1944,7 @@ function playBgm(i){          // 0=긴장감, 1=퇴근 음악 (1.2초 겹쳐 전
 function applyMute(){
   document.getElementById('snd').textContent=muted?'🔇':'🔊';
   try{ localStorage.setItem('sm',muted?'1':'0'); }catch(e){}
-  bgm.forEach((a,i)=>{ if(muted){ a.pause(); } else if(i===cur){ a.volume=VOL; a.play().catch(()=>{}); } });
+  if(muted) bgm.forEach(a=>a.pause()); else { const a=bgmNow(); if(a){ a.volume=VOL; a.play().catch(()=>{}); } }
 }
 document.getElementById('snd').onclick=()=>{ muted=!muted; applyMute(); };
 
@@ -1957,7 +1968,7 @@ function sfx(n){
 document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&b.id!=='btnRewind'&&b.id!=='btnTake') sfx('click'); },true);
 /* 화면을 벗어나면(탭 전환·잠금) 음악을 멈춘다 */
 const stopBgm=()=>bgm.forEach(a=>a.pause());
-const resumeBgm=()=>{ if(!muted&&cur>=0) bgm[cur].play().catch(()=>{}); };
+const resumeBgm=()=>{ if(!muted&&cur>=0) bgmNow().play().catch(()=>{}); };
 addEventListener('visibilitychange',()=>{ if(document.hidden) stopBgm(); });
 addEventListener('pagehide',stopBgm);
 addEventListener('blur',()=>{ if(document.hidden) stopBgm(); });
