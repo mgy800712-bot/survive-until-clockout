@@ -301,6 +301,20 @@ def sfx_thunder():
     return finish(y, -4, fade_out=.3)
 
 
+def sfx_heart():
+    """오답 '아차' 순간: 쿵-쿵 심장 두 번. 폰 스피커는 100Hz 아래가 안 나와서 배음과 둔탁한 잡음을 섞는다."""
+    y = canvas(1.05)
+    def beat(at, amp):
+        for k, (dt, a) in enumerate(((0, 1), (.17, .7))):                       # 쿵(lub) - 쿵(dub)
+            x = tt(.2)
+            env = np.exp(-x / .06) * a * amp
+            place(y, (glide(95, 55, .2, 4) + .5 * glide(190, 110, .2, 4)) * env, at + dt)
+            place(y, band(noise(.2), lo=90, hi=500) * env * .5, at + dt)
+    beat(0, 1)
+    beat(.55, .8)
+    return finish(y, -3, fade_out=.1)
+
+
 SFX = [
     ('효과음_1_안전', sfx_safe),
     ('효과음_2_위험', sfx_danger),
@@ -319,6 +333,7 @@ SFX = [
     ('효과음_14_조아용', sfx_joa),
     ('효과음_15_늪', sfx_mud),
     ('효과음_16_천둥', sfx_thunder),
+    ('효과음_17_심장', sfx_heart),
 ]
 
 
