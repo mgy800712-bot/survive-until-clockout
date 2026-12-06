@@ -737,7 +737,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=33';     // 이미지 캐시 무력화
+const AV='?v=34';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -757,7 +757,7 @@ function buildObjs(){
   const list=STAGES[G.stage].objs;
   const lead=(G.stage===0&&G.idx===0)?3500:0;   // 출근길을 잠시 달린 뒤 정문 도착
   for(let i=G.idx;i<list.length;i++){
-    objs.push({...list[i], z:1500+lead+(i-G.idx)*2300, done:false, ref:i, hp:list[i].need});
+    objs.push({...list[i], z:1500+lead+(i-G.idx)*2300, done:false, ref:i, hp:list[i].need, lag:list[i].need});
   }
 }
 
@@ -816,6 +816,16 @@ function joaPop(k){
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); setTimeout(()=>sfx('joa'),150);   // '해결' 소리 바로 뒤에 뿅
 }
 document.getElementById('joaPop').addEventListener('animationend',e=>{ if(e.target.id==='joaPop') e.target.classList.remove('on'); });
+/* 빌런이 맞을 때: 가슴 높이 번쩍임 + 빌런 몸에서 떨어져 튀는 조각(종이·구름·불꽃…) */
+const VIL_BITS=[['#ffffff','#f4ecd8','#ffd54a','#ff8fb1','#7fd0ff'],['#5d6470','#8a929c','#e0322c'],['#f2c230','#222222','#ff8a1f','#cfd8e2'],
+                ['#3b3870','#5a5694','#1d1b33'],['#ff6a1a','#ffc93c','#2a2a2a']];
+function hitFx(x,z,n){
+  G.fx.push({x,z,t:0.3,big:n>10});
+  const c=VIL_BITS[Math.min(G.stage,4)];
+  for(let i=0;i<n;i++) G.fx.push({d:1,x:x*0.5,z:z+40,h:120+Math.random()*110,t:0.8+Math.random()*0.5,
+    vx:(Math.random()-.5)*(n>10?900:520),vz:-120-Math.random()*380,vh:200+Math.random()*420,
+    r:Math.random()*6,vr:(Math.random()-.5)*22,s:7+Math.random()*9,c:c[i%c.length]});
+}
 function bossFail(b){
   G.mode='accident'; G.rewinds++; G.cp=G.stageCp;
   G.pending={type:'boss', ref:b.ref, q:`${b.name} 상황을 혼자 감당했다`};
@@ -1197,7 +1207,8 @@ function drawWeather(T,a,t){
 const ART={};
 const ITEMART={'업무 매뉴얼':'it_manual','비상벨·청원경찰':'it_bell','안전표지·통제선':'it_sign','현장 무전기':'it_radio',
   'EAP 상담 연계':'it_eap','방연마스크':'it_mask','옥내소화전':'it_hydrant'};   // 길에서 줍는 아이템 그림 (없으면 이모지)
-for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_top','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',...Object.values(ITEMART)]){
+for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_top','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',
+  'vil0','vil1','vil2','vil3','vil4','vil0h','vil1h','vil2h','vil3h','vil4h',...Object.values(ITEMART)]){
   const im=new Image(); im.src='ui/'+n+'.webp'+AV; ART[n]=im;
 }
 const artOk=n=>ART[n]&&ART[n].complete&&ART[n].naturalWidth>0;
@@ -1436,7 +1447,7 @@ function render(t){
         near.briefed=1; G.brief={t:2.0, name:near.name}; sfx('alert');
       }
       if(G.brief){ G.brief.t-=dt; if(G.brief.t<=0) G.brief=null; }
-      if(near&&near.t==='boss'&&near.z<2800&&!G.brief){
+      if(near&&near.t==='boss'&&near.hp>0&&near.z<2800&&!G.brief){
         G.fireT-=dt;
         if(G.fireT<=0){
           G.fireT=1/(0.3+G.crew*0.2);
@@ -1446,10 +1457,15 @@ function render(t){
       }
       for(const b of G.bullets){
         b.z+=(1250-sp)*dt;
-        if(near&&near.t==='boss'&&!b.hit&&b.z>=near.z){ b.hit=1; near.hp--; shake=4; sfx('hit'); G.fx.push({x:b.x,z:near.z,t:0.3}); }
+        if(near&&near.t==='boss'&&near.hp>0&&!b.hit&&b.z>=near.z){ b.hit=1; near.hp--; near.hitT=0.32; near.kx=b.x<0?1:-1;
+          shake=near.hp>0?5:12; sfx('hit'); hitFx(b.x,near.z,near.hp>0?7:24); }
       }
       G.bullets=G.bullets.filter(b=>!b.hit&&b.z<4600);
-      for(const f of G.fx){ f.t-=dt; f.z-=sp*dt; }
+      if(near&&near.t==='boss'){ near.hitT=Math.max(0,(near.hitT||0)-dt); near.lag+=(near.hp-near.lag)*Math.min(1,dt*2.5);
+        if(near.hp<=0) near.dieT=(near.dieT||0)+dt; }
+      for(const f of G.fx){ f.t-=dt; f.z-=sp*dt;
+        if(f.d){ f.x+=f.vx*dt; f.z+=f.vz*dt; f.h+=f.vh*dt; f.vh-=1300*dt; f.r+=f.vr*dt;
+          if(f.h<0){ f.h=0; f.vh*=-0.35; f.vx*=0.6; f.vz*=0.6; f.vr*=0.5; } } }
       G.fx=G.fx.filter(f=>f.t>0);
       if(near){ showBanner(near); if(near.z<=CAM){ banner.classList.remove('on'); resolve(near);} }
       else banner.classList.remove('on');
@@ -1589,8 +1605,8 @@ function render(t){
         } else plate(x0,top,w,h,Math.max(6,13*s),'#33200f',['#f0d3a6','#b07c3f'],['#c99a5e','#8a5a2c','#5d3a1c'],'#ffcf7a66');
         label(o.name,mid,top+h*0.56,w*0.82,Math.max(11,h*0.42),'#fff3dc','#06261cbb');
       }else{
-        /* 위험 상황 무리 — 실제 인물 스프라이트를 붉게 물들여 크게 세운다 */
-        const n=Math.min(24,Math.max(0,o.hp));
+        const vk=Math.min(G.stage,4), V=artOk('vil'+vk)&&artOk('vil'+vk+'h');
+        const n=V?0:Math.min(24,Math.max(0,o.hp));
         {
           const [ax,ay]=px(0,o.z+60);                                  // 붉은 기운
           ctx.save(); ctx.globalAlpha=0.26; ctx.fillStyle='#ff4d3d';
@@ -1617,6 +1633,22 @@ function render(t){
             ctx.restore();
           }else worker(X,Y,sc(wz)*2.8,RISK[i%RISK.length],bob,0);
         }
+        /* 보스 빌런 — 사람 키의 약 4배. 맞으면 번쩍·뒤로 튕기며 흔들리고, 0이 되면 뒤로 날아가며 사라진다 */
+        const ht=(o.hitT||0)/0.32, dd=Math.min(1,(o.dieT||0)/0.7);
+        if(V&&dd<1){
+          const zz=o.z+60+ht*70+dd*420, s2=sc(zz), [X,Y]=px(0,zz);
+          const im=ART[(ht>0.2||dd>0)?'vil'+vk+'h':'vil'+vk];
+          const hgt=Math.min(H*0.55,450*s2), wid=hgt*im.width/im.height, low=1-Math.max(0,o.hp)/o.need;
+          ctx.save(); ctx.globalAlpha=0.35*(1-dd); ctx.fillStyle='#000';
+          ctx.beginPath(); ctx.ellipse(X,Y,wid*0.34,hgt*0.05,0,0,7); ctx.fill(); ctx.restore();
+          ctx.save();
+          ctx.translate(X+(Math.random()-.5)*low*6*s2, Y-Math.sin(ht*Math.PI)*16*s2-dd*180*s2);   // 약해질수록 떤다
+          ctx.rotate((o.kx||1)*(0.17*ht*Math.cos((1-ht)*16)+dd*1.3));
+          const k=1-dd*0.5; ctx.scale((1+0.12*ht)*k,(1-0.1*ht+Math.sin(t/260)*0.025)*k);   // 맞으면 납작, 평소엔 숨쉬듯
+          ctx.globalAlpha=1-dd; ctx.drawImage(im,-wid/2,-hgt,wid,hgt);
+          if(ht>0.6){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=(ht-0.6)/0.4*0.9; ctx.drawImage(im,-wid/2,-hgt,wid,hgt); }
+          ctx.restore();
+        }
         // 위험구역 통제선
         const tapeY=o.z-40;
         ctx.fillStyle='#f2c230'; quad(-ROADW*0.95,ROADW*0.95,tapeY,tapeY+60);
@@ -1624,7 +1656,7 @@ function render(t){
         for(let j=-8;j<8;j++) quad(j*52,j*52+26,tapeY,tapeY+60);
         const [bx]=px(0,o.z);
         const fs=Math.max(11,Math.min(23,27*s));
-        const bw=Math.min(W*0.62,Math.max(92,200*s)), bh=bw*0.25, by2=y-120*s-bh;
+        const bw=Math.min(W*0.62,Math.max(92,200*s)), bh=bw*0.25, by2=y-(V?500:120)*s-bh;   // 빌런이 있으면 머리 위
         const sw=bw*0.42, sh=bh*0.46, sy2=by2-sh*1.15;               // 위쪽 공사 표지판
         if(artOk('sign_top')){ const im=ART.sign_top, th=bw*0.26, tw=th*im.width/im.height;   // 공사 표지판: 그림 비율 그대로, 다리는 판 뒤로
           ctx.drawImage(im,bx-tw/2,by2-th*0.9,tw,th); }
@@ -1636,6 +1668,10 @@ function render(t){
           ctx.drawImage(ART['plate_brown'],bx-bw/2,by2,bw,bh); ctx.restore();
         } else plate(bx-bw/2,by2,bw,bh,Math.max(6,12*s),'#2f1c0c',['#f0d3a6','#a97a41'],['#b9834a','#8a5a2c','#5c3a1b'],'#ff9a4d77');
         label(o.name+' '+Math.max(0,o.hp),bx,by2+bh*0.56,bw*0.86,fs,'#fff3dc','#3a2110aa');
+        if(V){ const hw=bw*0.8, hh=Math.max(5,9*s), hx=bx-hw/2, hy=by2+bh+3*s;   // 체력 막대: 깎인 만큼 흰 잔상이 따라 줄어든다
+          ctx.fillStyle='#000a'; ctx.fillRect(hx-2,hy-2,hw+4,hh+4);
+          ctx.fillStyle='#fff'; ctx.fillRect(hx,hy,hw*Math.max(0,o.lag)/o.need,hh);
+          ctx.fillStyle='#ff4a3a'; ctx.fillRect(hx,hy,hw*Math.max(0,o.hp)/o.need,hh); }
       }
     }
 
@@ -1649,9 +1685,16 @@ function render(t){
       }else{ ctx.font=`${bs*0.7}px sans-serif`; ctx.fillText(AMMO[G.stage].i,X,Y-bs*0.7); }
     }
     for(const f of G.fx){
-      const [X,Y]=px(f.x,f.z), fs2=Math.max(14,44*sc(f.z))*(0.7+f.t);
-      ctx.globalAlpha=Math.min(1,f.t*3.3); ctx.font=`${fs2}px sans-serif`;
-      ctx.fillText('💥',X,Y-fs2*0.7); ctx.globalAlpha=1;
+      const [X,Y]=px(f.x,f.z), s3=sc(f.z);
+      if(f.d){                                                  // 튀는 조각
+        ctx.save(); ctx.translate(X,Y-f.h*s3); ctx.rotate(f.r); ctx.globalAlpha=Math.min(1,f.t*2.5);
+        ctx.fillStyle=f.c; ctx.fillRect(-f.s*s3/2,-f.s*s3*0.35,f.s*s3,f.s*s3*0.7); ctx.restore(); continue; }
+      const p=1-f.t/0.3, R=(f.big?110:55)*s3*(0.5+p), cy=Y-170*s3;   // 맞은 자리 번쩍임 + 퍼지는 고리
+      const g=ctx.createRadialGradient(X,cy,0,X,cy,R);
+      g.addColorStop(0,'#ffffff'); g.addColorStop(0.35,'#fff2a8'); g.addColorStop(1,'#ff8a1f00');
+      ctx.globalAlpha=1-p; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(X,cy,R,0,7); ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(1,5*s3*(1-p)); ctx.beginPath(); ctx.arc(X,cy,R*1.35,0,7); ctx.stroke();
+      ctx.globalAlpha=1;
     }
 
     /* ---- 퇴근 연출 ---- */
