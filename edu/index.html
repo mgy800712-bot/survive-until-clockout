@@ -806,7 +806,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=50';     // 이미지 캐시 무력화
+const AV='?v=51';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -1139,7 +1139,11 @@ const ROLES=[
 const MIX=[0,3,1,6,5,2,7,4,8,1,0,3,6,2,5,7,1,4,0,8];
 const SLOTS=(()=>{const a=[];for(let r=0;r<5;r++) for(const c of [0,-1,1,-2,2]) a.push([c,r]);return a;})();
 const CHARF=['r01','r02','r03','r04','r05','r06','r07','r08','r09','r10','r11','r12','r13','r14'];
-const lowImg=src=>{ const im=new Image(); im.fetchPriority='low'; im.src=src; return im; };   // 게임 그림은 첫 화면 뒤로 양보
+// 게임 그림·효과음은 첫 화면 그림이 다 온 뒤(늦어도 3초)에 받기 시작한다. 느린 데이터에서 90개를 한꺼번에 받으면 첫 화면이 12초 동안 비었다.
+const lowQ=[]; let lowGo=false;
+const lowSrc=(el,src)=>{ if(lowGo) el.src=src; else lowQ.push([el,src]); return el; }, lowImg=src=>lowSrc(new Image(),src);
+function lowStart(){ if(lowGo) return; lowGo=true; lowQ.forEach(([m,src])=>m.src=src); lowQ.length=0; }
+{ const t=new Image(); t.onload=t.onerror=lowStart; t.src='bg/title_bg.webp'; setTimeout(lowStart,3000); }
 const CHARS=CHARF.map(n=>lowImg('chars/'+n+'.webp'+AV));
 // 걸음: 모두 바로 뒤에서 본 좌우 대칭 그림이라, 발이 닿을 때마다 좌우로 뒤집으면 팔·다리가 함께 번갈아 나간다.
 const stepFlip=ph=>(Math.floor(ph/Math.PI)&1)?-1:1;
@@ -2054,7 +2058,7 @@ document.getElementById('snd').onclick=()=>{ muted=!muted; applyMute(); };
 // 음소거면 아무것도 틀지 않는다. 파일은 tools/build_audio.py 가 만든다.
 const SFXV={heart:.8,thunder:.6,safe:.55,danger:.5,rewind:.6,crew:.45,gear:.5,clear:.55,clock:.3,home:.7,alarm:.75,
   fire:.32,hit:.35,alert:.6,choice:.45,click:.4,joa:.6,mud:.55};
-const SFX={}; for(const n in SFXV){ const a=new Audio('audio/sfx_'+n+'.mp3'+AV); a.preload='auto'; SFX[n]=a; }
+const SFX={}; for(const n in SFXV){ const a=new Audio(); a.preload='auto'; SFX[n]=lowSrc(a,'audio/sfx_'+n+'.mp3'+AV); }   // 효과음도 첫 화면 뒤에
 const sfxLast={};
 // 휴대폰 진동(안드로이드만 — 아이폰 사파리는 지원 안 함). 소리를 끄면 진동도 끈다(사무실)
 const buzz=p=>{ try{ if(!muted&&navigator.vibrate) navigator.vibrate(p); }catch(e){} };
