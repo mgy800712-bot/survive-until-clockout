@@ -213,6 +213,7 @@
   #acBox .siro b{margin-top:-6px;padding:2px 12px;border-radius:99px;background:#8a1c14;border:1.5px solid #ffb3a8;color:#fff;
     font:900 13px/1.3 sans-serif;letter-spacing:1px;box-shadow:0 2px 6px #0008}   /* 이름표: 조아용의 반대 캐릭터 */
   @media (prefers-reduced-motion:reduce){#joaPop .ray,#joaPop img{animation:none}}
+  @media (max-width:340px){.bopt{font-size:12px;gap:5px}}   /* 320 폭 옛 소형 폰: 선택지를 한 줄로 */
   /* 단계 시작 제목 카드 — 번호·이름·시각·한 줄 주제가 1.8초 떴다 사라진다 */
   #stageCard{position:absolute;left:50%;top:44%;z-index:4;transform:translate(-50%,-50%);width:min(88%,380px);pointer-events:none;
     text-align:center;opacity:0;padding:14px 16px 13px;border-radius:18px;
@@ -251,7 +252,7 @@
 
   #accident{background:radial-gradient(120% 80% at 50% 28%,#5c1012 0%,#2a0607 55%,#120304 100%)}
   #acBox{width:100%;max-width:440px;word-break:keep-all}
-  .ov h2,.ov p,#banner{word-break:keep-all}
+  .ov h2,.ov p,#banner,#ending{word-break:keep-all}
   .alerthead{display:flex;align-items:center;justify-content:center;gap:8px;font-size:27px;font-weight:900;color:#ff5f5f;letter-spacing:-1px;text-shadow:0 0 20px #ff2a2a99;animation:pulse 1s infinite}
   .hz{height:9px;border-radius:3px;margin:9px 0 12px;background:repeating-linear-gradient(45deg,#f5c518 0 12px,#20140a 12px 24px)}
   .card{background:#1d1214f2;border:1px solid #ffffff26;border-radius:14px;overflow:hidden;text-align:left;box-shadow:0 10px 30px #00000066}
@@ -280,7 +281,7 @@
     font-size:clamp(26px,7.4vw,34px);letter-spacing:-1.5px;color:#ffe9a8;
     text-shadow:0 2px 0 #7a4a10,0 4px 12px #000c,0 0 26px #ffc65a4d}
   #endDesc{font-size:clamp(12.5px,3.6vw,14.5px);line-height:1.6;color:#dcebf7;text-shadow:0 2px 6px #000a}
-  #endStats{display:flex;gap:14px;justify-content:center;margin:16px 0 4px}
+  #endStats{display:flex;gap:clamp(6px,3vw,14px);justify-content:center;margin:16px 0 4px}
   .tile{position:relative;min-width:96px;padding:13px 14px 11px;
     background:linear-gradient(180deg,#2b3950 0%,#16202f 46%,#0d1622 100%);
     border:2px solid #6d8099;border-radius:14px;
@@ -288,7 +289,7 @@
   .tile:before{content:'';position:absolute;left:8px;right:8px;top:3px;height:32%;border-radius:10px;
     background:linear-gradient(180deg,#ffffff2b,#ffffff00)}
   .tile b{display:block;font-size:34px;line-height:1.05;letter-spacing:-1px;text-shadow:0 2px 5px #000c}
-  .tile span{display:block;margin-top:5px;font-size:12px;color:#c3d4e4}
+  .tile span{display:block;white-space:nowrap;margin-top:5px;font-size:12px;color:#c3d4e4}
   .tile.rw b{color:#8fd4ff} .tile.wn b{color:#ff9f6b}
   /* 안전 등급: 금빛 글자가 도장처럼 쾅 찍힌다 */
   .tile.gd b{color:#ffd65a;font-size:38px;animation:gdPop .5s .35s both cubic-bezier(.2,1.6,.4,1)}
@@ -686,7 +687,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=46';     // 이미지 캐시 무력화
+const AV='?v=47';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -958,7 +959,7 @@ function showBanner(ob){
   }else if(ob.t==='crate'){
     document.getElementById('bq').textContent=`${ob.icon} ${ob.name} 상자`;
     document.getElementById('bopts').innerHTML=
-      `<div class="bopt"><span>${ob.side<0?'◀ 왼쪽으로':'오른쪽으로 ▶'}</span><span>지나가면 대응이 한 단계 강해져요</span></div>`;
+      `<div class="bopt"><span>${ob.side<0?'◀ 왼쪽으로':'오른쪽으로 ▶'}</span><span>지나가면 대응 강화</span></div>`;
   }else if(ob.t==='gate'){
     document.getElementById('bq').textContent=ob.q;
     document.getElementById('bopts').innerHTML=
@@ -968,7 +969,7 @@ function showBanner(ob){
     document.getElementById('bq').textContent=`⚑ ${ob.name} — 처리할 위험 ${ob.need}건`;
     document.getElementById('bopts').innerHTML=
       `<div class="bopt"><span>${ammoImg()} 자동 대응</span><span>${AMMO[G.stage].t}</span></div>
-       <div class="bopt"><span><img class="bimg" src="ui/ic_t.webp${AV}" alt=""> 동료 ${G.crew}명</span><span>많을수록 빠르게 대응합니다</span></div>`;
+       <div class="bopt"><span><img class="bimg" src="ui/ic_t.webp${AV}" alt=""> 동료 ${G.crew}명</span><span>많을수록 빨리 처리</span></div>`;
   }
   banner.classList.add('on');
 }
