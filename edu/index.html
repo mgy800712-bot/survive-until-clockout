@@ -213,6 +213,27 @@
   #acBox .siro b{margin-top:-6px;padding:2px 12px;border-radius:99px;background:#8a1c14;border:1.5px solid #ffb3a8;color:#fff;
     font:900 13px/1.3 sans-serif;letter-spacing:1px;box-shadow:0 2px 6px #0008}   /* 이름표: 조아용의 반대 캐릭터 */
   @media (prefers-reduced-motion:reduce){#joaPop .ray,#joaPop img{animation:none}}
+  /* 단계 시작 제목 카드 — 번호·이름·시각·한 줄 주제가 1.8초 떴다 사라진다 */
+  #stageCard{position:absolute;left:50%;top:44%;z-index:4;transform:translate(-50%,-50%);width:min(88%,380px);pointer-events:none;
+    text-align:center;opacity:0;padding:14px 16px 13px;border-radius:18px;
+    background:linear-gradient(180deg,#06213acc,#030f1de6);border:1.5px solid #7af0ffaa;box-shadow:0 0 34px #47d8ff55,inset 0 0 22px #47d8ff22}
+  #stageCard.on{animation:cardIn 1.9s ease both}
+  #stageCard .no{display:inline-block;padding:2px 12px;border-radius:99px;background:#64e7ff;color:#04202f;font-weight:900;font-size:13px;letter-spacing:.5px}
+  #stageCard b{display:block;margin-top:7px;font-size:clamp(24px,7vw,32px);font-weight:900;letter-spacing:-1px;color:#fff;
+    text-shadow:0 2px 0 #0a3550,0 0 18px #47d8ffaa}
+  #stageCard small{display:block;margin-top:5px;font-size:clamp(12.5px,3.7vw,14.5px);font-weight:700;color:#cfe9f7}
+  #stageCard small i{font-style:normal;color:#ffd79b;font-weight:900;margin-right:6px}
+  @keyframes cardIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}
+    22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-62%)}}
+  /* 처음 하는 사람: 첫 갈림길에서 손가락이 좌우로 움직이며 조작을 알려 준다 (한 번이라도 끌면 사라짐) */
+  #hint{position:absolute;left:50%;bottom:23%;z-index:3;transform:translateX(-50%);pointer-events:none;display:none;text-align:center;
+    font-weight:900;font-size:clamp(14px,4.2vw,16px);color:#fff;text-shadow:0 0 3px #000,0 2px 4px #000}
+  #hint.on{display:block}
+  #hint i{display:block;font-style:normal;font-size:40px;animation:hintSwipe 1.4s ease-in-out infinite}
+  #hint span{display:inline-block;white-space:nowrap;margin-top:2px;padding:4px 14px;border-radius:99px;background:#041320cc;border:1px solid #7af0ff88}
+  @keyframes hintSwipe{0%,100%{transform:translateX(-70px) rotate(-12deg)}50%{transform:translateX(70px) rotate(12deg)}}
+  @media (prefers-reduced-motion:reduce){#stageCard.on{animation:cardFade 1.9s ease both}#hint i{animation:none}}
+  @keyframes cardFade{0%,100%{opacity:0}12%,80%{opacity:1}}
 
   /* ---------- 오버레이 ---------- */
   .ov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;overflow-y:auto;padding:24px 20px;text-align:center;background:#060a12e8;backdrop-filter:blur(3px);z-index:5}
@@ -499,6 +520,8 @@
   <button id="snd" aria-label="소리 켜기 끄기">🔊</button>
 
   <div id="banner"><div id="btext"><div id="bq"></div><div id="bopts"></div></div><div id="bicon"></div></div>
+  <div id="stageCard" aria-live="polite"><span class="no"></span><b></b><small></small></div>
+  <div id="hint" aria-hidden="true"><i>👆</i><span>좌우로 끌어서 고르세요</span></div>
   <div id="joaPop" aria-hidden="true"><i class="ray"></i><span class="who"><img src="ui/joa_s0.webp" alt=""><span class="thumb">👍</span></span><b><span style="animation-delay:0.20s">조</span><span style="animation-delay:0.28s">아</span><span style="animation-delay:0.36s">용</span><span style="animation-delay:0.44s">!</span></b><small></small></div>
 
   <!-- 시작 -->
@@ -766,7 +789,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=43';     // 이미지 캐시 무력화
+const AV='?v=44';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -796,13 +819,13 @@ function setTargetFromClient(cx){
   G.tx=Math.max(-ROADW+30,Math.min(ROADW-30,((cx-r.left)/r.width-0.5)*2*ROADW*1.15));
 }
 let dragging=false;
-cv.addEventListener('pointerdown',e=>{dragging=true;if(G)setTargetFromClient(e.clientX);});
+cv.addEventListener('pointerdown',e=>{dragging=true;if(G){ G.touched=1; setTargetFromClient(e.clientX); }});
 cv.addEventListener('pointermove',e=>{if(dragging&&G)setTargetFromClient(e.clientX);});
 addEventListener('pointerup',()=>dragging=false);
 addEventListener('keydown',e=>{
   if(!G)return;
-  if(e.key==='ArrowLeft')G.tx=-110;
-  if(e.key==='ArrowRight')G.tx=110;
+  if(e.key==='ArrowLeft'){ G.tx=-110; G.touched=1; }
+  if(e.key==='ArrowRight'){ G.tx=110; G.touched=1; }
 });
 
 /* ============================= 진행 로직 ============================= */
@@ -1190,9 +1213,20 @@ function setClock(txt){                                           // 시각이 �
   if(typeof sfx==='function') sfx('clock');
   clearTimeout(box._t); box._t=setTimeout(()=>box.classList.remove('tick'),1250);
 }
+// 단계 시작 제목 카드: 단계마다 한 줄 주제
+const STAGE_SUB=['몰려드는 업무, 혼자 다 떠안지 않기','폭언·위협 앞에서 나를 먼저 지키기','계절이 바뀌면 안전수칙도 바뀐다',
+                 '지친 동료의 신호를 알아채기','지진·화재, 침착하게 대피하기'];
+function stageCard(i){
+  if(document.getElementById('joaPop').classList.contains('on')) return setTimeout(()=>stageCard(i),250);   // 보스 해결 조아용이 사라진 뒤에
+  const el=document.getElementById('stageCard');
+  el.querySelector('.no').textContent=(i+1)+'단계'; el.querySelector('b').textContent=STAGES[i].name.replace(/^\d+\.\s*/,'');
+  el.querySelector('small').innerHTML=`<i>${STAGES[i].clock}</i>${STAGE_SUB[i]}`;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
 function setThemeHud(th){
   const T=TH[th], c=document.getElementById('clock'), f=document.getElementById('dayFill');
   setClock(T.clock);
+  if(th>=1&&th<=5&&G&&G.mode==='run') stageCard(th-1);
   document.getElementById('stageName').textContent=T.name||STAGES[th-1].name;
   const m=+T.clock.slice(0,2)*60 + +T.clock.slice(3);                 // 하루 진행: 08:50 → 18:00
   f.style.width=Math.max(0,Math.min(1,(m-530)/550))*100+'%';
@@ -1535,6 +1569,7 @@ function render(t){
     /* ---- 업데이트 ---- */
     let near=null;
     for(const o of objs) if(!o.done && (!near||o.z<near.z)) near=o;
+    document.getElementById('hint').classList.toggle('on',G.mode==='run'&&!G.touched&&!!near&&near.t==='gate'&&G.stage===0);   // 첫 갈림길 조작 안내
     if(G.mode==='run'){
       let sp=620;
       if(near && near.z<2000 && near.t!=='door') sp=330;          // 읽을 시간 확보
