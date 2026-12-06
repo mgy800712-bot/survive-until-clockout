@@ -30,3 +30,17 @@ for k in range(5):
         out = os.path.join(HERE, '..', 'ui', f'vil{k}{suf}.webp')
         Image.fromarray(rgba, 'RGBA').save(out, 'WEBP', quality=88, method=6)
         print(f'vil{k}{suf}', (x1 - x0, y1 - y0), os.path.getsize(out) // 1024, 'KB')
+
+# 오답 연출 시러용 — 용인런 「시러용」(조아용의 짝, 사용자 제작) 캐릭터 시트 첫 칸: 정면 팔짱, 날개 활짝 → ui/siro.webp
+#   배경이 밝은 무채색 회색이라 '채도'로 몸을 가르고, 바닥 그림자(회색)는 버린다.
+s = np.array(Image.open(os.path.join(HERE, '..', '..', '용인런', 'Assets', '시러용-3D-캐릭터시트-v1.png')).convert('RGB'))[24:423, 24:503]
+m = ((s.max(2).astype(int) - s.min(2)) > 18).astype(np.uint8)
+n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)))
+m = (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
+cnt, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+m = cv2.drawContours(np.zeros_like(m), cnt, -1, 255, -1)          # 눈 흰자·이빨 같은 안쪽 구멍 메우기
+al = cv2.GaussianBlur(cv2.erode(m, np.ones((2, 2), np.uint8)), (3, 3), 0)
+im = Image.fromarray(np.dstack([s, al]), 'RGBA'); im = im.crop(im.getbbox())
+im = im.resize((round(im.width * 260 / im.height), 260), Image.LANCZOS)
+im.save(os.path.join(HERE, '..', 'ui', 'siro.webp'), 'WEBP', quality=88, method=6)
+print('siro', im.size)

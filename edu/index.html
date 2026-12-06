@@ -203,6 +203,11 @@
   @keyframes joaWig{50%{transform:rotate(-7deg) translateY(-4px)}}
   @keyframes joaThumb{0%{transform:scale(0) rotate(-50deg)}60%{transform:scale(1.35) rotate(12deg)}100%{transform:none}}
   @keyframes joaHop{0%{transform:translateY(16px) scale(.3);opacity:0}60%{transform:translateY(-9px) scale(1.15);opacity:1}100%{transform:none;opacity:1}}
+  /* 오답이면 시러용(조아용의 짝): 붉은 빛살·붉은 글자 */
+  #joaPop.bad .ray{background:repeating-conic-gradient(#ff6a5aaa 0 9deg,#ff6a5a00 9deg 22deg)}
+  #joaPop.bad b{color:#ffd9d2;-webkit-text-stroke-color:#8a1c14;text-shadow:0 5px 0 #8a1c14,0 8px 14px #000a}
+  #joaPop.bad small{background:#8a1c14e8;border-color:#ffb3a8}
+  #acBox .siro{display:block;height:min(12vh,92px);margin:0 auto -2px;filter:drop-shadow(0 4px 10px #000c);animation:joaWig .45s 3 ease-in-out}
   @media (prefers-reduced-motion:reduce){#joaPop .ray,#joaPop img{animation:none}}
 
   /* ---------- 오버레이 ---------- */
@@ -507,6 +512,7 @@
   <!-- 사고 3초 전 -->
   <div class="ov" id="accident">
     <div id="acBox">
+      <img class="siro" src="ui/siro.webp" alt="">
       <div class="alerthead">⚠ 사고 3초 전</div>
       <h2 id="acTitle"></h2>
       <div class="hz"></div>
@@ -737,7 +743,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=34';     // 이미지 캐시 무력화
+const AV='?v=35';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -783,7 +789,7 @@ const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00; return (c>=0&&c<1117
 function applyOpt(o,side){
   if(o.kind==='danger'){ accident(o,side); return; }
   if(o.kind==='safe'){ jump(); sfx('safe'); if((o.crew||0)>0) setTimeout(()=>sfx('crew'),170); }
-  if(o.kind==='soso') sfx('danger');
+  if(o.kind==='soso'){ sfx('danger'); joaPop(0,1); }
   G.crew=Math.max(0,G.crew+(o.crew||0));
   const d=o.d||{}; const k=['h','p','s','t'];
   G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
@@ -810,10 +816,15 @@ function accident(o,other){
 // 보스 통과 축하 — 단계마다 다른 축하 조아용(설정화 승리 줄 5칸) + 그 단계의 교훈 한 줄
 // ponytail: 엄지는 이모지 — 엄지척 조아용 그림(⑳)을 받으면 joa_s0~4 만 바꾸고 .thumb 을 뺄 것
 const JOA_LINE=['우선순위 보고 조아용','혼자 참지 않아 조아용','보호구 착용 조아용','동료 챙겨서 조아용','대피 완료 조아용'];
-function joaPop(k){
+function joaPop(k,bad){                                                 // bad = 아쉬운 선택 → 시러용이 팔짱 끼고 등장
   const el=document.getElementById('joaPop');
-  el.querySelector('img').src=ART['joa_s'+k].src; el.querySelector('small').textContent=JOA_LINE[k];
-  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); setTimeout(()=>sfx('joa'),150);   // '해결' 소리 바로 뒤에 뿅
+  el.classList.toggle('bad',!!bad);
+  el.querySelector('img').src=bad?'ui/siro.webp'+AV:ART['joa_s'+k].src;
+  el.querySelectorAll('b span').forEach((sp,i)=>sp.textContent=(bad?'시러용!':'조아용!')[i]);
+  el.querySelector('.thumb').textContent=bad?'💢':'👍';
+  el.querySelector('small').textContent=bad?'아쉬운 선택은 시러용':JOA_LINE[k];
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  if(!bad) setTimeout(()=>sfx('joa'),150);                               // '해결' 소리 바로 뒤에 뿅 (오답은 위험음이 이미 울림)
 }
 document.getElementById('joaPop').addEventListener('animationend',e=>{ if(e.target.id==='joaPop') e.target.classList.remove('on'); });
 /* 빌런이 맞을 때: 가슴 높이 번쩍임 + 빌런 몸에서 떨어져 튀는 조각(종이·구름·불꽃…) */
@@ -1207,7 +1218,7 @@ function drawWeather(T,a,t){
 const ART={};
 const ITEMART={'업무 매뉴얼':'it_manual','비상벨·청원경찰':'it_bell','안전표지·통제선':'it_sign','현장 무전기':'it_radio',
   'EAP 상담 연계':'it_eap','방연마스크':'it_mask','옥내소화전':'it_hydrant'};   // 길에서 줍는 아이템 그림 (없으면 이모지)
-for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_top','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',
+for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_L','joa_R','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',
   'vil0','vil1','vil2','vil3','vil4','vil0h','vil1h','vil2h','vil3h','vil4h',...Object.values(ITEMART)]){
   const im=new Image(); im.src='ui/'+n+'.webp'+AV; ART[n]=im;
 }
@@ -1505,9 +1516,11 @@ function render(t){
           if(artOk(pl)) ctx.drawImage(ART[pl],x0,y0,w,h);
           else plate(x0,y0,w,h,r,'#141d36',['#ffe2a6','#c9953f'],['#3a4f8f','#22336a','#141f45'],'#ffd27a88');
           ctx.restore();
-          if(artOk('joa_top')){                                        // 조아용: 윗테에 턱 걸치고 갸웃
-            const im=ART.joa_top, fw=w*0.22, fh=fw*im.height/im.width;
-            ctx.save(); ctx.translate(x0+w/2,y0+h*0.09); ctx.rotate(Math.sin(t/380+(side==='L'?0:2))*0.1); ctx.drawImage(im,-fw/2,-fh/2,fw,fh); ctx.restore();
+          const jn='joa_'+side;                                          // 공식 3D 조아용: 판마다 다른 자세로 윗테에 서서 들썩
+          if(artOk(jn)){
+            const im=ART[jn], fh=w*0.3, fw=fh*im.width/im.height, hop=Math.abs(Math.sin(t/300+(side==='L'?0:1.6)))*h*0.04;
+            ctx.save(); ctx.translate(x0+w/2,y0+h*0.13-hop); ctx.rotate(Math.sin(t/380+(side==='L'?0:2))*0.08);
+            ctx.drawImage(im,-fw/2,-fh,fw,fh); ctx.restore();
           }
           ctx.textAlign='center'; ctx.textBaseline='middle';
           label(opt.short,x0+w/2,y0+h/2,w*0.66,Math.max(11,Math.min(26,w*0.14)),'#ffffff','#0a1424');   // 반도체 칩 유리판 한가운데, 흰 글자
