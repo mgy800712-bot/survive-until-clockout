@@ -4,6 +4,20 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>퇴근까지 살아남기</title>
+<meta name="description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 5분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:site_name" content="퇴근까지 살아남기" />
+<meta property="og:title" content="퇴근까지 살아남기 · 용인특례시 직원 안전교육 게임" />
+<meta property="og:description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 5분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상" />
+<meta property="og:url" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/" />
+<meta property="og:image" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/ui/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<!-- 첫 화면 그림을 가장 먼저 받는다 (느린 모바일 데이터에서 게임 그림 90개에 밀려 12초 뒤에야 떴다) -->
+<link rel="preload" as="image" href="bg/title_bg.webp" fetchpriority="high">
+<link rel="preload" as="image" href="ui/logo.webp" fetchpriority="high">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overflow:hidden;background:#0e1420;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fff;user-select:none}
@@ -792,7 +806,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=49';     // 이미지 캐시 무력화
+const AV='?v=50';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -1125,7 +1139,8 @@ const ROLES=[
 const MIX=[0,3,1,6,5,2,7,4,8,1,0,3,6,2,5,7,1,4,0,8];
 const SLOTS=(()=>{const a=[];for(let r=0;r<5;r++) for(const c of [0,-1,1,-2,2]) a.push([c,r]);return a;})();
 const CHARF=['r01','r02','r03','r04','r05','r06','r07','r08','r09','r10','r11','r12','r13','r14'];
-const CHARS=CHARF.map(n=>{const im=new Image(); im.src='chars/'+n+'.webp'+AV; return im;});
+const lowImg=src=>{ const im=new Image(); im.fetchPriority='low'; im.src=src; return im; };   // 게임 그림은 첫 화면 뒤로 양보
+const CHARS=CHARF.map(n=>lowImg('chars/'+n+'.webp'+AV));
 // 걸음: 모두 바로 뒤에서 본 좌우 대칭 그림이라, 발이 닿을 때마다 좌우로 뒤집으면 팔·다리가 함께 번갈아 나간다.
 const stepFlip=ph=>(Math.floor(ph/Math.PI)&1)?-1:1;
 function star4(x,y,r){ ctx.beginPath(); for(let k=0;k<8;k++){ const a=k*Math.PI/4, q=k%2?r*0.36:r; ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q); } ctx.closePath(); ctx.fill(); }
@@ -1192,7 +1207,7 @@ TH.push({...TH[0],hall:0,name:'청사 정문',clock:'08:55',pat:'tile'}, {...TH[
    출근길만 .55: 지평선을 내려 용인시청이 상태창·안내창 아래로 다 보이게(make_bg HZ_JOB 과 같게). 정문에 다가가면 G.hz 가 .352 로 부드럽게 올라간다 */
 [['bg/0_commute.webp',.55,.31],['bg/1_office.webp',.352,.50],['bg/2_civil.webp',.352,.50],['bg/3_field.webp',.352,.50],
  ['bg/4_peer.webp',.352,.50],['bg/5_evac.webp',.352,.50],['bg/6_home.webp',.352,.50],['bg/0b_gate_in.webp',.352,.50],['bg/5b_gate_out.webp',.352,.50]]
- .forEach(([img,hzf,ew],i)=>{ TH[i].hzf=hzf; TH[i].ew=ew; TH[i].im=new Image(); TH[i].im.src=img+AV; });
+ .forEach(([img,hzf,ew],i)=>{ TH[i].hzf=hzf; TH[i].ew=ew; TH[i].im=lowImg(img+AV); });
 /* 길 색(먼·중간·가까운) — 위 그림들의 길 한가운데서 roadTone 과 같은 방식으로 미리 뽑아 둔 값.
    인터넷 없이 파일로 열면(file://) 그림 픽셀을 못 읽어 길이 엉뚱한 단색이 되므로 적어 둔다. 배경을 바꾸면 다시 잴 것 */
 [['#b8ae96','#9a9388','#8a857b'],['#fdf3e0','#f9f0df','#e5dccd'],['#fbf1d7','#f9f0df','#e5dece'],['#cbbeb1','#c0ab96','#a78d7a'],
@@ -1352,10 +1367,10 @@ const ITEMART={'업무 매뉴얼':'it_manual','비상벨·청원경찰':'it_bell
   'EAP 상담 연계':'it_eap','방연마스크':'it_mask','옥내소화전':'it_hydrant'};   // 길에서 줍는 아이템 그림 (없으면 이모지)
 for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_L','joa_R','siro','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',
   'vil0','vil1','vil2','vil3','vil4','vil0h','vil1h','vil2h','vil3h','vil4h',...Object.values(ITEMART)]){
-  const im=new Image(); im.src='ui/'+n+'.webp'+AV; ART[n]=im;
+  ART[n]=lowImg('ui/'+n+'.webp'+AV);
 }
 const artOk=n=>ART[n]&&ART[n].complete&&ART[n].naturalWidth>0;
-const AMI=['am0','am1','am2','am3','am4'].map(n=>{const im=new Image(); im.src='ui/'+n+'.webp'+AV; return im;});
+const AMI=['am0','am1','am2','am3','am4'].map(n=>lowImg('ui/'+n+'.webp'+AV));
 /* 9분할: 모서리는 그대로, 가장자리는 늘리고, 가운데는 글자 없는 줄을 늘려 채운다 */
 function nine(n,x,y,w,h,ins){
   const im=ART[n], sw=im.naturalWidth, sh=im.naturalHeight;

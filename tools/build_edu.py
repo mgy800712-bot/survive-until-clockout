@@ -54,6 +54,22 @@ cut('/* ---------- 관리자 모드 ---------- */', "document.getElementById('bt
     '관리자 모드 스크립트 (A키·시계 3탭)')
 cut('  <!-- QR -->', '  <!-- 엔딩 -->', 'QR 창 마크업')
 rep('  <button id="qr" aria-label="QR 코드 보기">▣ QR</button>\n', '', 'QR 버튼')
+# 카톡·문자로 링크를 보내면 뜨는 미리보기 카드 (그림은 tools/make_og.py 로 만든 ui/og.jpg)
+OG_URL = 'https://mgy800712-bot.github.io/survive-until-clockout/edu/'
+OG_DESC = '출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 5분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상'
+rep('<title>퇴근까지 살아남기</title>\n', f'''<title>퇴근까지 살아남기</title>
+<meta name="description" content="{OG_DESC}" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:site_name" content="퇴근까지 살아남기" />
+<meta property="og:title" content="퇴근까지 살아남기 · 용인특례시 직원 안전교육 게임" />
+<meta property="og:description" content="{OG_DESC}" />
+<meta property="og:url" content="{OG_URL}" />
+<meta property="og:image" content="{OG_URL}ui/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+''', '링크 미리보기(og)')
 rep('      <img id="startQr" src="ui/qr.webp" alt="게임 링크 QR 코드">\n', '', '시작화면 QR 이미지')
 cut('  #qr{position:absolute', '  #admin{background:', 'QR 버튼 CSS')
 cut('  #admin{background:', '  #qrBox{gap:14px}', '관리자 모드 CSS')
@@ -401,7 +417,7 @@ rep("const bgOk=T=>T.im&&T.im.complete&&T.im.naturalWidth>0;",
     + '].forEach((t,i)=>{ TH[i].tone=t; });\n'
     + "const bgOk=T=>T.im&&T.im.complete&&T.im.naturalWidth>0;", '길 색 미리 계산')
 
-assert not re.search(r'https?://', s), '외부 주소가 남아 있다'
+assert not re.search(r'https?://', re.sub(r'<meta property="og:(url|image)"[^>]*>', '', s)), '외부 주소가 남아 있다'   # og 미리보기 주소는 요청을 만들지 않는다
 
 # ── 담당자용 이수 코드 확인 도구 (게임과 같은 검사식) ─────────────────
 _ab = re.search(r"const CODE_AB='([^']+)'", s).group(1)
@@ -478,7 +494,7 @@ if os.path.isdir(DST):
     KEEP_DIR = r'C:\Users\mgy80\Desktop\퇴근까지살아남기_새소재'
     for dp, _, fns in os.walk(DST):
         for fn in fns:
-            if fn.lower().endswith(('.png', '.jpg', '.jpeg')) and os.path.isdir(KEEP_DIR):
+            if fn.lower().endswith(('.png', '.jpg', '.jpeg')) and fn != 'og.jpg' and os.path.isdir(KEEP_DIR):   # og.jpg 는 빌드 결과물
                 shutil.move(os.path.join(dp, fn), os.path.join(KEEP_DIR, fn))
                 print('  옮김(빌드 폴더에 있던 그림 → 새소재):', fn)
     shutil.rmtree(DST)
