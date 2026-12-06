@@ -668,13 +668,13 @@ const STAGES = [
     R:{short:"엘리베이터", text:"빠른 엘리베이터를 탄다", kind:'danger',
        why:"화재 시 엘리베이터는 정전·연기 유입으로 갇힘 사고가 발생합니다.",
        good:"반드시 계단으로, 자세를 낮춰 연기를 피해 대피하세요."}},
-   {t:'gate', q:"건물 밖 집결지에 도착했다.",
-    L:{short:"바로 귀가", text:"무사하니 그대로 퇴근한다", kind:'soso', crew:-3, d:S(0,0,-10,-10)},
-    R:{short:"인원 확인", text:"인원 확인, 미확인자는 지휘자에게", kind:'safe', crew:+3, d:S(5,0,10,10)}},
    {t:'pit', name:'연기 자욱한 통로', side:-1, crew:-3, d:S(-5,-5,-15,0)},
    {t:'crate', icon:'😷', name:'방연마스크', side:+1},
    {t:'crate', icon:'🧯', name:'옥내소화전', side:-1},
    {t:'boss', name:"화재 · 대피", need:18},
+   {t:'gate', q:"건물 밖 집결지에 도착했다.",
+    L:{short:"바로 귀가", text:"무사하니 그대로 퇴근한다", kind:'soso', crew:-3, d:S(0,0,-10,-10)},
+    R:{short:"인원 확인", text:"인원 확인, 미확인자는 지휘자에게", kind:'safe', crew:+3, d:S(5,0,10,10)}},
    {t:'door', kind:'out', label:'청사 정문 · 퇴근', sub:'대피를 마쳤다. 정문을 나서면 퇴근입니다'}
   ]}
 ];
@@ -684,7 +684,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=44';     // 이미지 캐시 무력화
+const AV='?v=45';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -1082,7 +1082,7 @@ function themeNow(){
   if(G.stage>=STAGES.length) return 6;          // 퇴근 정문 통과 후
   const d=objs.find(o=>o.t==='door'&&!o.done);
   if(G.stage===0&&G.idx===0) return d&&d.z<2600?7:0;   // 출근길 → 정문 앞
-  if(d&&d.kind==='out'&&d.z<2600) return 8;             // 퇴근 정문 앞
+  if(d&&d.kind==='out'&&(d.z<2600||G.idx>=7)) return 8;   // 퇴근 정문 앞 (5단계 7번 '건물 밖 집결지'부터 바깥)
   return G.stage+1;
 }
 function setClock(txt){                                           // 시각이 바뀌면 크게 알린다
@@ -1435,6 +1435,9 @@ function render(t){
     const th=themeNow();
     if(th!==G.th){ G.thPrev=G.th===undefined?th:G.th; G.th=th; G.thT=G.th===G.thPrev?1:0; setThemeHud(th); if(cur>=0) playBgm(bgmFor(th)); }
     G.thT=Math.min(1,G.thT+dt/1.2);
+    /* 5단계 연기: 0 지진·1 경보·2 연기 복도·3 늪·4~5 상자·6 화재 보스·7 집결지 — 연기 복도부터 보스까지 천장에 연기, 복도를 지나면 낮은 자세 */
+    const smT=G.th===5&&G.idx>=2&&G.idx<=6?1:0, lowT=smT&&G.idx>=3?1:0, ek=Math.min(1,dt*1.5);
+    G.smk=(G.smk||0)+(smT-(G.smk||0))*ek; G.low=(G.low||0)+(lowT-(G.low||0))*ek;
     if(G.th===5) setClock('17:5'+Math.min(4,Math.floor(G.idx*5/STAGES[4].objs.length)));   // 퇴근 직전: 한 고비마다 1분씩 째깍 (17:50→17:54, 정문 17:55)
     /* 음악은 실제로 달리는 동안만 (시작·사고·엔딩 화면에서는 멈춤) */
     if(cur>=0){ const a=bgmNow(), want=(G.mode==='run'||G.mode==='outro'||G.mode==='end')&&!muted;
@@ -1781,6 +1784,9 @@ function render(t){
     const [gx,gy2]=px(G.x,CAM+40);                                  // 무리 아래 빛무리
     ctx.save(); ctx.globalAlpha=0.28; ctx.fillStyle='#8ecbff';
     ctx.beginPath(); ctx.ellipse(gx,gy2,120*sc(CAM+40)*kx(),34*sc(CAM+40)*kx(),0,0,7); ctx.fill(); ctx.restore();
+    if(G.low>0.3){ const [lx,ly]=px(G.x,CAM+40+58*3); ctx.save(); ctx.globalAlpha=Math.min(1,(G.low-0.3)*2);
+      ctx.font='800 13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; const tx='🙇 낮은 자세 · 코·입 막고', tw=ctx.measureText(tx).width+20;
+      ctx.fillStyle='#0b1526d9'; ctx.beginPath(); ctx.roundRect(lx-tw/2,ly-70,tw,26,13); ctx.fill(); ctx.fillStyle='#9ff0c4'; ctx.fillText(tx,lx,ly-57); ctx.restore(); }
     for(let i=shown-1;i>=0;i--){
       const sl=SLOTS[i%SLOTS.length], col=sl[0], row=sl[1];          // 주인공이 한가운데
       const wx=G.x+col*44+(row%2?10:-10), wz=CAM+row*58;
@@ -1799,7 +1805,7 @@ function render(t){
         const lean=Math.sin(ph)*0.07*(1-jp);
         // 점프: 뛰기 전 웅크림(무게가 실린 느낌) → 공중에서 늘어남(무릎 당겨 뛰기는 꼭대기에서 몸을 접음) → 착지 때 푹 눌림
         const crouch=jt>0&&pg<0.12?Math.sin(pg/0.12*Math.PI):0, land=jt>0&&pg>0.88?Math.sin((pg-0.88)/0.12*Math.PI):0;
-        const sy=jt>0 ? (crouch||land ? 1-0.16*(crouch||land) : sty===1 ? 1-0.13*Math.sin(jq*Math.PI*2-Math.PI/2)*0.5-0.065 : 1+0.08*jp) : 0.955+0.075*step, sx=1/Math.sqrt(sy);
+        const sy=(jt>0 ? (crouch||land ? 1-0.16*(crouch||land) : sty===1 ? 1-0.13*Math.sin(jq*Math.PI*2-Math.PI/2)*0.5-0.065 : 1+0.08*jp) : 0.955+0.075*step), sx=1/Math.sqrt(sy)*(1+0.06*(G.low||0));   // 연기 속 낮은 자세: 아래 ctx.scale 에서 키만 줄인다
         ctx.save();
         ctx.globalAlpha=0.25*(1-jp*0.6); ctx.fillStyle='#000';
         ctx.beginPath(); ctx.ellipse(X,Y,wid*0.34*(1-jp*0.25)*(1-0.12*step),hgt*0.07,0,0,7); ctx.fill();
@@ -1814,7 +1820,7 @@ function render(t){
           ctx.globalAlpha=a; ctx.drawImage(sp,X-wid*sx/2,Y-bob-hop*k-hgt*sy,wid*sx,hgt*sy); }
         ctx.globalAlpha=1;
         ctx.save(); ctx.translate(X,Y-bob-hop); ctx.rotate(lean);
-        ctx.scale(sx*(jp>0.02?1:stepFlip(ph)),sy);   // 옆으로 납작해지는 '제자리 한 바퀴'는 종이인형처럼 보여 뺐다
+        ctx.scale(sx*(jp>0.02?1:stepFlip(ph)),sy*(1-0.26*(G.low||0)));   // 옆으로 납작해지는 '제자리 한 바퀴'는 종이인형처럼 보여 뺐다
         ctx.drawImage(sp,-wid/2,-hgt,wid,hgt);
         ctx.restore();
         if(jp>0.3&&i<6){                                              // 꼭대기에서 반짝이
@@ -1831,6 +1837,14 @@ function render(t){
       }
     }
     drawWx(t);
+    if(G.smk>0.01){ const k=G.smk; ctx.save();                    // 연기는 천장부터 찬다 → 바닥 쪽만 맑다 (그래서 낮은 자세)
+      const g=ctx.createLinearGradient(0,0,0,H*0.6); g.addColorStop(0,`rgba(26,23,24,${0.94*k})`); g.addColorStop(0.5,`rgba(44,40,40,${0.8*k})`); g.addColorStop(1,'rgba(60,56,56,0)');
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.6);
+      for(let i=0;i<8;i++){ const m=W+260, x=(((i*W/7+t*0.016*(i%2?1:-1)*(calmMotion?0:1))%m)+m)%m-130,
+          y=H*(0.4+0.07*Math.sin(i*1.7+(calmMotion?0:t/1400))), r=W*(0.17+0.04*(i%3));
+        const pg=ctx.createRadialGradient(x,y,0,x,y,r); pg.addColorStop(0,`rgba(52,48,48,${0.6*k})`); pg.addColorStop(1,'rgba(52,48,48,0)');
+        ctx.fillStyle=pg; ctx.fillRect(x-r,y-r,r*2,r*2); }
+      ctx.restore(); }
     if(G.slow){ const k=1-G.slow.t/SLOW, g=ctx.createRadialGradient(W/2,H*.55,H*.22,W/2,H*.55,H*.55);   // 붉은 테두리가 조여 옴
       g.addColorStop(0,'#c0000000'); g.addColorStop(1,`rgba(192,0,0,${(.45+.3*k).toFixed(2)})`); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
     if(G.mode==='accident'){
