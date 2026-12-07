@@ -339,12 +339,12 @@ function openCert(){
 rep("document.getElementById('btnAgain').onclick=()=>{",
     EDU_JS + "document.getElementById('btnAgain').onclick=()=>{", '교육용 스크립트(연락처·퀴즈·확인서)')
 
-rep("  show('ending'); resumeBgm();",
+rep("  show('ending'); kind==='fail'?resumeBgm():playBgm(6);",
     "  document.getElementById('endContacts').innerHTML=contactsHTML(false);\n"
     "  quizDone=false;                                     // 새 판이면 이해도 확인도 새로\n"
     "  { const fin=G.stage>=STAGES.length, bc=document.getElementById('btnCert');   // 이수는 18:00 퇴근까지 해낸 판만\n"
     "    bc.disabled=!fin; bc.textContent=fin?'이해도 확인 · 이수':'끝까지 퇴근해야 이수됩니다'; }\n"
-    "  show('ending'); resumeBgm();",
+    "  show('ending'); kind==='fail'?resumeBgm():playBgm(6);",
     '엔딩에 연락처 + 퀴즈 초기화')
 
 # ── 5) 시작 화면 안내 (QR 자리) ──────────────────────────────────

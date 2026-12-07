@@ -24,7 +24,8 @@ MUSIC = {
     'bgm_3.mp3': 'The_Morning_Path.mp3',       # 3단계 사계절 현장 · 모험 (약 106BPM)
     'bgm_4.mp3': 'Rest_for_the_Afternoon.mp3', # 4단계 동료 · 따뜻 (약 83BPM)
     'bgm_5.mp3': 'Precision_Maneuver.mp3',     # 5단계 재난 대피 · 긴박 (약 140BPM)
-    'bgm_home.mp3': 'Home_by_Sunset.mp3',    # 18:00 퇴근길·엔딩 (반복)
+    'bgm_home.mp3': 'Home_by_Sunset.mp3',    # 18:00 퇴근길 (반복)
+    'bgm_end.mp3': '수고했어_오늘도.mp3',     # 엔딩 화면(무사·아슬아슬 퇴근) — 2026-12-07 ㉙ 주변 소리 프롬프트로 제미나이가 대신 만든 곡
 }
 ALARM = ('sfx_alarm.mp3', 'Before_The_Impact.mp3', 3.2)   # 사고 3초 전 화면
 SFX = {
@@ -51,7 +52,8 @@ SFX = {
 # 반복할 때 어색한 곳을 잘라 낸다 (앞 초, 뒤 초) — 0.1초 단위 음량을 재서 정함
 CUT = {'bgm_2.mp3': (4.2, 0),     # 처음 4초가 거의 무음 → 반복마다 뚝 끊김
        'bgm_3.mp3': (0, 10.8),    # 끝 10초가 점점 작아짐 → 반복마다 소리가 빠짐
-       'bgm_5.mp3': (0, 1.0)}
+       'bgm_5.mp3': (0, 1.0),
+       'bgm_end.mp3': (0, 10.5)}  # 끝 10초가 페이드아웃
 
 
 def load(path, ch=2):
@@ -98,7 +100,7 @@ if __name__ == '__main__':
         a, b = CUT.get(dst, (0, 0))
         y = level(seamless(y[int(a * SR):len(y) - int(b * SR)]))
         out = os.path.join(DST, dst)
-        save_mp3(out, y, 96)              # 곡이 6개라 96k (폰 데이터·zip 크기)
+        save_mp3(out, y, 96)              # 곡이 7개라 96k (폰 데이터·zip 크기)
         print(f'음악  {dst:14} ← {src:24} {len(y)/SR:5.1f}초  {os.path.getsize(out)//1024}KB')
 
     dst, src, sec = ALARM

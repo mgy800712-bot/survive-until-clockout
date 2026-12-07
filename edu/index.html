@@ -813,7 +813,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=54';     // 이미지 캐시 무력화
+const AV='?v=55';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -1048,7 +1048,7 @@ function ending(kind,why){
   quizDone=false;                                     // 새 판이면 이해도 확인도 새로
   { const fin=G.stage>=STAGES.length, bc=document.getElementById('btnCert');   // 이수는 18:00 퇴근까지 해낸 판만
     bc.disabled=!fin; bc.textContent=fin?'이해도 확인 · 이수':'끝까지 퇴근해야 이수됩니다'; }
-  show('ending'); resumeBgm();
+  show('ending'); kind==='fail'?resumeBgm():playBgm(6);   // 무사·아슬아슬 퇴근: 엔딩 곡 「수고했어 오늘도」
 }
 
 function show(id){
@@ -1599,7 +1599,7 @@ function render(t){
   /* 풍경: 스테이지(=시간)마다 바뀌고 1.2초 동안 겹쳐 전환 */
   if(G){
     const th=themeNow();
-    if(th!==G.th){ G.thPrev=G.th===undefined?th:G.th; G.th=th; G.thT=G.th===G.thPrev?1:0; setThemeHud(th); if(cur>=0) playBgm(bgmFor(th)); }
+    if(th!==G.th){ G.thPrev=G.th===undefined?th:G.th; G.th=th; G.thT=G.th===G.thPrev?1:0; setThemeHud(th); if(cur>=0&&G.mode!=='end') playBgm(bgmFor(th)); }
     G.thT=Math.min(1,G.thT+dt/1.2);
     /* 5단계 연기: 0 지진·1 경보·2 연기 복도·3 늪·4~5 상자·6 화재 보스·7 집결지 — 연기 복도부터 보스까지 천장에 연기, 복도를 지나면 낮은 자세 */
     const smT=G.th===5&&G.idx>=2&&G.idx<=6?1:0, lowT=smT&&G.duck?1:0, ek=Math.min(1,dt*1.5);
@@ -2027,13 +2027,13 @@ function render(t){
 }
 
 /* ============================= 음악 ============================= */
-// 단계별 곡 5개 + 퇴근 곡. 플레이어 두 개를 번갈아 쓴다(쓸 곡만 받고, 1.2초 겹쳐 전환). 파일은 tools/build_audio.py 가 만든다
-const BGM=['bgm_1','bgm_2','bgm_3','bgm_4','bgm_5','bgm_home'].map(n=>'audio/'+n+'.mp3'+AV);
+// 단계별 곡 5개 + 퇴근 곡 + 엔딩 곡. 플레이어 두 개를 번갈아 쓴다(쓸 곡만 받고, 1.2초 겹쳐 전환). 파일은 tools/build_audio.py 가 만든다
+const BGM=['bgm_1','bgm_2','bgm_3','bgm_4','bgm_5','bgm_home','bgm_end'].map(n=>'audio/'+n+'.mp3'+AV);
 const bgm=[document.getElementById('bgmA'),document.getElementById('bgmB')];
 const VOL=0.55; let cur=-1, slot=0, muted=true;            // 교육용: 사무실이라 소리 없이 시작
 try{ const v=localStorage.getItem('sm'); if(v!==null) muted=(v==='1'); }catch(e){}
 const bgmNow=()=>cur>=0?bgm[slot]:null;
-const bgmFor=th=>th===8||th===6?5:Math.min(G.stage,4);        // 퇴근길·엔딩은 퇴근 곡
+const bgmFor=th=>th===8||th===6?5:Math.min(G.stage,4);        // 퇴근길은 퇴근 곡 (엔딩 화면 곡은 ending() 에서)
 document.getElementById('snd').textContent=muted?'🔇':'🔊';
 function playBgm(i){
   if(cur===i)return;
