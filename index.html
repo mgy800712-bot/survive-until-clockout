@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="only light" /><!-- 폰 다크 모드가 흰 이수 확인서를 멋대로 어둡게 칠하지 않게 (게임 화면은 원래 어둡다) -->
 <title>퇴근까지 살아남기</title>
 <!-- 첫 화면 그림을 가장 먼저 받는다 (느린 모바일 데이터에서 게임 그림 90개에 밀려 12초 뒤에야 떴다) -->
 <link rel="preload" as="image" href="bg/title_bg.webp" fetchpriority="high">
@@ -598,7 +599,7 @@ const STAGES = [
   objs:[
    /* 사계절 현장점검: 봄(황사·해빙기) → 여름(호우·낙뢰·폭염) → 가을(태풍) → 겨울(폭설·빙판). wx = 그 문항 동안의 날씨 */
    {t:'gate', wx:'dust', q:"🌸 봄, 황사·미세먼지 경보 속에 현장에 도착했다. 보호구는 차 안에 있다.",
-    L:{short:"보호구 착용", text:"안전모·안전화에 KF94까지 쓴다", kind:'safe', crew:+3, d:S(0,0,15,0)},
+    L:{short:"보호구 착용", text:"안전모·안전화·KF94 마스크 착용", kind:'safe', crew:+3, d:S(0,0,15,0)},
     R:{short:"그냥 들어감", text:"잠깐이면 되니 그대로 들어간다", kind:'danger',
        why:"낙하물·전도 사고는 '잠깐' 사이에 일어나고, 황사·미세먼지는 맨몸의 호흡기로 그대로 들어옵니다.",
        good:"보호구 착용은 선택이 아니라 출입 조건입니다. 황사·미세먼지 경보 때는 보건용 마스크를 쓰고 야외 작업 시간을 줄이세요."}},
@@ -667,7 +668,7 @@ const STAGES = [
     L:{short:"책상 아래로", text:"책상 밑 머리 보호, 멈추면 대피", kind:'safe', crew:+3, d:S(0,0,15,0)},
     R:{short:"밖으로 뛰기", text:"흔들릴 때 바로 밖으로 뛰어나간다", kind:'danger',
        why:"흔들리는 동안 움직이면 넘어지거나 떨어지는 물건·유리에 다칩니다.",
-       good:"흔들리는 동안은 책상 아래에서 머리를 보호하고, 멈추면 계단으로 넓은 곳으로 대피하세요."}},
+       good:"흔들리는 동안은 책상 아래에서 머리를 보호하고, 멈추면 계단을 이용해 넓은 곳으로 대피하세요."}},
    {t:'gate', q:"흔들림이 멈췄다. 잠시 뒤 이번엔 화재경보가 울린다.",
     L:{short:"짐부터", text:"가방·노트북 챙기러 자리로 간다", kind:'danger',
        why:"연기·유독가스는 몇 분 만에 복도를 채웁니다. 소지품을 챙기다 대피 시간을 놓칩니다.",
@@ -676,7 +677,7 @@ const STAGES = [
    {t:'gate', q:"복도에 연기가 차오른다.",
     L:{short:"계단 이용", text:"낮은 자세로 코·입 막고 계단으로", kind:'safe', crew:+4, d:S(0,0,15,0)},
     R:{short:"엘리베이터", text:"빠른 엘리베이터를 탄다", kind:'danger',
-       why:"화재 시 엘리베이터는 정전·연기 유입으로 갇힘 사고가 발생합니다.",
+       why:"화재 시 엘리베이터는 정전·연기 유입으로 갇힐 수 있습니다.",
        good:"반드시 계단으로, 자세를 낮춰 연기를 피해 대피하세요."}},
    {t:'pit', name:'연기 자욱한 통로', side:-1, crew:-3, d:S(-5,-5,-15,0)},
    {t:'crate', icon:'😷', name:'방연마스크', side:+1},
@@ -685,7 +686,7 @@ const STAGES = [
    {t:'gate', q:"건물 밖 집결지에 도착했다.",
     L:{short:"바로 귀가", text:"무사하니 그대로 퇴근한다", kind:'soso', crew:-3, d:S(0,0,-10,-10)},
     R:{short:"인원 확인", text:"인원 확인, 미확인자는 지휘자에게", kind:'safe', crew:+3, d:S(5,0,10,10)}},
-   {t:'door', kind:'out', label:'청사 정문 · 퇴근', sub:'대피를 마쳤다. 정문을 나서면 퇴근입니다'}
+   {t:'door', kind:'out', label:'청사 정문 · 퇴근', sub:'대피를 마쳤습니다. 정문을 나서면 퇴근입니다'}
   ]}
 ];
 
@@ -694,7 +695,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=53';     // 이미지 캐시 무력화
+const AV='?v=54';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -806,7 +807,7 @@ function bossFail(b){
   G.pending={type:'boss', ref:b.ref, q:`${b.name} 상황을 혼자 감당했다`};
   document.getElementById('acTitle').textContent=`${b.name} 상황을 혼자 감당했다`;
   document.getElementById('acPick').textContent=`선택: 남은 위험 ${Math.max(0,b.hp)} / 전체 ${b.need} · 동료 ${G.crew}명`;
-  document.getElementById('acWhy').textContent=`동료가 적으면 ${AMMO[G.stage].i} ${AMMO[G.stage].t}가 상황을 따라가지 못합니다.`;
+  document.getElementById('acWhy').textContent=`동료가 적으면 ${AMMO[G.stage].i} ${AMMO[G.stage].t}${jo(AMMO[G.stage].t,'이','가')} 상황을 따라가지 못합니다.`;
   document.getElementById('acGood').innerHTML=
     `앞선 선택에서 도움 요청·2인 1조·휴식·보고를 택할수록 함께 대응할 사람이 늘어납니다.<br><span style="opacity:.7">이 상황의 처음으로 돌아가 선택을 다시 합니다.</span>`;
   document.getElementById('acHelp').hidden=true;
@@ -1929,11 +1930,14 @@ function sndHint(){ const b=document.getElementById('snd'); b.classList.remove('
 sndHint();
 
 /* ============================= 효과음 ============================= */
-// 소리마다 복제해서 틀어 겹쳐도 끊기지 않게 한다. 같은 소리는 80ms 안에 한 번만(한꺼번에 몰릴 때).
+// 소리마다 플레이어 2개를 번갈아 틀어 겹쳐도 끊기지 않게 한다. 같은 소리는 80ms 안에 한 번만(한꺼번에 몰릴 때).
+// 아이폰 사파리는 터치 안에서 한 번 load() 한 플레이어만 게임 중에 틀 수 있다(복제본은 못 튼다) → 첫 터치 때 모두 깨운다.
 // 음소거면 아무것도 틀지 않는다. 파일은 tools/build_audio.py 가 만든다.
 const SFXV={heart:.8,thunder:.6,safe:.55,danger:.5,rewind:.6,crew:.45,gear:.5,clear:.55,clock:.3,home:.7,alarm:.75,
   fire:.32,hit:.35,alert:.6,choice:.45,click:.4,joa:.6,mud:.55};
-const SFX={}; for(const n in SFXV){ const a=new Audio(); a.preload='auto'; SFX[n]=lowSrc(a,'audio/sfx_'+n+'.mp3'+AV); }   // 효과음도 첫 화면 뒤에
+const SFX={}; for(const n in SFXV) SFX[n]=[0,1].map(()=>{ const a=new Audio(); a.preload='auto'; return lowSrc(a,'audio/sfx_'+n+'.mp3'+AV); });   // 효과음도 첫 화면 뒤에
+const sfxWake=()=>{ for(const n in SFX) for(const a of SFX[n]) if(!a.woke&&a.src){ a.woke=1; a.load(); } };   // 주소가 아직 없으면 다음 터치 때
+addEventListener('click',sfxWake,true); addEventListener('touchend',sfxWake,true);
 const sfxLast={};
 // 휴대폰 진동(안드로이드만 — 아이폰 사파리는 지원 안 함). 소리를 끄면 진동도 끈다(사무실)
 const buzz=p=>{ try{ if(!muted&&navigator.vibrate) navigator.vibrate(p); }catch(e){} };
@@ -1941,9 +1945,9 @@ function sfx(n,rate){
   try{                    // 준비 전에 불려도(선언 전 접근) 게임이 멈추지 않게 통째로 감싼다
     if(muted||!SFX[n]) return;
     const now=performance.now(); if(now-(sfxLast[n]||0)<80) return; sfxLast[n]=now;
-    const a=SFX[n].cloneNode(); a.volume=SFXV[n];
-    if(n==='fire'||n==='hit'){ a.preservesPitch=false; a.playbackRate=.9+Math.random()*.2; }
-    if(rate){ a.preservesPitch=false; a.playbackRate=rate; }                          // 연속 정답: 한 음씩 높게   // 매번 살짝 다른 높이 → 기계음 반복 느낌 줄임
+    const a=SFX[n][0].paused?SFX[n][0]:SFX[n][1]; a.currentTime=0; a.volume=SFXV[n];
+    const vary=n==='fire'||n==='hit';                     // 매번 살짝 다른 높이 → 기계음 반복 느낌 줄임
+    a.preservesPitch=!(rate||vary); a.playbackRate=rate||(vary?.9+Math.random()*.2:1);   // 연속 정답: 한 음씩 높게
     a.play().catch(()=>{});
   }catch(e){}
 }

@@ -131,6 +131,7 @@ QUIZ_CERT_HTML = """
     <div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
       <button class="btn" id="cPrint">인쇄 · PDF로 저장</button>
       <button class="btn ghost2" id="cClose">닫기</button>
+      <p class="cprhint">인쇄가 안 되면(카카오톡 안에서 열었을 때 등) 이 화면을 캡처해 두세요.<br>이수 코드만 있으면 이수가 확인됩니다.</p>
     </div>
   </div>
 """
@@ -199,6 +200,7 @@ EDU_CSS = """  /* ---------- 우리 기관 연락처 ---------- */
     margin-top:14px;font-size:12.5px;color:#1a1a1a}
   #certPaper .csign .cline{display:inline-block;width:110px;border-bottom:1px solid #777;height:1em}
   #certPaper .cfoot{font-size:10.5px;margin:14px 0 0;color:#666;line-height:1.5;text-align:center;opacity:1}
+  .cprhint{flex-basis:100%;max-width:none;margin:2px 0 64px;font-size:12px;line-height:1.5;color:#cfe0ee;text-align:center}   /* 아래 여백: 오른쪽 아래 소리 버튼에 마지막 줄이 가리지 않게 */
   @media print{
     @page{margin:16mm}
     html,body{height:auto;overflow:visible;background:#fff}
@@ -242,7 +244,7 @@ function contactsHTML(forPrint){
   }catch(e){ return ''; }
 }
 
-/* ---------- 이해도 확인 3문항 → 이수 확인서 ---------- */
+/* ---------- 이해도 확인 10문항 → 이수 확인서 ---------- */
 const QUIZ=[   // 게임 속 상황과 1:1. O 4개 · X 6개
   {q:'민원인이 폭언하며 위협하면, 내 민원이니 끝까지 혼자 응대해야 한다.', a:false,
    why:'안전거리를 두고 동료·관리자에게 도움을 요청합니다. 폭언·위협은 혼자 감당할 일이 아니며, 기록을 남기고 기관 보호조치를 요청할 수 있습니다.'},
@@ -327,6 +329,9 @@ function openCert(){
   nm.addEventListener('input',sync); dp.addEventListener('input',sync); sync();
   document.getElementById('btnCert').onclick=()=>{ quizDone?openCert():startQuiz(); };
   document.getElementById('cPrint').onclick=()=>window.print();
+  const TT=document.title;                              // PDF로 저장할 때 파일 이름 = 「안전교육 이수확인서_성명」 (담당자가 모으기 쉽게)
+  addEventListener('beforeprint',()=>{ document.title='안전교육 이수확인서_'+(nm.value.trim()||'성명'); });
+  addEventListener('afterprint',()=>{ document.title=TT; });
   document.getElementById('cClose').onclick=()=>{ hideOv(); show('ending'); resumeBgm(); };
 })();
 
@@ -374,6 +379,7 @@ CONTACTS_FILE = '''/* ───────────────────�
    우리 기관 연락처 — 이 파일만 고치면 게임 안 표시가 바뀝니다.
    · 따옴표("") 안의 내용만 채우세요.
    · 따옴표와 쉼표(,)는 지우지 마세요.
+   · 처음에는 전국 공통 번호가 들어 있습니다. 우리 기관 담당 부서·번호로 바꾸세요.
    · 비워 두면 게임 화면에 "담당 부서 안내 준비 중"으로 표시됩니다.
    · 고친 뒤 저장하고 게임을 새로고침하면 바로 반영됩니다.
    ───────────────────────────────────────────────────────────── */
@@ -382,11 +388,11 @@ window.OUR_CONTACTS = {
   기관명: "용인특례시",
 
   목록: [
-    { 상황: "민원인 폭언·위협",   곳: "", 번호: "" },
-    { 상황: "마음건강 상담",      곳: "", 번호: "" },
-    { 상황: "현장점검·보호구",    곳: "", 번호: "" },
-    { 상황: "청사 화재·대피",     곳: "", 번호: "" },
-    { 상황: "공무상 재해 신청",   곳: "", 번호: "" }
+    { 상황: "민원인 폭언·위협",   곳: "위급하면 경찰",   번호: "112" },
+    { 상황: "마음건강 상담",      곳: "정신건강 상담",   번호: "1577-0199" },
+    { 상황: "현장점검·보호구",    곳: "",                번호: "" },
+    { 상황: "청사 화재·대피",     곳: "화재 신고",       번호: "119" },
+    { 상황: "공무상 재해 신청",   곳: "공무원연금공단",  번호: "1588-4321" }
   ]
 };
 '''
@@ -431,7 +437,8 @@ td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}.ok{color:#1f7a3d
 p.s{color:#555;font-size:13px;line-height:1.6}</style></head><body>
 <h1>이수 코드 확인</h1>
 <p class="s">설문·게시판에서 모은 내용을 그대로 붙여 넣으세요(한 줄에 한 명, 예: <code>홍길동 261204-09-K7QF-M</code>).
-코드가 게임에서 만들어진 형식인지, 날짜와 이해도 점수가 무엇인지 보여 줍니다. 인터넷 없이 동작하며 아무것도 저장·전송하지 않습니다.</p>
+코드가 게임에서 만들어진 형식인지, 날짜와 이해도 점수가 무엇인지 보여 주고, 같은 코드가 여러 번 나오면(남의 코드를 베낀 경우 등) 알려 줍니다.
+인터넷 없이 동작하며 아무것도 저장·전송하지 않습니다.</p>
 <textarea id="in" placeholder="홍길동 261204-09-K7QF-M"></textarea>
 <button id="go">확인하기</button> <span id="sum"></span>
 <table id="out"></table>
@@ -439,18 +446,20 @@ p.s{color:#555;font-size:13px;line-height:1.6}</style></head><body>
 const CODE_AB='@AB@';
 @CHK@
 const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const norm=t=>t.toUpperCase().replace(/[\\u2010-\\u2015\\u2212\\uFF0D]/g,'-').replace(/\\s*-\\s*/g,'-');   // 휴대폰이 바꾼 긴 줄표·띄어쓰기도 받아 준다
 document.getElementById('go').onclick=()=>{
-  let ok=0,no=0; const rows=[];
-  for(const line of document.getElementById('in').value.split(/\\n/)){
-    if(!line.trim()) continue;
-    const m=line.toUpperCase().match(/(\\d{6})-(\\d{2})-([A-Z0-9]{4})-([A-Z0-9])/);
-    const valid=!!m && codeCheck(m[1]+'-'+m[2]+'-'+m[3])===m[4];
-    valid?ok++:no++;
-    const info=valid?`20${m[1].slice(0,2)}.${m[1].slice(2,4)}.${m[1].slice(4)} · 이해도 ${+m[2]}/10`:'형식이 다르거나 잘못 적힌 코드';
+  let ok=0,no=0,dup=0; const rows=[], cnt={};
+  const lines=document.getElementById('in').value.split(/\\n/).filter(l=>l.trim());
+  const ms=lines.map(l=>norm(l).match(/(\\d{6})-(\\d{2})-([A-Z0-9]{4})-([A-Z0-9])/));
+  ms.forEach(m=>{ if(m) cnt[m[0]]=(cnt[m[0]]||0)+1; });
+  lines.forEach((line,i)=>{ const m=ms[i];
+    const valid=!!m && codeCheck(m[1]+'-'+m[2]+'-'+m[3])===m[4], twice=valid&&cnt[m[0]]>1;
+    valid?ok++:no++; if(twice) dup++;
+    const info=valid?`20${m[1].slice(0,2)}.${m[1].slice(2,4)}.${m[1].slice(4)} · 이해도 ${+m[2]}/10`+(twice?` · <b class="no">같은 코드 ${cnt[m[0]]}번</b>`:''):'형식이 다르거나 잘못 적힌 코드';
     rows.push(`<tr><td>${esc(line.trim())}</td><td class="${valid?'ok':'no'}">${valid?'유효':'확인 필요'}</td><td>${info}</td></tr>`);
-  }
+  });
   document.getElementById('out').innerHTML='<tr><th>입력</th><th>결과</th><th>내용</th></tr>'+rows.join('');
-  document.getElementById('sum').textContent=`유효 ${ok}건 · 확인 필요 ${no}건`;
+  document.getElementById('sum').textContent=`유효 ${ok}건 · 확인 필요 ${no}건`+(dup?` · 같은 코드 ${dup}건`:'');
 };
 </script></body></html>
 '''.replace('@AB@', _ab).replace('@CHK@', _chk)
@@ -458,7 +467,14 @@ document.getElementById('go').onclick=()=>{
 GUIDE = '''퇴근까지 살아남기 — 용인특례시 직원 안전·마음건강 교육  (용인시 교육용 v1.0, 2026.12.)
 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상 수상작
 
-■ 여는 법
+■ 나눠 주는 법 (편한 것 하나)
+  1. 링크 보내기: @URL@
+     카카오톡·문자·메일로 보내면 휴대폰·PC에서 바로 열립니다. 설치·회원가입이 없습니다.
+  2. 이 압축 파일 쓰기: 인터넷이 안 되는 업무망 PC에서는 아래 '여는 법'대로 엽니다.
+  3. 기관 서버에 올리기: 풀린 폴더를 통째로 시 누리집·교육 시스템 서버에 올리면
+     그 주소로 똑같이 동작합니다(그림·소리·HTML 파일뿐이라 서버 프로그램이 필요 없습니다).
+
+■ 여는 법 (압축 파일)
   1. 압축 파일을 마우스 오른쪽 → [압축 풀기]로 폴더에 풉니다.
      (압축 파일 안에서 바로 열면 그림이 나오지 않을 수 있습니다)
   2. 풀린 폴더의 index.html 을 더블클릭합니다.
@@ -472,21 +488,41 @@ GUIDE = '''퇴근까지 살아남기 — 용인특례시 직원 안전·마음�
   - 끝나면 이수 코드(예: 261204-09-K7QF-M)와 이수 확인서가 나옵니다.
     · 이수 코드: 성명과 함께 담당자가 안내한 설문·게시판에 적게 하세요.
     · 이수 확인서: [인쇄 · PDF로 저장] 버튼으로 A4 한 장에 인쇄됩니다.
+      PDF 파일 이름은 '안전교육 이수확인서_성명'으로 저장됩니다.
 
 ■ 담당자가 할 일
   1. 우리기관-연락처.js 를 메모장으로 열어 다섯 칸의 곳·번호를 따옴표 안에 채웁니다.
      (민원인 폭언·위협 / 마음건강 상담 / 현장점검·보호구 / 청사 화재·대피 / 공무상 재해 신청)
-     저장한 뒤 게임을 새로 열면 반영됩니다. 비워 두면 "담당 부서 안내 준비 중"으로 표시됩니다.
+     처음에는 전국 공통 번호(112 / 정신건강 상담 1577-0199 / 119 / 공무원연금공단 1588-4321)가
+     들어 있습니다. 우리 기관 담당 부서로 바꿔 저장한 뒤 게임을 새로 열면 반영됩니다.
+     비워 둔 칸은 "담당 부서 안내 준비 중"으로 표시됩니다.
+     (링크로 나눠 주는 판의 연락처를 바꾸려면 아래 문의처로 알려 주세요)
   2. 모은 이수 코드는 이수코드-확인.html 을 열어 붙여 넣으면
      유효 여부·이수 날짜·이해도 점수를 한 번에 확인할 수 있습니다.
+     같은 코드가 두 번 이상 나오면 '같은 코드'로 표시합니다(남의 코드를 베낀 경우 등).
+
+■ 자주 묻는 질문
+  - 소리가 안 나요 → 오른쪽 아래 스피커 버튼을 누르세요(처음엔 꺼져 있습니다).
+    휴대폰 미디어 음량도 확인하세요.
+  - 인쇄·PDF 저장이 안 돼요 → 카카오톡 안에서 열면 인쇄가 안 될 수 있습니다.
+    확인서 화면을 캡처해 두면 됩니다(이수 코드만 있으면 이수 확인이 됩니다).
+    인쇄가 꼭 필요하면 링크를 Chrome·삼성 인터넷·사파리에서 여세요.
+  - 중간에 나가면 이어서 할 수 있나요 → 기록을 저장하지 않으므로 처음부터 다시 합니다.
+  - PC에서도 되나요 → 됩니다. 마우스로 좌우로 끌거나 키보드 ← → 로 고릅니다.
 
 ■ 개인정보
   - 어떤 개인정보도 수집·저장·전송하지 않습니다.
   - 확인서에 입력한 성명·소속도 화면과 인쇄물에만 쓰이고 저장되지 않습니다.
+  - 이 기기에 기억하는 것은 '소리 켜기/끄기' 설정 하나뿐입니다.
+
+■ 제작 정보
+  - 조아용: 용인특례시 캐릭터
+  - 그림·배경음악: 생성형 AI(Google Gemini)로 만들어 다듬었습니다. 효과음은 프로그램으로 직접 합성했습니다.
+  - 안전수칙 해설: 고용노동부·행정안전부·소방청·보건복지부 등의 공개 기준을 따랐습니다(2026.12. 기준).
 
 ■ 문의
   기흥구 상하동 행정복지센터 맹기영 주무관
-'''
+'''.replace('@URL@', OG_URL)
 
 # ── 내보내기 ─────────────────────────────────────────────────────
 if os.path.isdir(DST):
