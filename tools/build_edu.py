@@ -56,7 +56,7 @@ cut('  <!-- QR -->', '  <!-- 엔딩 -->', 'QR 창 마크업')
 rep('  <button id="qr" aria-label="QR 코드 보기">▣ QR</button>\n', '', 'QR 버튼')
 # 카톡·문자로 링크를 보내면 뜨는 미리보기 카드 (그림은 tools/make_og.py 로 만든 ui/og.jpg)
 OG_URL = 'https://mgy800712-bot.github.io/survive-until-clockout/edu/'
-OG_DESC = '출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 5분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상'
+OG_DESC = '출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 10분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상'
 rep('<title>퇴근까지 살아남기</title>\n', f'''<title>퇴근까지 살아남기</title>
 <meta name="description" content="{OG_DESC}" />
 <meta property="og:type" content="website" />
@@ -65,7 +65,7 @@ rep('<title>퇴근까지 살아남기</title>\n', f'''<title>퇴근까지 살아
 <meta property="og:title" content="퇴근까지 살아남기 · 용인특례시 직원 안전교육 게임" />
 <meta property="og:description" content="{OG_DESC}" />
 <meta property="og:url" content="{OG_URL}" />
-<meta property="og:image" content="{OG_URL}ui/og.jpg" />
+<meta property="og:image" content="{OG_URL}ui/og.jpg?2" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />

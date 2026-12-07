@@ -4,14 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>퇴근까지 살아남기</title>
-<meta name="description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 5분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상" />
+<meta name="description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 10분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:site_name" content="퇴근까지 살아남기" />
 <meta property="og:title" content="퇴근까지 살아남기 · 용인특례시 직원 안전교육 게임" />
-<meta property="og:description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 5분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상" />
+<meta property="og:description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 10분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상" />
 <meta property="og:url" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/" />
-<meta property="og:image" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/ui/og.jpg" />
+<meta property="og:image" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/ui/og.jpg?2" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -513,6 +513,10 @@
   #btnAgain{display:flex;align-items:center;gap:10px;padding:13px 22px 13px 28px}
   #btnAgain i{width:26px;height:26px;border-radius:50%;background:#ffffff2e;display:flex;align-items:center;justify-content:center;font-style:normal}
   #snd{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:6;width:42px;height:42px;border:0;border-radius:50%;background:#0b1526cc;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px #0006}
+  /* 소리가 꺼져 있으면 시작할 때 버튼 옆에 '소리 켜기'를 잠깐 띄운다 (교육판은 무음으로 시작 → 시연 때 소리를 모르고 지나쳤다) */
+  #snd.hint::after{content:'🔊 소리 켜기';position:absolute;right:50px;top:50%;white-space:nowrap;padding:5px 11px;border-radius:99px;
+    background:#ffd65a;color:#3a2400;font-size:13px;font-weight:900;box-shadow:0 2px 8px #000a;pointer-events:none;animation:sndHint 7s ease forwards}
+  @keyframes sndHint{0%,5%{opacity:0;transform:translate(10px,-50%)}12%,85%{opacity:1;transform:translate(0,-50%)}100%{opacity:0;transform:translate(0,-50%)}}
   .tag{display:inline-block;padding:3px 9px;border-radius:999px;background:#ffffff1f;font-size:11px;margin:0 3px 6px 0}
 </style>
 </head>
@@ -806,7 +810,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=51';     // 이미지 캐시 무력화
+const AV='?v=52';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -2051,7 +2055,9 @@ function applyMute(){
   try{ localStorage.setItem('sm',muted?'1':'0'); }catch(e){}
   if(muted) bgm.forEach(a=>a.pause()); else { const a=bgmNow(); if(a){ a.volume=VOL; a.play().catch(()=>{}); } }
 }
-document.getElementById('snd').onclick=()=>{ muted=!muted; applyMute(); };
+document.getElementById('snd').onclick=()=>{ muted=!muted; applyMute(); document.getElementById('snd').classList.remove('hint'); };
+function sndHint(){ const b=document.getElementById('snd'); b.classList.remove('hint'); if(muted){ void b.offsetWidth; b.classList.add('hint'); } }
+sndHint();
 
 /* ============================= 효과음 ============================= */
 // 소리마다 복제해서 틀어 겹쳐도 끊기지 않게 한다. 같은 소리는 80ms 안에 한 번만(한꺼번에 몰릴 때).
@@ -2083,7 +2089,7 @@ addEventListener('blur',()=>{ if(document.hidden) stopBgm(); });
 
 /* ============================= 버튼 ============================= */
 document.getElementById('btnStart').onclick=()=>{
-  hideOv(); goFull();
+  hideOv(); goFull(); sndHint();
   newGame(); G.mode='run'; playBgm(0);
 };
 document.getElementById('btnRewind').onclick=()=>{
