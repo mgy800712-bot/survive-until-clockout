@@ -9,10 +9,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:site_name" content="퇴근까지 살아남기" />
-<meta property="og:title" content="퇴근까지 살아남기 · 용인특례시 직원 안전교육 게임" />
+<meta property="og:title" content="퇴근까지 살아남기 — 용인시 직원 교육용으로 다시 만든 판" />
 <meta property="og:description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 10분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상 원작" />
 <meta property="og:url" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/" />
-<meta property="og:image" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/ui/og.jpg?3" />
+<meta property="og:image" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/ui/og.jpg?v=57" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -223,6 +223,8 @@
   #joaPop.bad .ray{background:repeating-conic-gradient(#ff6a5aaa 0 9deg,#ff6a5a00 9deg 22deg)}
   #joaPop.bad b{color:#ffd9d2;-webkit-text-stroke-color:#8a1c14;text-shadow:0 5px 0 #8a1c14,0 8px 14px #000a}
   #joaPop.bad small{background:#8a1c14e8;border-color:#ffb3a8}
+  #acBox .acSign{font:900 min(13vh,96px)/1 sans-serif;color:#ffcf3a;text-shadow:0 0 18px #ff3b2f99,0 4px 0 #8a1c14;margin:0 0 2px;animation:joaWig .45s 3 ease-in-out}
+  #joaPop.noimg img{display:none}
   #acBox .siro{display:flex;flex-direction:column;align-items:center;margin-bottom:4px}
   #acBox .siro img{display:block;height:min(12vh,92px);filter:drop-shadow(0 4px 10px #000c);animation:joaWig .45s 3 ease-in-out}
   #acBox .siro b{margin-top:-6px;padding:2px 12px;border-radius:99px;background:#8a1c14;border:1.5px solid #ffb3a8;color:#fff;
@@ -561,7 +563,7 @@
         <div class="sc c4"><i>✔</i><b>지켜야 할 네 가지</b><span><img src="ui/ic_h.webp" alt="">마음건강 <img src="ui/ic_p.webp" alt="">체력<br><img src="ui/ic_s.webp" alt="">안전 <img src="ui/ic_t.webp" alt="">동료 신뢰</span></div>
       </div>
       <button id="btnStart">출근하기 <span>›</span></button>
-      <div id="startNote">개인정보 수집 없음 · <b>인터넷 없이</b> 동작 · 약 10분<br>끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다<small id="yiFoot">용인특례시 직원 안전·마음건강 교육<br>원작: 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>
+      <div id="startNote">개인정보 수집 없음 · <b>인터넷 없이</b> 동작 · 약 10분<br>끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다<small id="yiFoot">직원 재해예방 교육<br>원작: 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>
       <div id="yiVer">용인시 교육용 v1.0 (2026.12.)</div>
     </div>
   </div>
@@ -569,8 +571,8 @@
   <!-- 사고 3초 전 -->
   <div class="ov" id="accident">
     <div id="acBox">
-      <div class="siro"><img src="ui/siro.webp" alt=""><b>시러용</b></div>
-      <div class="alerthead">⚠ 사고 3초 전</div>
+      <div class="acSign" aria-hidden="true">⚠</div>
+      <div class="alerthead">사고 3초 전</div>
       <h2 id="acTitle"></h2>
       <div class="hz"></div>
       <div class="card">
@@ -608,7 +610,7 @@
   <div class="ov" id="cert">
     <div id="certPaper">
       <div class="ch">
-        <p class="corg">용인특례시</p>
+        <p class="corg" id="cOrg" hidden></p>
         <h2>안전교육 이수 확인서</h2>
         <p class="csub">재해예방 교육 「퇴근까지 살아남기」<br>원작: 2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상</p>
       </div>
@@ -813,7 +815,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=56';     // 이미지 캐시 무력화
+const AV='?v=57';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;
@@ -870,7 +872,7 @@ function applyOpt(o,side){
   G.combo=o.kind==='safe'?(G.combo||0)+1:0;
   const bonus=G.combo>0&&G.combo%3===0;
   if(o.kind==='safe'){ jump(); sfx('safe',1+.06*Math.min(G.combo-1,6)); if((o.crew||0)>0||bonus) setTimeout(()=>sfx('crew'),170); if(bonus){ G.crew++; buzz(30); } }
-  if(o.kind==='soso') aCha(()=>{ sfx('danger'); charPop(ART.siro.src,'시러용!','아쉬운 선택은 시러용','💢','bad'); });   // 조아용의 반대 캐릭터
+  if(o.kind==='soso') aCha(()=>{ sfx('danger'); charPop('data:,','아쉬운 선택','더 안전한 방법이 있었어요','⚠','bad noimg'); });   // 조아용의 반대 캐릭터
   G.crew=Math.max(0,G.crew+(o.crew||0));
   const d=o.d||{}; const k=['h','p','s','t'];
   G.stats=G.stats.map((v,i)=>clamp(v+(d[k[i]]||0)));
@@ -1376,7 +1378,7 @@ function drawWx(t){
 const ART={};
 const ITEMART={'업무 매뉴얼':'it_manual','비상벨·청원경찰':'it_bell','안전표지·통제선':'it_sign','현장 무전기':'it_radio',
   'EAP 상담 연계':'it_eap','방연마스크':'it_mask','옥내소화전':'it_hydrant'};   // 길에서 줍는 아이템 그림 (없으면 이모지)
-for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_L','joa_R','siro','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',
+for(const n of ['plate_neutral','plate_left','plate_wood','plate_brown','sign_top','pit','joa_L','joa_R','joa_s0','joa_s1','joa_s2','joa_s3','joa_s4',
   'vil0','vil1','vil2','vil3','vil4','vil0h','vil1h','vil2h','vil3h','vil4h',...Object.values(ITEMART)]){
   ART[n]=lowImg('ui/'+n+'.webp'+AV);
 }
@@ -2111,13 +2113,12 @@ function contactsHTML(forPrint){
     const C=(window.OUR_CONTACTS&&typeof window.OUR_CONTACTS==='object')?window.OUR_CONTACTS:{};
     const S=v=>(v==null?'':String(v)).trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const list=Array.isArray(C.목록)?C.목록:[];
-    const org=S(C.기관명); let empty=0;
     const rows=list.map(r=>{ r=(r&&typeof r==='object')?r:{};
-      const v=[S(r.곳),S(r.번호)].filter(Boolean).join(' · '); if(!v) empty++;
-      return `<div class="ctrow"><span class="ctl">${S(r.상황)}</span><span class="ctv${v?'':' empty'}">${v||'담당 부서 안내 준비 중'}</span></div>`;
+      const v=[S(r.곳),S(r.번호)].filter(Boolean).join(' · ');
+      return v?`<div class="ctrow"><span class="ctl">${S(r.상황)}</span><span class="ctv">${v}</span></div>`:'';   // 비워 둔 줄은 숨긴다
     }).join('');
     if(!rows) return '';
-    return `<div class="cth">${org?org+' ':''}도움을 받을 곳</div>${rows}`;   // 빈칸 안내는 직원 화면에 띄우지 않는다(사용 안내.txt 에 적음)
+    return `<div class="cth">도움을 받을 곳</div>${rows}`;
   }catch(e){ return ''; }
 }
 
@@ -2190,6 +2191,7 @@ function openCert(){
   // 공문서로 출력되므로 결과에서 이모지는 뺀다 (흑백 인쇄에서 깨진다)
   const t=document.getElementById('endTitle').textContent.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').trim();
   document.getElementById('cResult').textContent=`${t} · 되돌린 횟수 ${G.rewinds}회 · 함께한 동료 ${G.crew}명`;
+  { const h=String(((window.OUR_CONTACTS||{}).확인서_머리글)||'').trim(), e=document.getElementById('cOrg'); e.textContent=h; e.hidden=!h; }   // 시 채택 전이라 기본은 비움
   document.getElementById('cQuiz').textContent=`${QUIZ.length}문항 중 ${quizScore}문항 정답`;
   document.getElementById('cCode').textContent=eduCode;
   document.getElementById('cLog').innerHTML=G.log.length

@@ -62,10 +62,10 @@ rep('<title>퇴근까지 살아남기</title>\n', f'''<title>퇴근까지 살아
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:site_name" content="퇴근까지 살아남기" />
-<meta property="og:title" content="퇴근까지 살아남기 · 용인특례시 직원 안전교육 게임" />
+<meta property="og:title" content="퇴근까지 살아남기 — 용인시 직원 교육용으로 다시 만든 판" />
 <meta property="og:description" content="{OG_DESC}" />
 <meta property="og:url" content="{OG_URL}" />
-<meta property="og:image" content="{OG_URL}ui/og.jpg?3" />
+<meta property="og:image" content="{OG_URL}ui/og.jpg?v=57" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -106,7 +106,7 @@ QUIZ_CERT_HTML = """
   <div class="ov" id="cert">
     <div id="certPaper">
       <div class="ch">
-        <p class="corg">용인특례시</p>
+        <p class="corg" id="cOrg" hidden></p>
         <h2>안전교육 이수 확인서</h2>
         <p class="csub">재해예방 교육 「퇴근까지 살아남기」<br>원작: 2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상</p>
       </div>
@@ -234,13 +234,12 @@ function contactsHTML(forPrint){
     const C=(window.OUR_CONTACTS&&typeof window.OUR_CONTACTS==='object')?window.OUR_CONTACTS:{};
     const S=v=>(v==null?'':String(v)).trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const list=Array.isArray(C.목록)?C.목록:[];
-    const org=S(C.기관명); let empty=0;
     const rows=list.map(r=>{ r=(r&&typeof r==='object')?r:{};
-      const v=[S(r.곳),S(r.번호)].filter(Boolean).join(' · '); if(!v) empty++;
-      return `<div class="ctrow"><span class="ctl">${S(r.상황)}</span><span class="ctv${v?'':' empty'}">${v||'담당 부서 안내 준비 중'}</span></div>`;
+      const v=[S(r.곳),S(r.번호)].filter(Boolean).join(' · ');
+      return v?`<div class="ctrow"><span class="ctl">${S(r.상황)}</span><span class="ctv">${v}</span></div>`:'';   // 비워 둔 줄은 숨긴다
     }).join('');
     if(!rows) return '';
-    return `<div class="cth">${org?org+' ':''}도움을 받을 곳</div>${rows}`;   // 빈칸 안내는 직원 화면에 띄우지 않는다(사용 안내.txt 에 적음)
+    return `<div class="cth">도움을 받을 곳</div>${rows}`;
   }catch(e){ return ''; }
 }
 
@@ -313,6 +312,7 @@ function openCert(){
   // 공문서로 출력되므로 결과에서 이모지는 뺀다 (흑백 인쇄에서 깨진다)
   const t=document.getElementById('endTitle').textContent.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').trim();
   document.getElementById('cResult').textContent=`${t} · 되돌린 횟수 ${G.rewinds}회 · 함께한 동료 ${G.crew}명`;
+  { const h=String(((window.OUR_CONTACTS||{}).확인서_머리글)||'').trim(), e=document.getElementById('cOrg'); e.textContent=h; e.hidden=!h; }   // 시 채택 전이라 기본은 비움
   document.getElementById('cQuiz').textContent=`${QUIZ.length}문항 중 ${quizScore}문항 정답`;
   document.getElementById('cCode').textContent=eduCode;
   document.getElementById('cLog').innerHTML=G.log.length
@@ -362,6 +362,11 @@ s = s[:a] + """  /* QR 대신 맨 아래에 안내 문구 (그림 기준: 1em = 
   #yiVer{position:absolute;right:8.6%;top:.3%;font-size:.13em;color:#ffffffb8;text-shadow:0 1px 2px #000}
 """ + s[b:]
 print('  수정: 시작 화면 안내 CSS')
+rep('      <div class="siro"><img src="ui/siro.webp" alt=""><b>시러용</b></div>\n      <div class="alerthead">⚠ 사고 3초 전</div>\n',
+    '      <div class="acSign" aria-hidden="true">⚠</div>\n      <div class="alerthead">사고 3초 전</div>\n', '사고 3초 전: 시러용 대신 ⚠ 표지')
+rep("charPop(ART.siro.src,'시러용!','아쉬운 선택은 시러용','💢','bad')", "charPop('data:,','아쉬운 선택','더 안전한 방법이 있었어요','⚠','bad noimg')", '아쉬운 선택: 캐릭터 없이 글자만')
+rep("'joa_L','joa_R','siro',", "'joa_L','joa_R',", '시러용 그림 미리 받기 제외')
+rep('  #acBox .siro{', '  #acBox .acSign{font:900 min(13vh,96px)/1 sans-serif;color:#ffcf3a;text-shadow:0 0 18px #ff3b2f99,0 4px 0 #8a1c14;margin:0 0 2px;animation:joaWig .45s 3 ease-in-out}\n  #joaPop.noimg img{display:none}\n  #acBox .siro{', '⚠ 표지 모양')
 rep('<div id="awardTag"><b>🏆 2026 공무원연금공단 공모전 최우수상</b><span>AI 활용 재해예방 콘텐츠 · 제작 맹기영(용인시)</span></div>',
     '<div id="awardTag"><b>🏆 공무원연금공단 공모전 최우수상 원작</b><span>용인시 직원 교육용으로 다시 만든 판 · 제작 맹기영</span></div>',
     '수상 띠: 이 판은 원작 기반')
@@ -369,7 +374,7 @@ rep('      <button id="btnStart">출근하기 <span>›</span></button>\n',
     '      <button id="btnStart">출근하기 <span>›</span></button>\n'
     '      <div id="startNote">개인정보 수집 없음 · <b>인터넷 없이</b> 동작 · 약 10분<br>'
     '끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다'
-    '<small id="yiFoot">용인특례시 직원 안전·마음건강 교육<br>원작: 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>\n'
+    '<small id="yiFoot">직원 재해예방 교육<br>원작: 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>\n'
     '      <div id="yiVer">용인시 교육용 v1.0 (2026.12.)</div>\n',
     '시작 화면 안내 문구')
 
@@ -383,17 +388,17 @@ CONTACTS_FILE = '''/* ───────────────────�
    · 따옴표("") 안의 내용만 채우세요.
    · 따옴표와 쉼표(,)는 지우지 마세요.
    · 처음에는 전국 공통 번호가 들어 있습니다. 우리 기관 담당 부서·번호로 바꾸세요.
-   · 비워 두면 게임 화면에 "담당 부서 안내 준비 중"으로 표시됩니다.
+   · 곳·번호를 비워 둔 줄은 게임 화면에 나오지 않습니다. 줄을 더 넣어도 됩니다.
+   · 확인서_머리글: 이수 확인서 맨 위에 나올 기관·부서명. 비워 두면 나오지 않습니다.
    · 고친 뒤 저장하고 게임을 새로고침하면 바로 반영됩니다.
    ───────────────────────────────────────────────────────────── */
 window.OUR_CONTACTS = {
 
-  기관명: "용인특례시",
+  확인서_머리글: "",
 
   목록: [
     { 상황: "민원인 폭언·위협",   곳: "위급하면 경찰",   번호: "112" },
     { 상황: "마음건강 상담",      곳: "정신건강 상담",   번호: "1577-0199" },
-    { 상황: "현장점검·보호구",    곳: "",                번호: "" },
     { 상황: "청사 화재·대피",     곳: "화재 신고",       번호: "119" },
     { 상황: "공무상 재해 신청",   곳: "공무원연금공단",  번호: "1588-4321" }
   ]
@@ -467,7 +472,8 @@ document.getElementById('go').onclick=()=>{
 </script></body></html>
 '''.replace('@AB@', _ab).replace('@CHK@', _chk)
 
-GUIDE = '''퇴근까지 살아남기 — 용인특례시 직원 안전·마음건강 교육  (용인시 교육용 v1.0, 2026.12.)
+GUIDE = '''퇴근까지 살아남기 — 용인시 직원 교육용으로 다시 만든 판
+(용인시 교육용 v1.0, 2026.12.)
 원작: 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상(출품 399건 중 2위)
 이 판은 원작을 바탕으로 용인시 직원 교육용으로 다시 만든 것입니다.
 
@@ -495,11 +501,12 @@ GUIDE = '''퇴근까지 살아남기 — 용인특례시 직원 안전·마음�
       PDF 파일 이름은 '안전교육 이수확인서_성명'으로 저장됩니다.
 
 ■ 담당자가 할 일
-  1. 우리기관-연락처.js 를 메모장으로 열어 다섯 칸의 곳·번호를 따옴표 안에 채웁니다.
-     (민원인 폭언·위협 / 마음건강 상담 / 현장점검·보호구 / 청사 화재·대피 / 공무상 재해 신청)
+  1. 우리기관-연락처.js 를 메모장으로 열어 곳·번호를 따옴표 안에 채웁니다.
+     (민원인 폭언·위협 / 마음건강 상담 / 청사 화재·대피 / 공무상 재해 신청, 필요하면 줄 추가)
+     확인서_머리글 칸에 기관·부서명을 적으면 이수 확인서 맨 위에 나옵니다(비워 두면 안 나옴).
      처음에는 전국 공통 번호(112 / 정신건강 상담 1577-0199 / 119 / 공무원연금공단 1588-4321)가
      들어 있습니다. 우리 기관 담당 부서로 바꿔 저장한 뒤 게임을 새로 열면 반영됩니다.
-     비워 둔 칸은 "담당 부서 안내 준비 중"으로 표시됩니다.
+     곳·번호를 비워 둔 줄은 화면에 나오지 않습니다.
      (링크로 나눠 주는 판의 연락처를 바꾸려면 아래 문의처로 알려 주세요)
   2. 모은 이수 코드는 이수코드-확인.html 을 열어 붙여 넣으면
      유효 여부·이수 날짜·이해도 점수를 한 번에 확인할 수 있습니다.
@@ -543,7 +550,7 @@ io.open(os.path.join(DST, 'index.html'), 'w', encoding='utf-8').write(s)
 io.open(os.path.join(DST, '우리기관-연락처.js'), 'w', encoding='utf-8').write(CONTACTS_FILE)
 io.open(os.path.join(DST, '이수코드-확인.html'), 'w', encoding='utf-8').write(CHECKER)
 io.open(os.path.join(DST, '사용 안내.txt'), 'w', encoding='utf-8-sig', newline='\r\n').write(GUIDE)   # 메모장 호환: BOM + CRLF
-SKIP = {'qr.webp', 'title_full.webp', 'title.webp'}       # 교육용은 QR 을 쓰지 않는다 · 옛 첫 화면 그림은 안 쓴다
+SKIP = {'qr.webp', 'title_full.webp', 'title.webp', 'siro.webp'}   # siro: 교육판은 시러용을 쓰지 않는다(보관_캐릭터\ 에 보관)       # 교육용은 QR 을 쓰지 않는다 · 옛 첫 화면 그림은 안 쓴다
 for d in ('bg', 'ui', 'chars', 'audio'):
     os.makedirs(os.path.join(DST, d))
     for fn in os.listdir(os.path.join(SRC, d)):
