@@ -70,7 +70,7 @@ footer .qr img {{width:21mm;height:21mm;display:block}}
 <p class="lead">출근부터 퇴근까지, 위험한 순간을 직접 골라 보며 안전한 행동을 익히는 교육 게임</p></header>
 
 <section class="basis">
-<span class="k">근거</span>원작은 공무원연금공단 「AI 활용 공무원 재해예방 콘텐츠 공모전」 <b>최우수상</b>입니다(출품작 399건 중 2위, 2026.12.4.). 이 판은 원작을 바탕으로 <b>용인시 직원 교육용으로 다시 만든 것</b>입니다. <span class="chk">공단 담당자 확인(2026.12.10.)</span>
+<span class="k">근거</span>원작은 공무원연금공단 「AI 활용 공무원 재해예방 콘텐츠 공모전」 <b>최우수상</b>입니다<span style="white-space:nowrap">(출품작 399건 중 2위, 2026.12.4.).</span> 이 판은 원작을 바탕으로 <b>용인시 직원 교육용으로 다시 만든 것</b>입니다. <span class="chk">공단 담당자 확인(2026.12.10.)</span>
 </section>
 
 <section class="main">
