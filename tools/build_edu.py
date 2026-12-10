@@ -56,7 +56,7 @@ cut('  <!-- QR -->', '  <!-- 엔딩 -->', 'QR 창 마크업')
 rep('  <button id="qr" aria-label="QR 코드 보기">▣ QR</button>\n', '', 'QR 버튼')
 # 카톡·문자로 링크를 보내면 뜨는 미리보기 카드 (그림은 tools/make_og.py 로 만든 ui/og.jpg)
 OG_URL = 'https://mgy800712-bot.github.io/survive-until-clockout/edu/'
-OG_DESC = '출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 10분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상'
+OG_DESC = '출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 10분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상 원작'
 rep('<title>퇴근까지 살아남기</title>\n', f'''<title>퇴근까지 살아남기</title>
 <meta name="description" content="{OG_DESC}" />
 <meta property="og:type" content="website" />
@@ -65,7 +65,7 @@ rep('<title>퇴근까지 살아남기</title>\n', f'''<title>퇴근까지 살아
 <meta property="og:title" content="퇴근까지 살아남기 · 용인특례시 직원 안전교육 게임" />
 <meta property="og:description" content="{OG_DESC}" />
 <meta property="og:url" content="{OG_URL}" />
-<meta property="og:image" content="{OG_URL}ui/og.jpg?2" />
+<meta property="og:image" content="{OG_URL}ui/og.jpg?3" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -108,7 +108,7 @@ QUIZ_CERT_HTML = """
       <div class="ch">
         <p class="corg">용인특례시</p>
         <h2>안전교육 이수 확인서</h2>
-        <p class="csub">재해예방 교육 「퇴근까지 살아남기」<br>2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상 수상작</p>
+        <p class="csub">재해예방 교육 「퇴근까지 살아남기」<br>원작: 2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상</p>
       </div>
       <table class="cf">
         <tr><th>성명</th><td><input id="cName" type="text" maxlength="20" placeholder="직접 입력" autocomplete="off"><span class="pv" id="cNameP"></span></td></tr>
@@ -362,11 +362,14 @@ s = s[:a] + """  /* QR 대신 맨 아래에 안내 문구 (그림 기준: 1em = 
   #yiVer{position:absolute;right:8.6%;top:.3%;font-size:.13em;color:#ffffffb8;text-shadow:0 1px 2px #000}
 """ + s[b:]
 print('  수정: 시작 화면 안내 CSS')
+rep('<div id="awardTag"><b>🏆 2026 공무원연금공단 공모전 최우수상</b><span>AI 활용 재해예방 콘텐츠 · 제작 맹기영(용인시)</span></div>',
+    '<div id="awardTag"><b>🏆 공무원연금공단 공모전 최우수상 원작</b><span>용인시 직원 교육용으로 다시 만든 판 · 제작 맹기영</span></div>',
+    '수상 띠: 이 판은 원작 기반')
 rep('      <button id="btnStart">출근하기 <span>›</span></button>\n',
     '      <button id="btnStart">출근하기 <span>›</span></button>\n'
     '      <div id="startNote">개인정보 수집 없음 · <b>인터넷 없이</b> 동작 · 약 10분<br>'
     '끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다'
-    '<small id="yiFoot">용인특례시 직원 안전·마음건강 교육<br>2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>\n'
+    '<small id="yiFoot">용인특례시 직원 안전·마음건강 교육<br>원작: 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>\n'
     '      <div id="yiVer">용인시 교육용 v1.0 (2026.12.)</div>\n',
     '시작 화면 안내 문구')
 
@@ -465,7 +468,8 @@ document.getElementById('go').onclick=()=>{
 '''.replace('@AB@', _ab).replace('@CHK@', _chk)
 
 GUIDE = '''퇴근까지 살아남기 — 용인특례시 직원 안전·마음건강 교육  (용인시 교육용 v1.0, 2026.12.)
-2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상 수상작
+원작: 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상(출품 399건 중 2위)
+이 판은 원작을 바탕으로 용인시 직원 교육용으로 다시 만든 것입니다.
 
 ■ 나눠 주는 법 (편한 것 하나)
   1. 링크 보내기: @URL@

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="only light" /><!-- 폰 다크 모드가 흰 이수 확인서를 멋대로 어둡게 칠하지 않게 (게임 화면은 원래 어둡다) -->
 <title>퇴근까지 살아남기</title>
-<meta name="description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 10분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상" />
+<meta name="description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 10분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상 원작" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:site_name" content="퇴근까지 살아남기" />
 <meta property="og:title" content="퇴근까지 살아남기 · 용인특례시 직원 안전교육 게임" />
-<meta property="og:description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 10분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상" />
+<meta property="og:description" content="출근부터 퇴근까지, 위험한 순간을 직접 골라 보는 안전교육 게임. 설치 없이 폰에서 바로 · 약 10분 · 2026 공무원연금공단 AI 재해예방 공모전 최우수상 원작" />
 <meta property="og:url" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/" />
-<meta property="og:image" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/ui/og.jpg?2" />
+<meta property="og:image" content="https://mgy800712-bot.github.io/survive-until-clockout/edu/ui/og.jpg?3" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -550,7 +550,7 @@
   <!-- 시작 -->
   <div class="ov on" id="start">
     <div id="startArt">
-      <div id="awardTag"><b>🏆 2026 공무원연금공단 공모전 최우수상</b><span>AI 활용 재해예방 콘텐츠 · 제작 맹기영(용인시)</span></div>
+      <div id="awardTag"><b>🏆 공무원연금공단 공모전 최우수상 원작</b><span>용인시 직원 교육용으로 다시 만든 판 · 제작 맹기영</span></div>
       <h1 id="stTitle"><img src="ui/logo.webp" alt="퇴근까지 살아남기"></h1>
       <div id="stTime"><div><b>08:50</b> 출근<i>➜</i><b>18:00</b> 무사 퇴근</div>
         <span>악성민원·과로·현장점검·재난을 지나 <b>무사히 퇴근</b>하세요</span></div>
@@ -561,7 +561,7 @@
         <div class="sc c4"><i>✔</i><b>지켜야 할 네 가지</b><span><img src="ui/ic_h.webp" alt="">마음건강 <img src="ui/ic_p.webp" alt="">체력<br><img src="ui/ic_s.webp" alt="">안전 <img src="ui/ic_t.webp" alt="">동료 신뢰</span></div>
       </div>
       <button id="btnStart">출근하기 <span>›</span></button>
-      <div id="startNote">개인정보 수집 없음 · <b>인터넷 없이</b> 동작 · 약 10분<br>끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다<small id="yiFoot">용인특례시 직원 안전·마음건강 교육<br>2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>
+      <div id="startNote">개인정보 수집 없음 · <b>인터넷 없이</b> 동작 · 약 10분<br>끝까지 하면 <b>이수 코드</b>와 확인서가 나옵니다<small id="yiFoot">용인특례시 직원 안전·마음건강 교육<br>원작: 2026 공무원연금공단 AI 활용 재해예방 콘텐츠 공모전 최우수상</small></div>
       <div id="yiVer">용인시 교육용 v1.0 (2026.12.)</div>
     </div>
   </div>
@@ -610,7 +610,7 @@
       <div class="ch">
         <p class="corg">용인특례시</p>
         <h2>안전교육 이수 확인서</h2>
-        <p class="csub">재해예방 교육 「퇴근까지 살아남기」<br>2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상 수상작</p>
+        <p class="csub">재해예방 교육 「퇴근까지 살아남기」<br>원작: 2026 공무원연금공단 AI 재해예방 콘텐츠 공모전 최우수상</p>
       </div>
       <table class="cf">
         <tr><th>성명</th><td><input id="cName" type="text" maxlength="20" placeholder="직접 입력" autocomplete="off"><span class="pv" id="cNameP"></span></td></tr>
@@ -813,7 +813,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const CAM=520, ROADW=210;
 
-const AV='?v=55';     // 이미지 캐시 무력화
+const AV='?v=56';     // 이미지 캐시 무력화
 let G=null;          // 게임 상태
 let objs=[];         // 현재 달리는 오브젝트
 let shake=0, tPrev=0, idleD=0;

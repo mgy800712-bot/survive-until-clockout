@@ -13,7 +13,7 @@ for x in range(180): d.line([(W - pw + x, 0), (W - pw + x, H)], fill=255 - round
 d.rectangle([0, 0, W - pw, H], fill=255)
 card.paste(Image.new('RGB', (W, H), '#0b1830'), (0, 0), fade)
 dr = ImageDraw.Draw(card)
-pill = '2026 공무원연금공단 AI 재해예방 공모전 최우수상'; f = F(25)
+pill = '2026 공무원연금공단 AI 재해예방 공모전 최우수상 원작'; f = F(25)
 tw = dr.textlength(pill, font=f); dr.rounded_rectangle([60, 70, 60 + tw + 44, 70 + 50], 25, fill='#ffd65a')
 dr.text((82, 95), pill, font=f, fill='#3a2400', anchor='lm')
 logo = Image.open(os.path.join(R, 'ui', 'logo.webp')).convert('RGBA'); lw = 640
