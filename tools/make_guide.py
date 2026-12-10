@@ -1,5 +1,5 @@
 # 퇴근까지 살아남기 교육 활용 안내 1장 (A4) — HTML 생성
-# 입력: 같은 폴더(현재 작업 폴더)의 k_start.png·k_accident.png·k_cert.png (교육용판 3배 캡처, 확인서는 390x1560 화면). 출력 HTML → Chrome으로 PDF·PNG
+# 입력: 현재 작업 폴더의 k_start.png·k_accident.png·k_cert.png (교육용판 3배 캡처, 확인서는 390x1560 화면). 출력 HTML → Chrome으로 PDF·PNG
 import base64, io
 import qrcode
 from PIL import Image
@@ -28,9 +28,10 @@ h1 small {{font-size:15pt;color:var(--ink);letter-spacing:-0.4pt;margin-left:1.5
 .basis {{background:var(--card);border:0.35mm solid var(--line);border-radius:3.5mm;padding:3.2mm 4.4mm 2.6mm;font-size:10.4pt;line-height:1.55;letter-spacing:-0.2pt}}
 .basis b {{color:var(--navy)}}
 .basis .k {{display:inline-block;background:var(--goldbg);color:#7A5200;font-weight:700;font-size:9pt;padding:0.2mm 2mm;border-radius:1.6mm;margin-right:1.6mm}}
-.basis .slot {{height:5mm}}
+.basis .chk {{color:var(--muted);font-size:9.4pt;white-space:nowrap}}
 .main {{display:flex;gap:4.5mm}}
-.shots {{flex:0 0 116mm;background:var(--card);border:0.35mm solid var(--line);border-radius:3.5mm;padding:3.4mm 3.4mm 2.6mm;display:flex;gap:3mm}}
+.shots {{flex:0 0 116mm;background:var(--card);border:0.35mm solid var(--line);border-radius:3.5mm;padding:3.4mm 3.4mm 2.4mm;display:flex;flex-wrap:wrap;gap:3mm}}
+.shots .note {{flex:0 0 100%;margin:-0.6mm 0 0;font-size:7.9pt;line-height:1.35;color:var(--muted);text-align:center;letter-spacing:-0.3pt}}
 .shot {{flex:1;display:flex;flex-direction:column;align-items:center}}
 .shot img {{width:100%;display:block;border-radius:2.6mm;border:0.3mm solid var(--line)}}
 .shot p {{margin:1.5mm 0 0;font-size:8.6pt;line-height:1.35;color:var(--muted);text-align:center;letter-spacing:-0.25pt}}
@@ -69,9 +70,7 @@ footer .qr img {{width:21mm;height:21mm;display:block}}
 <p class="lead">출근부터 퇴근까지, 위험한 순간을 직접 골라 보며 안전한 행동을 익히는 교육 게임</p></header>
 
 <section class="basis">
-<span class="k">근거</span>원작은 공무원연금공단 「AI 활용 공무원 재해예방 콘텐츠 공모전」 <b>최우수상</b>입니다<br>
-(출품작 399건 중 2위, 2026.12.4.). 이 판은 원작을 바탕으로 <b>용인시 직원 교육용으로 다시 만든 것</b>입니다.
-<div class="slot"></div>
+<span class="k">근거</span>원작은 공무원연금공단 「AI 활용 공무원 재해예방 콘텐츠 공모전」 <b>최우수상</b>입니다(출품작 399건 중 2위, 2026.12.4.). 이 판은 원작을 바탕으로 <b>용인시 직원 교육용으로 다시 만든 것</b>입니다. <span class="chk">공단 담당자 확인(2026.12.10.)</span>
 </section>
 
 <section class="main">
@@ -79,6 +78,7 @@ footer .qr img {{width:21mm;height:21mm;display:block}}
     <div class="shot"><img src="{SH[0]}" alt="시작 화면"><p><b>시작 화면</b><br>조작·규칙 안내</p></div>
     <div class="shot"><img src="{SH[1]}" alt="사고 3초 전"><p><b>사고 3초 전</b><br>올바른 행동 안내</p></div>
     <div class="shot"><img src="{SH[2]}" alt="이수 확인서"><p><b>이수 확인서</b><br>끝까지 하면 바로 생성</p></div>
+    <p class="note">화면의 조아용 캐릭터는 시 사용 승인 전이며,<br>승인 뒤 공식 그림으로 바꾸거나 뺄 수 있습니다.</p>
   </div>
   <div class="scen">
     <h3>다루는 상황</h3>
@@ -97,9 +97,9 @@ footer .qr img {{width:21mm;height:21mm;display:block}}
 <tr><th>걸리는 시간</th><td><b>약 10분</b> <small>— 게임 약 5분 + 이해도 확인 10문항 + 확인서 작성</small></td></tr>
 <tr><th>하는 방법</th><td><span class="n">1</span><b>폰</b>: 링크 또는 아래 QR로 열면 바로 실행<br>
 <span class="n">2</span><b>행정망 PC</b>: 압축 파일(8.8MB)을 풀고 폴더 안 <b>index.html</b>을 열면 실행. 인터넷 불필요<br>
-<small>　 2026.12.10. 사무실 PC에서 확인 · Chrome·Edge 권장</small></td></tr>
-<tr><th>이수 확인</th><td>18:00까지 끝내면 <b>이수 확인서</b>가 나옵니다. 인쇄·PDF 저장(카카오톡 안에서는 화면 캡처)<br>
-<small>항목: 성명·소속(직접 입력), 이수일시, 결과, 이해도, 이수 코드, 되짚은 위험 상황 · 이수 코드는 함께 주는 확인 도구로 일괄 확인</small></td></tr>
+<small>　 2026.12.10. 사무실 PC에서 실행·인쇄 확인 · Chrome·Edge 권장</small></td></tr>
+<tr><th>이수 확인</th><td>끝까지 마치면 <b>이수 확인서</b>가 나옵니다. 인쇄·PDF 저장(카카오톡 안에서는 화면 캡처)<br>
+<small>항목: 성명·소속(직접 입력), 이수일시, 결과, 이해도, 이수 코드, 되짚은 위험 상황 · 이수 코드는 함께 주는 확인 도구(이수코드-확인.html)로 일괄 확인</small></td></tr>
 <tr><th>부담</th><td>개인정보 수집 없음 · 설치 없음 · 사용료 없음</td></tr>
 </table>
 
